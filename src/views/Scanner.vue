@@ -304,7 +304,10 @@ async function saveEdit() {
 
 // ── Clear ─────────────────────────────────────────────────────────────────
 function confirmClear() {
-  askConfirm('Limpar todos os itens do scan? Esta ação não pode ser desfeita.', () => sc.clearAll())
+  askConfirm('Limpar todos os itens do scan? Esta ação não pode ser desfeita.', () => {
+    sc.clearAll()
+    clearUpload()
+  })
 }
 
 function fmtScanDate(ts) {
