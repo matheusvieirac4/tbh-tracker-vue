@@ -1,0 +1,23 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/__/auth/:path*",     "destination": "https://tbhtracker.firebaseapp.com/__/auth/:path*" },
+    { "source": "/__/firebase/:path*", "destination": "https://tbhtracker.firebaseapp.com/__/firebase/:path*" },
+    { "source": "/api/(.*)",           "destination": "/api/$1" },
+    { "source": "/(.*)",               "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options",        "value": "SAMEORIGIN" },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://docs.opencv.org https://cdnjs.cloudflare.com https://fonts.googleapis.com https://apis.google.com https://*.firebaseapp.com https://*.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self' https://steamcommunity.com https://tbh-scanner-app.vercel.app https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com"
+        }
+      ]
+    }
+  ]
+}

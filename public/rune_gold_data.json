@@ -1,0 +1,854 @@
+{
+  "10": {
+    "stat": "additionalGoldStageBoss",
+    "icon": "AdditionalGoldStageBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 3,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 10,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 10,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 10,
+        "isPct": false
+      }
+    ]
+  },
+  "25": {
+    "stat": "goldMultiplier",
+    "icon": "IncreaseGoldAmount",
+    "name": "Runa da Riqueza",
+    "maxLevel": 3,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "26": {
+    "stat": "expMultiplier",
+    "icon": "IncreaseExpAmount",
+    "name": "Runa do Crescimento",
+    "maxLevel": 3,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "201": {
+    "stat": "additionalGold",
+    "icon": "AdditionalGold",
+    "name": "Runa da Riqueza",
+    "maxLevel": 1,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 1,
+        "isPct": false
+      }
+    ]
+  },
+  "202": {
+    "stat": "goldMultiplier",
+    "icon": "IncreaseGoldAmount",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.1,
+        "isPct": true
+      }
+    ]
+  },
+  "203": {
+    "stat": "additionalGoldStageBoss",
+    "icon": "AdditionalGoldStageBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 30,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 30,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 30,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 30,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 30,
+        "isPct": false
+      }
+    ]
+  },
+  "204": {
+    "stat": "additionalGoldNormalMonster",
+    "icon": "AdditionalGoldNormalMonster",
+    "name": "Runa da Riqueza",
+    "maxLevel": 1,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 1,
+        "isPct": false
+      }
+    ]
+  },
+  "205": {
+    "stat": "additionalGoldActBoss",
+    "icon": "AdditionalGoldActBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 500,
+        "isPct": false
+      }
+    ]
+  },
+  "206": {
+    "stat": "goldMultiplier",
+    "icon": "IncreaseGoldAmount",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "207": {
+    "stat": "additionalGoldStageBoss",
+    "icon": "AdditionalGoldStageBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 100,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 100,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 100,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 100,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 100,
+        "isPct": false
+      }
+    ]
+  },
+  "208": {
+    "stat": "goldMultiplier",
+    "icon": "IncreaseGoldAmount",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "209": {
+    "stat": "additionalGoldStageBoss",
+    "icon": "AdditionalGoldStageBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 500,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 500,
+        "isPct": false
+      }
+    ]
+  },
+  "210": {
+    "stat": "goldMultiplier",
+    "icon": "IncreaseGoldAmount",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "211": {
+    "stat": "additionalGoldStageBoss",
+    "icon": "AdditionalGoldStageBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 1000,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 1000,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 1000,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 1000,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 1000,
+        "isPct": false
+      }
+    ]
+  },
+  "212": {
+    "stat": "goldMultiplier",
+    "icon": "IncreaseGoldAmount",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "213": {
+    "stat": "additionalGoldStageBoss",
+    "icon": "AdditionalGoldStageBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 2000,
+        "isPct": false
+      }
+    ]
+  },
+  "214": {
+    "stat": "goldMultiplier",
+    "icon": "IncreaseGoldAmount",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "215": {
+    "stat": "additionalGoldStageBoss",
+    "icon": "AdditionalGoldStageBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 5000,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 5000,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 5000,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 5000,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 5000,
+        "isPct": false
+      }
+    ]
+  },
+  "302": {
+    "stat": "expMultiplier",
+    "icon": "IncreaseExpAmount",
+    "name": "Runa do Crescimento",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.1,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.1,
+        "isPct": true
+      }
+    ]
+  },
+  "306": {
+    "stat": "expMultiplier",
+    "icon": "IncreaseExpAmount",
+    "name": "Runa do Crescimento",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "308": {
+    "stat": "expMultiplier",
+    "icon": "IncreaseExpAmount",
+    "name": "Runa do Crescimento",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "310": {
+    "stat": "expMultiplier",
+    "icon": "IncreaseExpAmount",
+    "name": "Runa do Crescimento",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "312": {
+    "stat": "expMultiplier",
+    "icon": "IncreaseExpAmount",
+    "name": "Runa do Crescimento",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "314": {
+    "stat": "expMultiplier",
+    "icon": "IncreaseExpAmount",
+    "name": "Runa do Crescimento",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 2,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 3,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 4,
+        "val": 0.05,
+        "isPct": true
+      },
+      {
+        "lv": 5,
+        "val": 0.05,
+        "isPct": true
+      }
+    ]
+  },
+  "2071": {
+    "stat": "additionalGoldNormalMonster",
+    "icon": "AdditionalGoldNormalMonster",
+    "name": "Runa da Riqueza",
+    "maxLevel": 1,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 1,
+        "isPct": false
+      }
+    ]
+  },
+  "2091": {
+    "stat": "additionalGoldActBoss",
+    "icon": "AdditionalGoldActBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 2000,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 2000,
+        "isPct": false
+      }
+    ]
+  },
+  "2111": {
+    "stat": "additionalGold",
+    "icon": "AdditionalGold",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 1,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 1,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 1,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 1,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 1,
+        "isPct": false
+      }
+    ]
+  },
+  "2151": {
+    "stat": "additionalGoldNormalMonster",
+    "icon": "AdditionalGoldNormalMonster",
+    "name": "Runa da Riqueza",
+    "maxLevel": 2,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 5,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 5,
+        "isPct": false
+      }
+    ]
+  },
+  "2152": {
+    "stat": "additionalGoldActBoss",
+    "icon": "AdditionalGoldActBoss",
+    "name": "Runa da Riqueza",
+    "maxLevel": 5,
+    "levels": [
+      {
+        "lv": 1,
+        "val": 50000,
+        "isPct": false
+      },
+      {
+        "lv": 2,
+        "val": 50000,
+        "isPct": false
+      },
+      {
+        "lv": 3,
+        "val": 50000,
+        "isPct": false
+      },
+      {
+        "lv": 4,
+        "val": 50000,
+        "isPct": false
+      },
+      {
+        "lv": 5,
+        "val": 50000,
+        "isPct": false
+      }
+    ]
+  }
+}

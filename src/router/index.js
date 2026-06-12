@@ -1,0 +1,18 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+const routes = [
+  { path: '/',          redirect: '/farm' },
+  { path: '/farm',      component: () => import('@/views/FarmTracker.vue'),       name: 'farm' },
+  { path: '/session',   component: () => import('@/views/LiveSession.vue'),       name: 'session' },
+  { path: '/build',     component: () => import('@/views/BuildCrafter.vue'),      name: 'build' },
+  { path: '/wiki',      component: () => import('@/views/WikiView.vue'),          name: 'wiki' },
+  { path: '/farming',   component: () => import('@/views/FarmingOptimizer.vue'),  name: 'farming' },
+  { path: '/scanner',   component: () => import('@/views/Scanner.vue'),           name: 'scanner' },
+  { path: '/mecanicas', component: () => import('@/views/Mecanicas.vue'),         name: 'mecanicas' },
+  { path: '/perfil',    component: () => import('@/views/Profile.vue'),           name: 'perfil' },
+]
+
+export default createRouter({
+  history: createWebHistory(),
+  routes,
+})

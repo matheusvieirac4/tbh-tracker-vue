@@ -1,0 +1,28 @@
+:root {
+    /* superfícies — lift sutil + profundidade por tom */
+    --bg:  #14142a;   /* ink-900: tira o "buraco preto" */
+    --bg2: #1c1c38;   /* ink-850: card separado do fundo por superfície */
+    --bg3: #24244a;   /* ink-800: inputs/controles */
+
+    --primary: #4fe5b5;
+    --accent: #ff1b5e;
+
+    /* texto — passa WCAG AA */
+    --text:       #edeef7;   /* leve reforço do corpo */
+    --text-muted: #9a9ac8;   /* ~6.8:1 ✅ AA */
+    --text-dim:   #7e7fb0;   /* ~4.8:1 ✅ AA */
+
+    --border: #33335e;       /* hairline um pouco mais visível */
+
+    --ready: #4fe5b5;
+    --waiting: #ff1b5e;
+    --cooldown: #f0a500;
+    --radius: 10px;
+
+    /* tipografia */
+    --font-main: 'Rajdhani', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --fs-body:   15px;
+    --fs-label:  12px;
+    --ls-widest: 1.2px;
+  }
