@@ -3,9 +3,12 @@
 
 var cv = null;
 
-self.onOpenCvReady = function () {
-  cv = self.cv;
-  self.postMessage({ type: 'ready' });
+// OpenCV.js usa Module.onRuntimeInitialized para sinalizar que o WASM está pronto
+self.Module = {
+  onRuntimeInitialized: function () {
+    cv = self.cv;
+    self.postMessage({ type: 'ready' });
+  }
 };
 
 importScripts('https://docs.opencv.org/4.8.0/opencv.js');
