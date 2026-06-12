@@ -1,0 +1,117 @@
+export const SV_HERO_META = {
+  101: { name: 'Cavaleiro',  cls: 'Knight'   },
+  201: { name: 'Explorador', cls: 'Ranger'   },
+  301: { name: 'Feiticeiro', cls: 'Sorcerer' },
+  401: { name: 'Sacerdote',  cls: 'Priest'   },
+  501: { name: 'Caçador',    cls: 'Abalist'  },
+  601: { name: 'Matador',    cls: 'Slayer'   },
+}
+
+export const PROF_CLASS_GIF = {
+  Knight:   'knight.gif',
+  Ranger:   'ranger.gif',
+  Sorcerer: 'sorcerer.gif',
+  Priest:   'priest.gif',
+  Abalist:  'hunter.gif',
+  Slayer:   'slayer.gif',
+}
+
+export const PROF_DIFF_NAME = { 1: 'Normal', 2: 'Nightmare', 3: 'Hell', 4: 'Torment' }
+
+export const SV_SKILL_NAMES = {
+  10101:'Estocada Perfurante',10201:'Investida do Escudo',10301:'Golpe de Retribuição',
+  10401:'Campo de Égide',10501:'Lâmina Sagrada',10601:'Vontade Inabalável',
+  20101:'Tiro Rápido',20201:'Tiro Disperso',20301:'Chuva de Flechas',
+  20401:'Surto Veloz',20501:'Flecha Perfurante',20601:'Disparo Espetador',
+  30101:'Bola de Fogo',30201:'Orbe de Gelo',30301:'Raio',
+  30401:'Hidra de Chamas',30501:'Nevasca',30601:'Golpe Meteórico',
+  40101:'Cura',40201:'Bênção do Poder',40301:'Ira dos Céus',
+  40401:'Santuário',40501:'Bênção de Proteção',40601:'Ressurreição',
+  50101:'Virote Explosivo',50201:'Virote de Gelo',50301:'Recarga Rápida',
+  50401:'Armadilha de Carga',50501:'Torre de Besta',50601:'Virote de Choque',
+  60101:'Salto Devastador',60201:'Golpe Esmagador',60301:'Grito do Comandante',
+  60401:'Golpe no Chão',60501:'Giro de Machado',60601:'Sede de Sangue',
+}
+
+export const SV_GRADE_PT = {
+  COMMON:'Comum', UNCOMMON:'Incomum', RARE:'Raro', LEGENDARY:'Lendário',
+  IMMORTAL:'Imortal', ARCANA:'Arcana', BEYOND:'Beyond',
+  CELESTIAL:'Celestial', DIVINE:'Divino', COSMIC:'Cósmico',
+}
+
+export function svSkillName(key) {
+  if (!key || key === -1) return null
+  if (key % 10000 === 1) return 'Ataque Base'
+  return SV_SKILL_NAMES[key] || ('Skill ' + key)
+}
+
+export function profDotNetTicksToDate(ticks) {
+  try { return new Date(Number(ticks) / 10000 - 62135596800000) } catch { return null }
+}
+
+export function profDecodeStage(key) {
+  if (!key) return '—'
+  const tier = Math.floor(key / 1000), rest = key % 1000
+  const act = Math.floor(rest / 100), stage = rest % 100
+  return `${act}-${stage} ${PROF_DIFF_NAME[tier] || ''}`.trim()
+}
+
+export function profAggSub0(player, type) {
+  return (player.aggregateSaveDatas || []).find(e => e.Type === type && e.SubKey === 0)?.Value ?? null
+}
+
+// Build normalized profile object from parsed player save
+export function buildProfileFromPlayer(player) {
+  const cs = player.commonSaveData || {}
+  const heroByKey = {}
+  ;(player.heroSaveDatas || []).forEach(h => { heroByKey[h.heroKey] = h })
+  const party = (cs.arrangedHeroKey || []).filter(k => k).map(k => {
+    const h = heroByKey[k]
+    if (!h) return null
+    const meta   = SV_HERO_META[k] || { name: 'Herói ' + k, cls: '' }
+    const skills = (h.equippedSKillKey || []).filter(s => s > 0).map(s => SV_SKILL_NAMES[s] || ('#' + s))
+    return { key: k, name: meta.name, cls: meta.cls, level: h.HeroLevel, skills }
+  }).filter(Boolean)
+
+  return {
+    meta: {
+      activeTs:  profDotNetTicksToDate(cs.lastSavedTime)?.getTime() || null,
+      playTime:  cs.playTime || 0,
+      version:   cs.version  || '',
+    },
+    stats: {
+      maxStageKey:  cs.maxCompletedStage || 0,
+      totalDamage:  profAggSub0(player, 2),
+      xpGained:     (player.heroSaveDatas || []).reduce((s, h) => s + (Number(h.HeroExp) || 0), 0),
+      gold:         (player.currenySaveDatas || []).find(c => c.Key === 100001)?.Quantity ?? 0,
+      mobsKilled:   profAggSub0(player, 0),
+      runs:         profAggSub0(player, 15),
+    },
+    party,
+  }
+}
+
+// Build compact bag snapshot for Firebase push
+export function buildBagSnapshot(player, wikiItems = []) {
+  const itemByUid = {}
+  ;(player.itemSaveDatas || []).forEach(i => { itemByUid[String(i.UniqueId)] = i })
+  const wikiByKey = {}
+  wikiItems.forEach(i => { wikiByKey[i.key] = i })
+  const seen = new Set()
+  const result = []
+  ;(player.inventorySaveDatas || []).forEach(slot => {
+    const uid = String(slot.ItemUniqueId || slot.ItemUniqueID || 0)
+    if (!uid || uid === '0' || seen.has(uid)) return
+    seen.add(uid)
+    const saved = itemByUid[uid]
+    if (!saved?.ItemKey) return
+    const witem = wikiByKey[saved.ItemKey]
+    result.push({
+      k:  saved.ItemKey,
+      g:  witem?.grade || '',
+      ic: witem?.icon  || '',
+      n:  witem?.name  || ('Item ' + saved.ItemKey),
+    })
+  })
+  return result
+}

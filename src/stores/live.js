@@ -1,0 +1,425 @@
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+import { decryptES3, parsePlayerSave, ES3_DEFAULT_PASSWORD } from '@/utils/es3.js'
+import { buildProfileFromPlayer, buildBagSnapshot } from '@/utils/saveMeta.js'
+import { useFirebase } from '@/composables/useFirebase.js'
+import { ref as dbRef, set, onValue, off } from 'firebase/database'
+import { useAuthStore } from '@/stores/auth.js'
+
+const LIVE_SESSION_LS = 'tbh-live-session'
+const LIVE_DB    = 'tbh-live'
+const LIVE_STORE = 'handles'
+const LIVE_KEY   = 'saveHandle'
+const POLL_MS    = 30000
+
+// ── IndexedDB helpers for persisting file handle ─────────────────────────────
+function idb(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(LIVE_DB, 1)
+    req.onupgradeneeded = () => req.result.createObjectStore(LIVE_STORE)
+    req.onerror  = () => reject(req.error)
+    req.onsuccess = () => {
+      const tx    = req.result.transaction(LIVE_STORE, mode)
+      const store = tx.objectStore(LIVE_STORE)
+      const r     = fn(store)
+      tx.oncomplete = () => resolve(r?.result)
+      tx.onerror    = () => reject(tx.error)
+    }
+  })
+}
+const saveHandle  = h => idb('readwrite', s => s.put(h, LIVE_KEY)).catch(() => {})
+const getHandle   = () => idb('readonly',  s => s.get(LIVE_KEY)).catch(() => null)
+const clearHandle = () => idb('readwrite', s => s.delete(LIVE_KEY)).catch(() => {})
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+export function liveFmtBig(n) {
+  if (n == null || !isFinite(n)) return '—'
+  const a = Math.abs(n)
+  if (a >= 1e9) return (n / 1e9).toFixed(2) + 'B'
+  if (a >= 1e6) return (n / 1e6).toFixed(2) + 'M'
+  if (a >= 1e3) return (n / 1e3).toFixed(1) + 'k'
+  return Math.round(n).toLocaleString('pt-BR')
+}
+
+export function liveFmtDur(ms) {
+  const s   = Math.floor(ms / 1000)
+  const h   = Math.floor(s / 3600)
+  const m   = Math.floor((s % 3600) / 60)
+  const sec = s % 60
+  if (h) return `${h}h ${m}m`
+  if (m) return `${m}m ${sec}s`
+  return `${sec}s`
+}
+
+// ── Store ─────────────────────────────────────────────────────────────────────
+export const useLiveStore = defineStore('live', () => {
+  const auth = useAuthStore()
+
+  // Connection state
+  const connected   = ref(false)
+  const statusKind  = ref('off')   // 'off' | 'wait' | 'on'
+  const statusText  = ref('Desconectado')
+  const fssSupported = ref(typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function')
+
+  // Live metrics (persisted to localStorage)
+  const xp      = ref(null)
+  const xpTs    = ref(0)
+  const xpH     = ref(null)
+  const gold    = ref(null)
+  const goldTs  = ref(0)
+  const goldH   = ref(null)
+  const goldNow = ref(0)
+  const stage   = ref('—')
+  const session = ref({ xp: 0, gold: 0, startTs: 0, ticks: 0 })
+  const history = ref([])
+
+  // Inventory value
+  const invCents  = ref(null)
+  const invCount  = ref(null)
+  const invPriced = ref(null)
+
+  // Profile (from save or cloud)
+  const profile   = ref(null)   // { meta, stats, party }
+  const bag       = ref([])     // [{k,g,ic,n}]
+
+  // "viewing from cloud" (remote viewer)
+  const isViewing = ref(false)
+
+  // ── Internal ──────────────────────────────────────────────────────────────
+  let _handle     = null
+  let _lastMtime  = 0
+  let _lastPlayer = null
+  let _invAt      = 0
+  let _timer      = null
+  let _fbRef      = null
+  let _wikiItems  = []    // lazy loaded
+
+  // ── Persistence ───────────────────────────────────────────────────────────
+  function saveSession() {
+    try {
+      localStorage.setItem(LIVE_SESSION_LS, JSON.stringify({
+        xp: xp.value, gold: gold.value, xpTs: xpTs.value, goldTs: goldTs.value,
+        xpH: xpH.value, goldH: goldH.value,
+        session: session.value, history: history.value,
+      }))
+    } catch {}
+  }
+
+  function loadSession() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LIVE_SESSION_LS) || 'null')
+      if (!s) return
+      xp.value     = s.xp     ?? null
+      gold.value   = s.gold   ?? null
+      xpTs.value   = s.xpTs   || 0
+      goldTs.value = s.goldTs || 0
+      xpH.value    = s.xpH   ?? null
+      goldH.value  = s.goldH ?? null
+      if (s.session) session.value = s.session
+      if (Array.isArray(s.history)) history.value = s.history
+    } catch {}
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  async function init() {
+    loadSession()
+    if (session.value.startTs) connected.value = true
+    if (!fssSupported.value) return
+    // Try to silently resume a previously-granted handle
+    try {
+      const h = await getHandle()
+      if (!h) return
+      const perm = await h.queryPermission({ mode: 'read' })
+      if (perm === 'granted') {
+        _handle = h
+        _start()
+      } else {
+        statusText.value = 'Clique em Reconectar para continuar'
+      }
+    } catch {}
+  }
+
+  // ── Connect ───────────────────────────────────────────────────────────────
+  async function connect() {
+    try {
+      let h = _handle || await getHandle()
+      if (h) {
+        const perm = await h.queryPermission({ mode: 'read' })
+        if (perm !== 'granted') {
+          const req = await h.requestPermission({ mode: 'read' })
+          if (req !== 'granted') h = null
+        }
+      }
+      if (!h) {
+        const picked = await window.showOpenFilePicker({
+          types: [{ description: 'TBH Save', accept: { 'application/octet-stream': ['.es3'] } }],
+          excludeAcceptAllOption: false,
+          multiple: false,
+        })
+        h = picked[0]
+      }
+      _handle = h
+      await saveHandle(h)
+      _start()
+    } catch (e) {
+      if (e?.name !== 'AbortError') {
+        statusKind.value = 'wait'
+        statusText.value = 'Falha ao conectar: ' + (e.message || e)
+      }
+    }
+  }
+
+  function _start() {
+    connected.value   = true
+    statusKind.value  = 'wait'
+    statusText.value  = 'Conectado · aguardando gravação do jogo…'
+    if (!session.value.startTs) session.value = { ...session.value, startTs: Date.now() }
+    _lastMtime = 0
+    _tick()
+    clearInterval(_timer)
+    _timer = setInterval(_tick, POLL_MS)
+  }
+
+  async function disconnect() {
+    clearInterval(_timer); _timer = null
+    _handle = null
+    await clearHandle()
+    _lastMtime = 0; _invAt = 0
+    xp.value = null; gold.value = null; xpH.value = null; goldH.value = null
+    xpTs.value = 0; goldTs.value = 0
+    connected.value  = false
+    statusKind.value = 'off'
+    statusText.value = 'Desconectado · sessão preservada · Conectar para escolher um save'
+    saveSession()
+  }
+
+  function resetSession() {
+    session.value = { xp: 0, gold: 0, startTs: Date.now(), ticks: 0 }
+    history.value = []
+    saveSession()
+  }
+
+  // ── Tick (poll) ───────────────────────────────────────────────────────────
+  async function _tick() {
+    if (!_handle) return
+    let file
+    try { file = await _handle.getFile() } catch {
+      statusKind.value = 'wait'
+      statusText.value = 'Permissão perdida — clique em Reconectar'
+      return
+    }
+    if (!file || file.lastModified === _lastMtime) return
+    _lastMtime = file.lastModified
+    let player
+    try {
+      const buf = await file.arrayBuffer()
+      const raw = await decryptES3(buf)
+      player = parsePlayerSave(raw)
+    } catch { return }   // mid-write / partial — retry next interval
+
+    _lastPlayer = player
+    const snap = _extractSnapshot(player, file.lastModified)
+    _update(snap)
+
+    stage.value = _stageLabel(player)
+
+    if (Date.now() - _invAt > 30000) {
+      _invAt = Date.now()
+      _computeInvValue(player)
+    }
+
+    profile.value = buildProfileFromPlayer(player)
+    bag.value     = buildBagSnapshot(player, _wikiItems)
+    _fbPush()
+  }
+
+  function _extractSnapshot(player, ts) {
+    const xp   = (player.heroSaveDatas || []).reduce((s, h) => s + (Number(h.HeroExp) || 0), 0)
+    const gold = (player.currenySaveDatas || []).find(c => c.Key === 100001)?.Quantity ?? 0
+    return { xp, gold, ts }
+  }
+
+  function _stageLabel(player) {
+    const k = player.commonSaveData?.currentStageKey ?? 0
+    return `Ato ${Math.floor(k / 1000)}-${k % 1000}`
+  }
+
+  function _update(snap) {
+    goldNow.value = snap.gold
+    let changed = false
+
+    if (xp.value == null) { xp.value = snap.xp; xpTs.value = snap.ts }
+    else if (snap.xp > xp.value) {
+      const dxp = snap.xp - xp.value
+      const dtH = (snap.ts - xpTs.value) / 3600000
+      if (dtH > 0) xpH.value = dxp / dtH
+      session.value = { ...session.value, xp: session.value.xp + dxp }
+      xp.value = snap.xp; xpTs.value = snap.ts
+      _addHistory(snap.ts, dxp, 0); changed = true
+    } else if (snap.xp < xp.value) { xp.value = snap.xp; xpTs.value = snap.ts }
+
+    if (gold.value == null) { gold.value = snap.gold; goldTs.value = snap.ts }
+    else if (snap.gold > gold.value) {
+      const dg  = snap.gold - gold.value
+      const dtH = (snap.ts - goldTs.value) / 3600000
+      if (dtH > 0) goldH.value = dg / dtH
+      session.value = { ...session.value, gold: session.value.gold + dg }
+      gold.value = snap.gold; goldTs.value = snap.ts
+      _addHistory(snap.ts, 0, dg); changed = true
+    } else if (snap.gold < gold.value) { gold.value = snap.gold; goldTs.value = snap.ts }
+
+    if (changed) {
+      session.value = { ...session.value, ticks: session.value.ticks + 1 }
+      statusKind.value = 'on'; statusText.value = 'Ao vivo · recebendo dados'
+      saveSession()
+    }
+  }
+
+  function _addHistory(ts, dxp, dgold) {
+    const last = history.value[0]
+    if (last && last.ts === ts) {
+      history.value = [{ ...last, dxp: last.dxp + dxp, dgold: last.dgold + dgold }, ...history.value.slice(1)]
+      return
+    }
+    history.value = [{ ts, dxp, dgold }, ...history.value].slice(0, 40)
+  }
+
+  async function _computeInvValue(player) {
+    try {
+      if (!_wikiItems.length) {
+        const r = await fetch('/wiki_data.json')
+        _wikiItems = await r.json()
+      }
+      const itemByUid = {}
+      ;(player.itemSaveDatas || []).forEach(i => { itemByUid[String(i.UniqueId)] = i })
+      const wikiByKey = {}
+      _wikiItems.forEach(i => { wikiByKey[i.key] = i })
+
+      // Try to get prices from /api/prices (bulk mode returns empty, so we skip valuation for now)
+      invCount.value = (player.inventorySaveDatas || []).length
+      invPriced.value = 0
+      invCents.value = null   // full pricing will be Phase 6 (Scanner integration)
+    } catch {}
+  }
+
+  // ── Manual .es3 upload ────────────────────────────────────────────────────
+  async function loadFile(file, password = '') {
+    try {
+      const buf    = await file.arrayBuffer()
+      const raw    = await decryptES3(buf, password || ES3_DEFAULT_PASSWORD)
+      const player = parsePlayerSave(raw)
+      _lastPlayer  = player
+      profile.value = buildProfileFromPlayer(player)
+
+      if (!_wikiItems.length) {
+        try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
+      }
+      bag.value = buildBagSnapshot(player, _wikiItems)
+
+      connected.value   = true
+      statusKind.value  = 'wait'
+      statusText.value  = 'Save carregado (modo arquivo — sem tempo real)'
+      if (!session.value.startTs) session.value = { ...session.value, startTs: Date.now() }
+      _fbPush()
+    } catch (e) {
+      statusKind.value = 'wait'
+      statusText.value = 'Erro: ' + e.message
+    }
+  }
+
+  // ── Firebase sync ─────────────────────────────────────────────────────────
+  let _lastPushAt = 0
+
+  function _fbPush() {
+    const user = auth.currentUser.value
+    if (!user || !profile.value) return
+    const now = Date.now()
+    if (now - _lastPushAt < 3000) return
+    _lastPushAt = now
+    try {
+      const { db } = useFirebase()
+      const name = localStorage.getItem('tbh-prof-name') || 'Jogador'
+      const payload = {
+        profile: { name, meta: profile.value.meta, stats: profile.value.stats, party: profile.value.party },
+        gear:    { cents: invCents.value, count: invCount.value, priced: invPriced.value },
+        bag:     bag.value,
+        live: {
+          xpH: xpH.value, goldH: goldH.value,
+          xpTs: xpTs.value, goldTs: goldTs.value,
+          stage: stage.value, goldNow: goldNow.value,
+          session: session.value, history: history.value,
+        },
+        updatedAt: now,
+      }
+      set(dbRef(db, `users/${user.uid}/live`), payload)
+        .catch(e => console.warn('[sync] push failed:', e?.code || e?.message))
+    } catch {}
+  }
+
+  function startListening() {
+    const user = auth.currentUser.value
+    if (!user) return
+    stopListening()
+    try {
+      const { db } = useFirebase()
+      _fbRef = dbRef(db, `users/${user.uid}/live`)
+      onValue(_fbRef, snap => {
+        const data = snap.val()
+        if (!data) return
+        // Host ignores its own push
+        if (_lastPlayer) return
+        isViewing.value = true
+        _applyCloud(data)
+      }, err => console.warn('[sync] read error:', err?.code))
+    } catch {}
+  }
+
+  function stopListening() {
+    if (_fbRef) { try { off(_fbRef) } catch {} _fbRef = null }
+    isViewing.value = false
+  }
+
+  function _applyCloud(data) {
+    const L = data.live || {}
+    xpH.value    = L.xpH   ?? null; goldH.value  = L.goldH  ?? null
+    xpTs.value   = L.xpTs  || 0;    goldTs.value  = L.goldTs || 0
+    stage.value  = L.stage  || '—'; goldNow.value = L.goldNow || 0
+    session.value = L.session || { xp: 0, gold: 0, startTs: 0, ticks: 0 }
+    history.value = _fbArr(L.history)
+    if (data.gear) {
+      invCents.value  = data.gear.cents  ?? null
+      invCount.value  = data.gear.count  ?? null
+      invPriced.value = data.gear.priced ?? null
+    }
+    connected.value   = true
+    statusKind.value  = 'on'
+    const upd = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('pt-BR') : ''
+    statusText.value  = 'Vendo da nuvem · atualizado ' + upd
+
+    if (data.profile) {
+      const p = data.profile
+      p.party = _fbArr(p.party)
+      p.party.forEach(m => { if (m) m.skills = _fbArr(m.skills) })
+      profile.value = p
+    }
+    bag.value = data.bag ? (Array.isArray(data.bag) ? data.bag : Object.values(data.bag)) : []
+  }
+
+  function _fbArr(v) {
+    return Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : [])
+  }
+
+  const sessionDuration = computed(() =>
+    session.value.startTs ? Date.now() - session.value.startTs : 0
+  )
+
+  return {
+    connected, statusKind, statusText, fssSupported, isViewing,
+    xpH, goldH, xpTs, goldTs, goldNow, stage,
+    session, history, invCents, invCount, invPriced,
+    profile, bag, sessionDuration,
+    init, connect, disconnect, resetSession, loadFile,
+    startListening, stopListening,
+    liveFmtBig, liveFmtDur,
+  }
+})
