@@ -21,9 +21,13 @@ export const useScannerStore = defineStore('scanner', () => {
   const statusMsg     = ref('')
   const statusVisible = ref(false)
 
-  let priceCache = null
-  let _canvas    = null
-  let _worker    = null
+  let priceCache  = null
+  let _canvas     = null
+  let _worker     = null
+  // Plain (non-reactive) copies for postMessage — Vue Proxy can't be structured-cloned
+  let _rawIconDB    = {}
+  let _rawItemNames = {}
+  let _rawMarketMap = {}
 
   // ── Worker setup ─────────────────────────────────────────────────────────
   function _initWorker() {
@@ -68,10 +72,15 @@ export const useScannerStore = defineStore('scanner', () => {
         fetch('/items_names.json'),
         fetch('/icon_market_map.json'),
       ])
-      const manifest  = await mfRes.json()
-      itemNames.value = await nmRes.json()
-      marketMap.value = await mmRes.json()
-      if (_canvas) iconDB.value = await buildIconDB(manifest, _canvas)
+      const manifest    = await mfRes.json()
+      _rawItemNames     = await nmRes.json()
+      _rawMarketMap     = await mmRes.json()
+      itemNames.value   = _rawItemNames
+      marketMap.value   = _rawMarketMap
+      if (_canvas) {
+        _rawIconDB    = await buildIconDB(manifest, _canvas)
+        iconDB.value  = _rawIconDB
+      }
       dbLoaded.value = true
     } catch (e) {
       console.error('loadIconDB:', e)
@@ -99,7 +108,7 @@ export const useScannerStore = defineStore('scanner', () => {
     const rc = rarity && rarity !== 'COMMON' ? rarity.charAt(0) + rarity.slice(1).toLowerCase() : null
 
     if (icon && rarity && rarity !== 'COMMON') {
-      const mapped = marketMap.value[`${icon}|${rarity}`]
+      const mapped = _rawMarketMap[`${icon}|${rarity}`]
       if (mapped && items[mapped]) return { marketName: mapped, priceData: items[mapped] }
     }
     if (isGear && rc) {
@@ -176,8 +185,8 @@ export const useScannerStore = defineStore('scanner', () => {
           pixels: imgData.data.buffer,
           width: uploadImg.width,
           height: uploadImg.height,
-          iconDB: iconDB.value,
-          itemNames: itemNames.value,
+          iconDB: _rawIconDB,
+          itemNames: _rawItemNames,
         }, [imgData.data.buffer])
       })
     } catch (e) {
