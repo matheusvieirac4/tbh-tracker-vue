@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { scanInventory, buildIconDB } from '@/utils/scannerCV.js'
+import { buildIconDB } from '@/utils/scannerCV.js'
 
 const SCAN_LS    = 'tbh_scan'
 const PRICES_API = '/api/prices'
@@ -23,6 +23,21 @@ export const useScannerStore = defineStore('scanner', () => {
 
   let priceCache = null
   let _canvas    = null
+  let _worker    = null
+
+  // ── Worker setup ─────────────────────────────────────────────────────────
+  function _initWorker() {
+    if (_worker) return
+    _worker = new Worker('/scanner-worker.js')
+    _worker.onmessage = (e) => {
+      if (e.data.type === 'ready') {
+        cvReady.value = true
+      }
+    }
+    _worker.onerror = (err) => {
+      console.error('Scanner worker error:', err)
+    }
+  }
 
   // ── Persistence ──────────────────────────────────────────────────────────
   function loadState() {
@@ -37,11 +52,11 @@ export const useScannerStore = defineStore('scanner', () => {
   }
 
   // ── Init ─────────────────────────────────────────────────────────────────
-  function setCanvas(el) { _canvas = el }
-
-  function onCvReady() {
-    cvReady.value = true
-    if (!dbLoaded.value) _loadIconDB()
+  function setCanvas(el) {
+    _canvas = el
+    _initWorker()
+    // Icon DB loading uses canvas 2D only — no need to wait for OpenCV
+    _loadIconDB()
   }
 
   async function _loadIconDB() {
@@ -131,20 +146,44 @@ export const useScannerStore = defineStore('scanner', () => {
   function _setStatus(msg) { statusMsg.value = msg; statusVisible.value = true }
   function _hideStatus()   { statusVisible.value = false }
 
-  // ── Scan ─────────────────────────────────────────────────────────────────
+  // ── Scan (runs in Web Worker — won't freeze the tab) ──────────────────────
   async function startScan(uploadImg) {
-    if (!uploadImg || !cvReady.value) return { error: 'OpenCV não pronto' }
+    if (!uploadImg) return { error: 'Nenhuma imagem carregada' }
+    if (!cvReady.value) return { error: 'OpenCV ainda carregando, aguarde' }
+    if (!dbLoaded.value) return { error: 'Banco de ícones ainda carregando, aguarde' }
+
     scanning.value = true
     _setStatus('Detectando grid...')
 
+    // Get ImageData on main thread (canvas → pixel buffer)
     _canvas.width  = uploadImg.width
     _canvas.height = uploadImg.height
     _canvas.getContext('2d').drawImage(uploadImg, 0, 0)
-    await new Promise(r => setTimeout(r, 30))
+    const imgData = _canvas.getContext('2d').getImageData(0, 0, uploadImg.width, uploadImg.height)
 
+    // Off-load heavy CV work to worker
     let results
-    try { results = scanInventory(_canvas, iconDB.value, itemNames.value) }
-    catch (e) { _hideStatus(); scanning.value = false; return { error: 'Erro no scan: ' + e.message } }
+    try {
+      results = await new Promise((resolve, reject) => {
+        const handler = (e) => {
+          if (e.data.type === 'result') { _worker.removeEventListener('message', handler); resolve(e.data.results) }
+          if (e.data.type === 'error')  { _worker.removeEventListener('message', handler); reject(new Error(e.data.message)) }
+        }
+        _worker.addEventListener('message', handler)
+        // Transfer the pixel ArrayBuffer (zero-copy)
+        _worker.postMessage({
+          type: 'scan',
+          pixels: imgData.data.buffer,
+          width: uploadImg.width,
+          height: uploadImg.height,
+          iconDB: iconDB.value,
+          itemNames: itemNames.value,
+        }, [imgData.data.buffer])
+      })
+    } catch (e) {
+      _hideStatus(); scanning.value = false
+      return { error: 'Erro no scan: ' + e.message }
+    }
 
     if (!results.length) { _hideStatus(); scanning.value = false; return { empty: true } }
 
@@ -222,7 +261,7 @@ export const useScannerStore = defineStore('scanner', () => {
     cvReady, dbLoaded, dbLoading,
     scanItems, scanning, statusMsg, statusVisible,
     totalBRL, totalUSD,
-    loadState, setCanvas, onCvReady,
+    loadState, setCanvas,
     startScan, addManual, editItem, removeItem, clearAll,
     get itemNamesList() { return Object.values(itemNames.value) },
   }

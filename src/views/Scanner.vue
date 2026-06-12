@@ -198,43 +198,12 @@ const editRarity = ref('COMMON')
 onMounted(() => {
   sc.loadState()
   sc.setCanvas(cvCanvas.value)
-  _loadOpenCV()
-
-  // Paste from clipboard (Ctrl+V)
   window.addEventListener('paste', onPaste)
 })
 
 onUnmounted(() => {
   window.removeEventListener('paste', onPaste)
 })
-
-// ── OpenCV loading ────────────────────────────────────────────────────────
-function _loadOpenCV() {
-  // If already loaded by another tab visit
-  if (window.cv && window.cv.Mat) { sc.onCvReady(); return }
-
-  // Set up global callback
-  window.onOpenCvReady = () => { sc.onCvReady() }
-
-  // If script already injected, wait for it
-  if (document.querySelector('script[src*="opencv"]')) {
-    const iv = setInterval(() => {
-      if (window.cv && window.cv.Mat) { clearInterval(iv); sc.onCvReady() }
-    }, 200)
-    return
-  }
-
-  const script = document.createElement('script')
-  script.src    = 'https://docs.opencv.org/4.8.0/opencv.js'
-  script.async  = true
-  script.onload = () => {
-    if (window.cv && window.cv.Mat) { sc.onCvReady(); return }
-    const iv = setInterval(() => {
-      if (window.cv && window.cv.Mat) { clearInterval(iv); sc.onCvReady() }
-    }, 200)
-  }
-  document.head.appendChild(script)
-}
 
 // ── Upload ────────────────────────────────────────────────────────────────
 function loadFile(file) {
