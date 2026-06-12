@@ -4,7 +4,7 @@
  */
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
-const marketMap = require('../icon_market_map.json');
+const marketMap = require('../public/icon_market_map.json');
 
 const STEAM_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
