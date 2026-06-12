@@ -102,7 +102,7 @@
               <template v-if="item.priceBRL || item.medianBRL">
                 <div class="item-price-label">Preço médio</div>
                 <div class="item-price-median">{{ item.medianBRL || item.priceBRL }}</div>
-                <div v-if="item.priceBRL" class="item-price-brl">Último: {{ item.priceBRL }}</div>
+                <div v-if="item.priceBRL" class="item-price-brl">Último listado: {{ item.priceBRL }}</div>
                 <div v-if="item.priceUSD" class="item-price-usd">{{ item.priceUSD }}</div>
               </template>
               <div v-else class="item-price-unlisted"><i class="fa-solid fa-tag"></i> Sem listagem ativa</div>
