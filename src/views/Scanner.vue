@@ -167,6 +167,20 @@
       </div>
     </div>
 
+    <!-- Confirm modal -->
+    <div v-if="confirmMsg" class="item-edit-overlay" @click.self="confirmMsg = null; confirmCb = null">
+      <div class="item-edit-box">
+        <div class="item-edit-title"><i class="fa-solid fa-triangle-exclamation" style="color:var(--accent)"></i> Confirmação</div>
+        <p style="font-size:13px;color:var(--text-muted);margin:0">{{ confirmMsg }}</p>
+        <div class="item-edit-actions">
+          <button class="btn-edit-cancel" @click="confirmMsg = null; confirmCb = null">Cancelar</button>
+          <button class="btn-edit-save" style="background:var(--accent)" @click="confirmCb?.(); confirmMsg = null; confirmCb = null">
+            <i class="fa-solid fa-trash-can"></i> Limpar
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Edit modal -->
     <div v-if="editTarget" class="item-edit-overlay" @click.self="editTarget = null">
       <div class="item-edit-box">
@@ -211,6 +225,11 @@ const manualQty  = ref(1)
 const editTarget = ref(null)
 const editName   = ref('')
 const editRarity = ref('COMMON')
+
+// Confirm modal
+const confirmMsg = ref(null)
+const confirmCb  = ref(null)
+function askConfirm(msg, cb) { confirmMsg.value = msg; confirmCb.value = cb }
 
 onMounted(() => {
   sc.loadState()
@@ -285,7 +304,7 @@ async function saveEdit() {
 
 // ── Clear ─────────────────────────────────────────────────────────────────
 function confirmClear() {
-  if (confirm('Limpar todos os itens?')) sc.clearAll()
+  askConfirm('Limpar todos os itens do scan? Esta ação não pode ser desfeita.', () => sc.clearAll())
 }
 
 function fmtScanDate(ts) {
