@@ -1,9 +1,229 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { scanInventory, buildIconDB } from '@/utils/scannerCV.js'
+
+const SCAN_LS    = 'tbh_scan'
+const PRICES_API = '/api/prices'
+
+export const RARITIES = ['COMMON','UNCOMMON','RARE','LEGENDARY','IMMORTAL','ARCANA','BEYOND','CELESTIAL','DIVINE','COSMIC']
 
 export const useScannerStore = defineStore('scanner', () => {
-  const scanItems = ref([])
-  const cvReady = ref(!!window.cvReady)
+  const cvReady   = ref(false)
+  const dbLoaded  = ref(false)
+  const dbLoading = ref(false)
 
-  return { scanItems, cvReady }
+  const iconDB    = ref({})
+  const itemNames = ref({})
+  const marketMap = ref({})
+
+  const scanItems     = ref([])
+  const scanning      = ref(false)
+  const statusMsg     = ref('')
+  const statusVisible = ref(false)
+
+  let priceCache = null
+  let _canvas    = null
+
+  // ── Persistence ──────────────────────────────────────────────────────────
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SCAN_LS) || '[]')
+      if (saved.length) scanItems.value = saved
+    } catch {}
+  }
+
+  function saveState() {
+    try { localStorage.setItem(SCAN_LS, JSON.stringify(scanItems.value)) } catch {}
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  function setCanvas(el) { _canvas = el }
+
+  function onCvReady() {
+    cvReady.value = true
+    if (!dbLoaded.value) _loadIconDB()
+  }
+
+  async function _loadIconDB() {
+    if (dbLoaded.value || dbLoading.value) return
+    dbLoading.value = true
+    try {
+      const [mfRes, nmRes, mmRes] = await Promise.all([
+        fetch('/icons_manifest.json'),
+        fetch('/items_names.json'),
+        fetch('/icon_market_map.json'),
+      ])
+      const manifest  = await mfRes.json()
+      itemNames.value = await nmRes.json()
+      marketMap.value = await mmRes.json()
+      if (_canvas) iconDB.value = await buildIconDB(manifest, _canvas)
+      dbLoaded.value = true
+    } catch (e) {
+      console.error('loadIconDB:', e)
+    } finally {
+      dbLoading.value = false
+    }
+  }
+
+  // ── Price helpers ────────────────────────────────────────────────────────
+  function _isPriceCacheEmpty() {
+    return !priceCache?.items || Object.keys(priceCache.items).length === 0
+  }
+
+  function _buildMarketName(name, rarity, file) {
+    const isGear = file && !file.startsWith('Item_')
+    if (!isGear || !rarity || rarity === 'COMMON') return name
+    const r = rarity.charAt(0) + rarity.slice(1).toLowerCase()
+    return `${name} (${r}) A`
+  }
+
+  function _lookupPrice(name, rarity, file) {
+    const items = priceCache?.items || {}
+    const icon  = file ? file.replace('.png', '') : ''
+    const isGear = file && !file.startsWith('Item_')
+    const rc = rarity && rarity !== 'COMMON' ? rarity.charAt(0) + rarity.slice(1).toLowerCase() : null
+
+    if (icon && rarity && rarity !== 'COMMON') {
+      const mapped = marketMap.value[`${icon}|${rarity}`]
+      if (mapped && items[mapped]) return { marketName: mapped, priceData: items[mapped] }
+    }
+    if (isGear && rc) {
+      for (const v of ['A','B','C','D']) {
+        const key = `${name} (${rc}) ${v}`
+        if (items[key]) return { marketName: key, priceData: items[key] }
+      }
+    }
+    if (items[name]) return { marketName: name, priceData: items[name] }
+    return { marketName: _buildMarketName(name, rarity, file), priceData: null }
+  }
+
+  function _fmt(priceData, rates) {
+    if (!priceData) return { priceBRL: null, medianBRL: null, priceUSD: null }
+    const brlRate = rates?.BRL || 1, usdRate = rates?.USD || 1
+    const fmt    = (c, r) => c ? 'R$ ' + (c / 100 * (r / usdRate)).toFixed(2).replace('.', ',') : null
+    const fmtUSD = c => c ? '$ ' + (c / 100).toFixed(2) : null
+    return {
+      priceBRL:  fmt(priceData.lowestCents, brlRate),
+      medianBRL: fmt(priceData.medianCents, brlRate),
+      priceUSD:  fmtUSD(priceData.lowestCents),
+    }
+  }
+
+  async function _ensureCache() {
+    if (priceCache && !_isPriceCacheEmpty()) return
+    try { const r = await fetch(PRICES_API); priceCache = await r.json() }
+    catch { priceCache = { items: {}, rates: {} } }
+  }
+
+  async function _fetchItemPrice(name, rarity, file) {
+    try {
+      const p = new URLSearchParams({ name })
+      if (rarity && rarity !== 'COMMON' && rarity !== 'UNKNOWN') p.set('rarity', rarity)
+      if (file) p.set('icon', file)
+      p.set('isGear', 'true')
+      const r = await fetch(PRICES_API + '?' + p.toString())
+      const d = await r.json()
+      if (!d.brl && !d.usd) return null
+      return { priceBRL: d.brl || null, medianBRL: d.median || null, priceUSD: d.usd || null, marketName: d.resolvedName || name }
+    } catch { return null }
+  }
+
+  function _setStatus(msg) { statusMsg.value = msg; statusVisible.value = true }
+  function _hideStatus()   { statusVisible.value = false }
+
+  // ── Scan ─────────────────────────────────────────────────────────────────
+  async function startScan(uploadImg) {
+    if (!uploadImg || !cvReady.value) return { error: 'OpenCV não pronto' }
+    scanning.value = true
+    _setStatus('Detectando grid...')
+
+    _canvas.width  = uploadImg.width
+    _canvas.height = uploadImg.height
+    _canvas.getContext('2d').drawImage(uploadImg, 0, 0)
+    await new Promise(r => setTimeout(r, 30))
+
+    let results
+    try { results = scanInventory(_canvas, iconDB.value, itemNames.value) }
+    catch (e) { _hideStatus(); scanning.value = false; return { error: 'Erro no scan: ' + e.message } }
+
+    if (!results.length) { _hideStatus(); scanning.value = false; return { empty: true } }
+
+    _setStatus('Buscando preços...')
+    await _ensureCache()
+
+    if (_isPriceCacheEmpty()) {
+      const newItems = results.map((r, i) => ({
+        id: Date.now() + i, name: r.name, file: r.file, rarity: r.rarity,
+        matchPct: r.matchPct, quantity: 1,
+        marketName: _buildMarketName(r.name, r.rarity, r.file),
+        priceBRL: null, medianBRL: null, priceUSD: null,
+      }))
+      scanItems.value = [...scanItems.value, ...newItems]
+      saveState(); scanning.value = false
+      let done = 0
+      await Promise.allSettled(newItems.map(async item => {
+        const p = await _fetchItemPrice(item.name, item.rarity, item.file)
+        done++; _setStatus(`Preços: ${done}/${newItems.length}...`)
+        if (p) {
+          const idx = scanItems.value.findIndex(i => i.id === item.id)
+          if (idx >= 0) scanItems.value[idx] = { ...scanItems.value[idx], ...p }
+          saveState()
+        }
+      }))
+      _hideStatus()
+    } else {
+      const newItems = results.map((r, i) => {
+        const { marketName, priceData } = _lookupPrice(r.name, r.rarity, r.file)
+        return { id: Date.now() + i, name: r.name, marketName, file: r.file, rarity: r.rarity, matchPct: r.matchPct, quantity: 1, ..._fmt(priceData, priceCache.rates) }
+      })
+      scanItems.value = [...scanItems.value, ...newItems]
+      saveState(); _hideStatus(); scanning.value = false
+    }
+    return { ok: true }
+  }
+
+  // ── Manual add ────────────────────────────────────────────────────────────
+  async function addManual(name, qty = 1) {
+    if (!name) return false
+    await _ensureCache()
+    const file = Object.keys(itemNames.value).find(k => itemNames.value[k].toLowerCase() === name.toLowerCase())
+    const { marketName, priceData } = _lookupPrice(name, 'COMMON', file || null)
+    scanItems.value.push({ id: Date.now(), name, marketName, file: file || null, rarity: 'COMMON', matchPct: 100, quantity: qty, ..._fmt(priceData, priceCache?.rates) })
+    saveState(); return true
+  }
+
+  // ── Edit ─────────────────────────────────────────────────────────────────
+  async function editItem(id, newName, newRarity) {
+    await _ensureCache()
+    const cur  = scanItems.value.find(i => i.id === id)
+    const file = Object.keys(itemNames.value).find(k => itemNames.value[k].toLowerCase() === newName.toLowerCase()) || cur?.file
+    const { marketName, priceData } = _lookupPrice(newName, newRarity, file || null)
+    const idx = scanItems.value.findIndex(i => i.id === id)
+    if (idx < 0) return
+    scanItems.value[idx] = { ...scanItems.value[idx], name: newName, rarity: newRarity, file: file || cur?.file, marketName, ..._fmt(priceData, priceCache?.rates) }
+    saveState()
+  }
+
+  // ── Remove / Clear ────────────────────────────────────────────────────────
+  function removeItem(id) { scanItems.value = scanItems.value.filter(i => i.id !== id); saveState() }
+  function clearAll()     { scanItems.value = []; saveState() }
+
+  // ── Totals ────────────────────────────────────────────────────────────────
+  const totalBRL = computed(() => {
+    const p = s => parseFloat((s || '').replace(/[^0-9,]/g, '').replace(',', '.')) || 0
+    return scanItems.value.reduce((a, i) => a + p(i.priceBRL) * (i.quantity || 1), 0)
+  })
+  const totalUSD = computed(() => {
+    const q = s => parseFloat((s || '').replace(/[^0-9.]/g, '')) || 0
+    return scanItems.value.reduce((a, i) => a + q(i.priceUSD) * (i.quantity || 1), 0)
+  })
+
+  return {
+    cvReady, dbLoaded, dbLoading,
+    scanItems, scanning, statusMsg, statusVisible,
+    totalBRL, totalUSD,
+    loadState, setCanvas, onCvReady,
+    startScan, addManual, editItem, removeItem, clearAll,
+    get itemNamesList() { return Object.values(itemNames.value) },
+  }
 })
