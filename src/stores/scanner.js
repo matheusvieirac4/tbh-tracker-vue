@@ -143,13 +143,16 @@ export const useScannerStore = defineStore('scanner', () => {
     try {
       const p = new URLSearchParams({ name })
       if (rarity && rarity !== 'COMMON' && rarity !== 'UNKNOWN') p.set('rarity', rarity)
-      if (file) p.set('icon', file)
+      // Strip .png — icon_market_map.json keys don't have extension
+      if (file) p.set('icon', file.replace('.png', ''))
       p.set('isGear', 'true')
-      const r = await fetch(PRICES_API + '?' + p.toString())
+      const url = PRICES_API + '?' + p.toString()
+      const r = await fetch(url)
       const d = await r.json()
+      console.log('[price]', name, rarity, '->', d)
       if (!d.brl && !d.usd) return null
       return { priceBRL: d.brl || null, medianBRL: d.median || null, priceUSD: d.usd || null, marketName: d.resolvedName || name }
-    } catch { return null }
+    } catch (e) { console.warn('[price] fetch error', e); return null }
   }
 
   function _setStatus(msg) { statusMsg.value = msg; statusVisible.value = true }
