@@ -17,6 +17,7 @@ export const useScannerStore = defineStore('scanner', () => {
   const marketMap = ref({})
 
   const scanItems     = ref([])
+  const lastScanTs    = ref(null)
   const scanning      = ref(false)
   const statusMsg     = ref('')
   const statusVisible = ref(false)
@@ -46,13 +47,19 @@ export const useScannerStore = defineStore('scanner', () => {
   // ── Persistence ──────────────────────────────────────────────────────────
   function loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(SCAN_LS) || '[]')
-      if (saved.length) scanItems.value = saved
+      const raw  = JSON.parse(localStorage.getItem(SCAN_LS) || '{}')
+      const items = Array.isArray(raw) ? raw : (raw.items || [])
+      if (items.length) scanItems.value = items
+      lastScanTs.value = Array.isArray(raw) ? null : (raw.ts || null)
     } catch {}
   }
 
   function saveState() {
-    try { localStorage.setItem(SCAN_LS, JSON.stringify(scanItems.value)) } catch {}
+    try {
+      const ts = lastScanTs.value || Date.now()
+      lastScanTs.value = ts
+      localStorage.setItem(SCAN_LS, JSON.stringify({ items: scanItems.value, ts }))
+    } catch {}
   }
 
   // ── Init ─────────────────────────────────────────────────────────────────
@@ -230,6 +237,7 @@ export const useScannerStore = defineStore('scanner', () => {
       scanItems.value = [...scanItems.value, ...newItems]
       saveState(); _hideStatus(); scanning.value = false
     }
+    lastScanTs.value = Date.now()
     return { ok: true }
   }
 
@@ -271,7 +279,7 @@ export const useScannerStore = defineStore('scanner', () => {
 
   return {
     cvReady, dbLoaded, dbLoading,
-    scanItems, scanning, statusMsg, statusVisible,
+    scanItems, lastScanTs, scanning, statusMsg, statusVisible,
     totalBRL, totalUSD,
     loadState, setCanvas,
     startScan, addManual, editItem, removeItem, clearAll,

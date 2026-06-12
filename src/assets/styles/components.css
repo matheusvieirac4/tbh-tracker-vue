@@ -1382,6 +1382,50 @@
   .scanner-sidebar { width: 100%; }
 }
 
+/* Último scan banner */
+.last-scan-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(79,229,181,0.06);
+  border: 1px solid rgba(79,229,181,0.2);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  color: var(--primary);
+  font-size: 14px;
+}
+.last-scan-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.last-scan-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.last-scan-meta {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+.btn-clear-scan {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  flex-shrink: 0;
+}
+.btn-clear-scan:hover { border-color: var(--accent); color: var(--accent); }
+
 /* Scan status bar */
 .scan-status {
   display: flex;

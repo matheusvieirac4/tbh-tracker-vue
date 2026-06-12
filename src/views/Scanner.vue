@@ -31,6 +31,23 @@
             <div class="upload-hint">ou clique para selecionar · Ctrl+V para colar</div>
           </div>
 
+          <!-- Último scan banner (sem imagem carregada, mas com itens salvos) -->
+          <div v-if="!uploadImg && sc.scanItems.length" class="last-scan-banner">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <div class="last-scan-info">
+              <span class="last-scan-title">Último scan realizado</span>
+              <span class="last-scan-meta">
+                {{ sc.scanItems.length }} iten(s)
+                <template v-if="sc.lastScanTs">
+                  · {{ fmtScanDate(sc.lastScanTs) }}
+                </template>
+              </span>
+            </div>
+            <button class="btn-clear-scan" @click.stop="confirmClear()">
+              <i class="fa-solid fa-trash-can"></i> Limpar
+            </button>
+          </div>
+
           <!-- Upload preview -->
           <div v-else class="upload-preview visible">
             <img class="upload-preview-img" :src="previewSrc" alt="preview" />
@@ -269,5 +286,13 @@ async function saveEdit() {
 // ── Clear ─────────────────────────────────────────────────────────────────
 function confirmClear() {
   if (confirm('Limpar todos os itens?')) sc.clearAll()
+}
+
+function fmtScanDate(ts) {
+  const d = new Date(ts)
+  const hoje = new Date()
+  const mesmodia = d.toDateString() === hoje.toDateString()
+  if (mesmodia) return 'hoje às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 }
 </script>
