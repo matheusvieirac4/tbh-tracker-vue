@@ -90,16 +90,19 @@
               </button>
             </div>
 
-            <!-- Rarity breakdown -->
+            <!-- Rarity breakdown (clicável para filtrar) -->
             <div class="scan-rarity-row">
               <div
                 v-for="r in rarityBreakdown"
                 :key="r.name"
                 class="scan-rarity-chip"
-                :class="`rarity-${r.name.toLowerCase()}`"
+                :class="[`rarity-${r.name.toLowerCase()}`, { active: rarityFilter === r.name }]"
+                @click="rarityFilter = rarityFilter === r.name ? null : r.name"
+                style="cursor:pointer"
               >
                 <span class="scan-rarity-count">{{ r.count }}</span>
                 <span class="scan-rarity-label">{{ r.name }}</span>
+                <i v-if="rarityFilter === r.name" class="fa-solid fa-xmark" style="font-size:9px;margin-left:2px"></i>
               </div>
             </div>
 
@@ -108,19 +111,29 @@
               <span class="scan-top-label"><i class="fa-solid fa-trophy"></i> Mais valioso</span>
               <div class="scan-top-info">
                 <img v-if="topItem.file" :src="`/icons/${topItem.file}`" class="scan-top-img" @error="$event.target.style.display='none'" />
-                <span class="scan-top-name">{{ topItem.name }}</span>
+                <a
+                  class="scan-top-name scan-top-link"
+                  :href="`https://steamcommunity.com/market/listings/3678970/${encodeURIComponent(topItem.marketName || topItem.name)}`"
+                  target="_blank"
+                >{{ topItem.name }}</a>
                 <span class="scan-top-price">{{ topItem.medianBRL || topItem.priceBRL || '—' }}</span>
               </div>
             </div>
           </div>
 
           <!-- Results header -->
-          <div v-if="sc.scanItems.length" style="display:flex;align-items:center;margin-bottom:10px;">
-            <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-family:var(--font-mono)">Itens detectados</span>
+          <div v-if="sc.scanItems.length" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);font-family:var(--font-mono)">
+              Itens detectados
+              <template v-if="rarityFilter"> · {{ filteredItems.length }} {{ rarityFilter }}</template>
+            </span>
+            <button v-if="rarityFilter" @click="rarityFilter = null" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:11px;font-family:var(--font-mono)">
+              <i class="fa-solid fa-xmark"></i> limpar filtro
+            </button>
           </div>
 
           <!-- Item cards -->
-          <div class="item-card" v-for="item in sc.scanItems" :key="item.id" :data-id="item.id">
+          <div class="item-card" v-for="item in filteredItems" :key="item.id" :data-id="item.id">
             <div class="item-img-wrap">
               <img v-if="item.file" class="item-img" :src="`/icons/${item.file}`" :alt="item.name" @error="$event.target.style.display='none'" />
               <i v-else class="fa-solid fa-box item-img-fallback"></i>
@@ -247,6 +260,9 @@ const editTarget = ref(null)
 const editName   = ref('')
 const editRarity = ref('COMMON')
 
+// Rarity filter
+const rarityFilter = ref(null)
+
 // Summary computeds
 const rarityBreakdown = computed(() => {
   const counts = {}
@@ -263,6 +279,12 @@ const topItem = computed(() => {
   const parse = s => parseFloat((s || '').replace(/[^0-9,]/g, '').replace(',', '.')) || 0
   return [...sc.scanItems].sort((a, b) => parse(b.medianBRL || b.priceBRL) - parse(a.medianBRL || a.priceBRL))[0] || null
 })
+
+const filteredItems = computed(() =>
+  rarityFilter.value
+    ? sc.scanItems.filter(i => (i.rarity || 'COMMON') === rarityFilter.value)
+    : sc.scanItems
+)
 
 // Confirm modal
 const confirmMsg = ref(null)

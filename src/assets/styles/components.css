@@ -1429,6 +1429,7 @@
   font-weight: 800;
 }
 .scan-rarity-label { text-transform: uppercase; }
+.scan-rarity-chip.active { opacity: 1; box-shadow: 0 0 0 2px currentColor; }
 /* Most valuable item */
 .scan-top-item {
   display: flex;
@@ -1469,6 +1470,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.scan-top-link {
+  text-decoration: none;
+  transition: color .15s;
+}
+.scan-top-link:hover { color: var(--primary); text-decoration: underline; }
 .scan-top-price {
   font-size: 13px;
   font-weight: 700;
