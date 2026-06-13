@@ -18,6 +18,30 @@ export const BUILD_SLOT_TYPE = {
   AMULET:'Accessory', EARING:'Accessory', RING:'Accessory', BRACER:'Accessory',
 }
 
+// gearTypes that go in each slot category
+export const MAIN_WEAPON_TYPES = ['SWORD','BOW','STAFF','SCEPTER','CROSSBOW','AXE','HATCHET']
+export const SUB_WEAPON_TYPES  = ['SHIELD','ARROW','ORB','TOME','BOLT']
+export const ARMOR_TYPES       = ['HELMET','ARMOR','GLOVES','BOOTS']
+export const ACCESSORY_TYPES   = ['AMULET','EARING','RING','BRACER']
+
+export function gearTypesForSlot(slotId) {
+  if (slotId === 'MAIN_WEAPON') return MAIN_WEAPON_TYPES
+  if (slotId === 'SUB_WEAPON')  return SUB_WEAPON_TYPES
+  if (ARMOR_TYPES.includes(slotId))     return [slotId]
+  if (ACCESSORY_TYPES.includes(slotId)) return [slotId]
+  return []
+}
+
+// Class name → which weapon gearTypes are valid main/sub weapons
+export const CLASS_MAIN_WEAPONS = {
+  Knight:['SWORD'], Ranger:['BOW'], Sorcerer:['STAFF'],
+  Priest:['SCEPTER'], Hunter:['CROSSBOW'], Slayer:['AXE','HATCHET'],
+}
+export const CLASS_SUB_WEAPONS = {
+  Knight:['SHIELD'], Ranger:['ARROW'], Sorcerer:['ORB'],
+  Priest:['TOME'], Hunter:['BOLT'], Slayer:[],
+}
+
 export const BUILD_GRADE_COLOR = {
   COMMON:'#9a9ac0', UNCOMMON:'#40c070', RARE:'#5090ff', LEGENDARY:'#f0a500',
   IMMORTAL:'#e04040', ARCANA:'#c060ff', BEYOND:'#ff6030', CELESTIAL:'#40d0ff',

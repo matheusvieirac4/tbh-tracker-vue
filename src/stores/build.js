@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
-import { computeHeroStats, BUILD_CLASS, BUILD_SLOTS, SV_STAT_INT_KEY } from '@/utils/buildStats.js'
+import { computeHeroStats, BUILD_CLASS, BUILD_SLOTS, SV_STAT_INT_KEY, gearTypesForSlot, CLASS_MAIN_WEAPONS, CLASS_SUB_WEAPONS } from '@/utils/buildStats.js'
 
 const LS_KEY = 'tbh_build'
 
@@ -38,14 +38,28 @@ export const useBuildStore = defineStore('build', () => {
 
   // Items filtered by class and slot type
   function itemsForSlot(slotId) {
-    const heroName = BUILD_CLASS[heroKey.value]
+    const heroName   = BUILD_CLASS[heroKey.value]
+    const validTypes = gearTypesForSlot(slotId)
     return gearItems.value.filter(item => {
-      const slotDef = BUILD_SLOTS.find(s => s[0] === slotId)
-      if (!slotDef) return false
-      if (item.classes && item.classes.length && !item.classes.includes(heroName)) return false
+      if (!validTypes.includes(item.gearType)) return false
+      if (item.classes && item.classes.length && !item.classes.includes(heroName) && !item.classes.includes('All')) return false
       return true
     })
   }
+
+  // Watch heroKey — clear weapon slots incompatible with new class
+  watch(heroKey, (newKey) => {
+    const heroName = BUILD_CLASS[newKey]
+    const validMain = CLASS_MAIN_WEAPONS[heroName] || []
+    const validSub  = CLASS_SUB_WEAPONS[heroName]  || []
+    const mainItem  = wikiByKey.value[slots.value.MAIN_WEAPON]
+    const subItem   = wikiByKey.value[slots.value.SUB_WEAPON]
+    const s = { ...slots.value }
+    if (mainItem && !validMain.includes(mainItem.gearType)) delete s.MAIN_WEAPON
+    if (subItem  && !validSub.includes(subItem.gearType))   delete s.SUB_WEAPON
+    slots.value = s
+    saveToLS()
+  })
 
   function enchantsForSlot(slotId, socketType) {
     return enchantData.value.filter(e =>

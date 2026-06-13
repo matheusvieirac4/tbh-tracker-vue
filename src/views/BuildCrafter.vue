@@ -143,6 +143,14 @@
                 <span class="build-dmg-label">Médio</span>
                 <span class="build-dmg-val avg">{{ fmtDmg(dmgAvg) }}</span>
               </div>
+              <div class="build-dmg-row">
+                <span class="build-dmg-label">Ataques/seg</span>
+                <span class="build-dmg-val">{{ atkPerSec }}</span>
+              </div>
+              <div class="build-dmg-row">
+                <span class="build-dmg-label">DPS médio</span>
+                <span class="build-dmg-val avg">{{ fmtDmg(dps) }}</span>
+              </div>
             </div>
           </div>
         </div>
@@ -285,10 +293,8 @@ const pickerSlotLabel = computed(() => BUILD_SLOTS.find(s => s[0] === pickerSlot
 
 const filteredPickerItems = computed(() => {
   if (!pickerSlot.value) return []
-  const heroName = BUILD_CLASS[bs.heroKey]
   const q = itemSearch.value.toLowerCase()
-  return bs.gearItems.filter(item => {
-    if (item.classes?.length && !item.classes.includes(heroName)) return false
+  return bs.itemsForSlot(pickerSlot.value).filter(item => {
     if (gradeFilter.value && item.grade !== gradeFilter.value) return false
     if (q && !item.name?.toLowerCase().includes(q)) return false
     return true
@@ -389,6 +395,8 @@ function enchantShortName(enchKey) {
 }
 
 // ── Damage calculations ────────────────────────────────────────────────────
+// AttackSpeed base value in the data is already "attacks per second * 100"
+// after computeHeroStats divides by scale=100, result is attacks/sec directly
 const dmgNormal = computed(() => bs.heroStats.AttackDamage || 0)
 const dmgCrit   = computed(() => {
   const ad = bs.heroStats.AttackDamage || 0
@@ -400,6 +408,14 @@ const dmgAvg = computed(() => {
   const cc   = Math.min(bs.heroStats.CriticalChance || 0, 1)
   const cd   = bs.heroStats.CriticalDamage || 1.5
   return ad * (1 - cc) + ad * cd * cc
+})
+const atkPerSec = computed(() => {
+  const spd = bs.heroStats.AttackSpeed || 0
+  return spd > 0 ? spd.toFixed(2) : '—'
+})
+const dps = computed(() => {
+  const spd = bs.heroStats.AttackSpeed || 0
+  return dmgAvg.value * spd
 })
 
 function fmtDmg(v) { return Math.round(v).toLocaleString('pt-BR') }
