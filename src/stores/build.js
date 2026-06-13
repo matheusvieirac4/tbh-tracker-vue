@@ -1,0 +1,237 @@
+import { defineStore } from 'pinia'
+import { ref, computed, watch } from 'vue'
+import { computeHeroStats, BUILD_CLASS, BUILD_SLOTS, SV_STAT_INT_KEY } from '@/utils/buildStats.js'
+
+const LS_KEY = 'tbh_build'
+
+export const useBuildStore = defineStore('build', () => {
+  // ── Data from server ──────────────────────────────────────────────────────
+  const wikiData      = ref([])   // wiki_data.json items
+  const enchantData   = ref([])   // enchant_data.json
+  const heroesBase    = ref({})   // heroes_base.json
+  const gearStats     = ref({})   // gear_stats.json
+  const gearTypesMap  = ref({})   // gear_types_map.json
+  const dataLoaded    = ref(false)
+  const dataLoading   = ref(false)
+
+  // ── Build state ───────────────────────────────────────────────────────────
+  const heroKey  = ref(401)
+  // slots: { MAIN_WEAPON: itemKey, ... }
+  const slots    = ref({})
+  // skills: [skillKey, ...]
+  const skills   = ref([])
+  // enchants: { 'SLOT:type:idx': { key: enchKey, optIdx: 0 } }
+  const enchants = ref({})
+
+  // ── Computed helpers ──────────────────────────────────────────────────────
+  const gearItems = computed(() => wikiData.value.filter(i => i.gearType && i.key))
+  const wikiByKey = computed(() => {
+    const m = {}
+    for (const i of wikiData.value) if (i.key) m[i.key] = i
+    return m
+  })
+  const enchantByKey = computed(() => {
+    const m = {}
+    for (const e of enchantData.value) if (e.key) m[e.key] = e
+    return m
+  })
+
+  // Items filtered by class and slot type
+  function itemsForSlot(slotId) {
+    const heroName = BUILD_CLASS[heroKey.value]
+    return gearItems.value.filter(item => {
+      const slotDef = BUILD_SLOTS.find(s => s[0] === slotId)
+      if (!slotDef) return false
+      if (item.classes && item.classes.length && !item.classes.includes(heroName)) return false
+      return true
+    })
+  }
+
+  function enchantsForSlot(slotId, socketType) {
+    return enchantData.value.filter(e =>
+      e.groups?.some(g => !g.slot || g.slot === slotId || g.slot === socketType)
+    )
+  }
+
+  // ── Stats calculation ─────────────────────────────────────────────────────
+  const heroStats = computed(() => {
+    if (!dataLoaded.value) return {}
+    // Build itemByUid: uid = slotId, saved = { ItemKey, EnchantData }
+    const itemByUid = {}
+    for (const [slotId, itemKey] of Object.entries(slots.value)) {
+      if (!itemKey) continue
+      const enchantList = []
+      const item = wikiByKey.value[itemKey]
+      if (!item) continue
+      // Collect enchants for this slot
+      for (const [eKey, eVal] of Object.entries(enchants.value)) {
+        const [eSlot] = eKey.split(':')
+        if (eSlot !== slotId) continue
+        const enchant = enchantByKey.value[eVal.key]
+        if (!enchant) continue
+        const group = enchant.groups?.[0]
+        const opt   = group?.options?.[eVal.optIdx ?? 0]
+        if (!opt) continue
+        const statKey = typeof opt.stat === 'number' ? opt.stat : parseInt(opt.stat)
+        enchantList.push({
+          StatType:    statKey,
+          StatModKey:  1,
+          ModType:     opt.mod === 'ADDITIVE' ? 1 : opt.mod === 'MULTIPLICATIVE' ? 2 : 0,
+          Value:       opt.max ?? opt.min ?? 0,
+        })
+      }
+      itemByUid[slotId] = { ItemKey: itemKey, EnchantData: enchantList }
+    }
+    const equippedIds = Object.keys(slots.value).filter(s => slots.value[s])
+    return computeHeroStats(
+      heroKey.value,
+      equippedIds,
+      itemByUid,
+      wikiByKey.value,
+      heroesBase.value,
+      gearStats.value,
+      gearTypesMap.value,
+    )
+  })
+
+  // ── Load data ─────────────────────────────────────────────────────────────
+  async function loadData() {
+    if (dataLoaded.value || dataLoading.value) return
+    dataLoading.value = true
+    try {
+      const [wikiRes, enchRes, heroRes, gearRes, gtRes] = await Promise.all([
+        fetch('/wiki_data.json'),
+        fetch('/enchant_data.json'),
+        fetch('/heroes_base.json'),
+        fetch('/gear_stats.json'),
+        fetch('/gear_types_map.json'),
+      ])
+      wikiData.value     = await wikiRes.json()
+      enchantData.value  = await enchRes.json()
+      heroesBase.value   = await heroRes.json()
+      gearStats.value    = await gearRes.json()
+      gearTypesMap.value = await gtRes.json()
+      dataLoaded.value   = true
+    } catch (e) {
+      console.error('BuildStore loadData error:', e)
+    } finally {
+      dataLoading.value = false
+    }
+  }
+
+  // ── Slot actions ──────────────────────────────────────────────────────────
+  function setSlot(slotId, itemKey) {
+    if (!itemKey) { const s = { ...slots.value }; delete s[slotId]; slots.value = s }
+    else slots.value = { ...slots.value, [slotId]: itemKey }
+    // Clear enchants for this slot when item changes
+    const ec = { ...enchants.value }
+    for (const k of Object.keys(ec)) if (k.startsWith(slotId + ':')) delete ec[k]
+    enchants.value = ec
+    saveToLS()
+  }
+
+  function setEnchant(slotId, socketType, idx, enchKey, optIdx) {
+    const eKey = `${slotId}:${socketType}:${idx}`
+    if (!enchKey) { const ec = { ...enchants.value }; delete ec[eKey]; enchants.value = ec }
+    else enchants.value = { ...enchants.value, [eKey]: { key: enchKey, optIdx: optIdx ?? 0 } }
+    saveToLS()
+  }
+
+  function toggleSkill(skillKey) {
+    const idx = skills.value.indexOf(skillKey)
+    if (idx >= 0) skills.value = skills.value.filter(k => k !== skillKey)
+    else if (skills.value.length < 3) skills.value = [...skills.value, skillKey]
+    saveToLS()
+  }
+
+  function clearBuild() {
+    slots.value    = {}
+    enchants.value = {}
+    skills.value   = []
+    saveToLS()
+  }
+
+  // ── URL share ─────────────────────────────────────────────────────────────
+  function buildShareURL() {
+    const params = new URLSearchParams()
+    params.set('h', heroKey.value)
+    const iKeys = BUILD_SLOTS.map(([s]) => slots.value[s] || '').join('.')
+    if (iKeys.replace(/\./g, '')) params.set('i', iKeys)
+    if (skills.value.length) params.set('k', skills.value.join('.'))
+    const eParts = []
+    BUILD_SLOTS.forEach(([slotId], partIdx) => {
+      for (const [eKey, eVal] of Object.entries(enchants.value)) {
+        const [eSlot, socketType, eIdx] = eKey.split(':')
+        if (eSlot !== slotId) continue
+        const abbr = socketType === 'decoration' ? 'd' : socketType === 'engraving' ? 'e' : 'i'
+        eParts.push(`${partIdx}_${abbr}_${eIdx}-${eVal.key}.${eVal.optIdx ?? 0}`)
+      }
+    })
+    if (eParts.length) params.set('e', eParts.join(','))
+    return `${window.location.origin}/buildcrafter?${params.toString()}`
+  }
+
+  function loadFromURL(query) {
+    try {
+      const p = new URLSearchParams(query)
+      if (p.has('h')) heroKey.value = Number(p.get('h'))
+      if (p.has('i')) {
+        const iKeys = p.get('i').split('.')
+        const newSlots = {}
+        BUILD_SLOTS.forEach(([s], idx) => { if (iKeys[idx]) newSlots[s] = Number(iKeys[idx]) })
+        slots.value = newSlots
+      }
+      if (p.has('k')) skills.value = p.get('k').split('.').map(Number).filter(Boolean)
+      if (p.has('e')) {
+        const newEnchants = {}
+        for (const part of p.get('e').split(',')) {
+          const [left, right] = part.split('-')
+          if (!left || !right) continue
+          const [partIdxStr, abbrStr, idxStr] = left.split('_')
+          const [enchKeyStr, optIdxStr] = right.split('.')
+          const slotId = BUILD_SLOTS[Number(partIdxStr)]?.[0]
+          if (!slotId) continue
+          const socketType = abbrStr === 'd' ? 'decoration' : abbrStr === 'e' ? 'engraving' : 'inscription'
+          newEnchants[`${slotId}:${socketType}:${idxStr}`] = { key: Number(enchKeyStr), optIdx: Number(optIdxStr) }
+        }
+        enchants.value = newEnchants
+      }
+    } catch (e) {
+      console.error('loadFromURL error:', e)
+    }
+  }
+
+  // ── LocalStorage ──────────────────────────────────────────────────────────
+  function saveToLS() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        heroKey: heroKey.value,
+        slots: slots.value,
+        skills: skills.value,
+        enchants: enchants.value,
+      }))
+    } catch {}
+  }
+
+  function loadFromLS() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null')
+      if (!raw) return
+      if (raw.heroKey) heroKey.value  = raw.heroKey
+      if (raw.slots)   slots.value    = raw.slots
+      if (raw.skills)  skills.value   = raw.skills
+      if (raw.enchants) enchants.value = raw.enchants
+    } catch {}
+  }
+
+  return {
+    wikiData, enchantData, heroesBase, gearStats, gearTypesMap,
+    dataLoaded, dataLoading,
+    heroKey, slots, enchants, skills, heroStats,
+    gearItems, wikiByKey, enchantByKey,
+    loadData, loadFromLS, loadFromURL,
+    setSlot, setEnchant, toggleSkill, clearBuild,
+    buildShareURL, saveToLS,
+    itemsForSlot, enchantsForSlot,
+  }
+})
