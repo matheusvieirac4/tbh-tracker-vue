@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
-import { computeHeroStats, BUILD_CLASS, BUILD_SLOTS, SV_STAT_INT_KEY, gearTypesForSlot, CLASS_MAIN_WEAPONS, CLASS_SUB_WEAPONS } from '@/utils/buildStats.js'
+import { computeHeroStats, BUILD_CLASS, BUILD_SLOTS, BUILD_SLOT_TYPE, SV_STAT_INT_KEY, gearTypesForSlot, CLASS_MAIN_WEAPONS, CLASS_SUB_WEAPONS } from '@/utils/buildStats.js'
 
 const LS_KEY = 'tbh_build'
 
@@ -62,9 +62,14 @@ export const useBuildStore = defineStore('build', () => {
   })
 
   function enchantsForSlot(slotId, socketType) {
-    return enchantData.value.filter(e =>
-      e.groups?.some(g => !g.slot || g.slot === slotId || g.slot === socketType)
-    )
+    const categoryMap = { decoration: 'DECORATION', engraving: 'ENGRAVING', inscription: 'INSCRIPTION' }
+    const category    = categoryMap[socketType]
+    const slotType    = BUILD_SLOT_TYPE[slotId]   // 'Weapon' | 'Armor' | 'Accessory'
+    return enchantData.value.filter(e => {
+      if (category && e.category !== category) return false
+      // Must have a group applicable to this slot type
+      return e.groups?.some(g => g.slot === slotType || g.slot === 'All')
+    })
   }
 
   // ── Stats calculation ─────────────────────────────────────────────────────
@@ -83,7 +88,8 @@ export const useBuildStore = defineStore('build', () => {
         if (eSlot !== slotId) continue
         const enchant = enchantByKey.value[eVal.key]
         if (!enchant) continue
-        const group = enchant.groups?.[0]
+        const slotType = BUILD_SLOT_TYPE[slotId]
+        const group = enchant.groups?.find(g => g.slot === slotType) || enchant.groups?.find(g => g.slot === 'All') || enchant.groups?.[0]
         const opt   = group?.options?.[eVal.optIdx ?? 0]
         if (!opt) continue
         const statKey = typeof opt.stat === 'number' ? opt.stat : parseInt(opt.stat)

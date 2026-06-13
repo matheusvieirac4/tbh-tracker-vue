@@ -91,10 +91,14 @@
                         :title="SOCKET_PT[socketType]"
                         @click="openEnchantPicker(slotId, socketType, n-1)"
                       >
-                        <i :class="`fa-solid ${SOCKET_ICON[socketType]}`"></i>
-                        <span v-if="bs.enchants[`${slotId}:${socketType}:${n-1}`]" class="socket-ench-name">
-                          {{ enchantShortName(bs.enchants[`${slotId}:${socketType}:${n-1}`].key) }}
-                        </span>
+                        <template v-if="bs.enchants[`${slotId}:${socketType}:${n-1}`]">
+                          <img
+                            :src="`/icons/${enchantIcon(bs.enchants[`${slotId}:${socketType}:${n-1}`].key)}`"
+                            class="socket-ench-img"
+                            onerror="this.style.display='none'"
+                          />
+                        </template>
+                        <i v-else :class="`fa-solid ${SOCKET_ICON[socketType]}`"></i>
                       </div>
                     </template>
                   </template>
@@ -201,39 +205,81 @@
 
     <!-- ── Enchant Picker Modal ── -->
     <div v-if="enchantPickerOpen" class="build-modal-overlay" @click.self="enchantPickerOpen = false">
-      <div class="build-modal">
+      <div class="build-modal build-modal-wide">
         <div class="build-modal-header">
-          <span>Encantamento — {{ SOCKET_PT[enchPickerType] }}</span>
+          <div>
+            <span>Selecionar {{ SOCKET_PT[enchPickerType] }}</span>
+            <span class="build-modal-sub">{{ pickerSlotLabel }}</span>
+          </div>
           <button class="build-modal-close" @click="enchantPickerOpen = false"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="build-modal-body">
           <div class="build-modal-search">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <input v-model="enchSearch" placeholder="Buscar encantamento..." class="build-search-input" autofocus />
+            <input v-model="enchSearch" placeholder="Buscar por nome..." class="build-search-input" autofocus />
           </div>
-          <div class="build-item-list">
-            <!-- Clear option -->
-            <div class="build-item-row build-ench-clear" @click="clearEnchant">
-              <i class="fa-solid fa-ban" style="color:var(--text-muted)"></i>
-              <span style="color:var(--text-muted)">Remover encantamento</span>
-            </div>
-            <div
-              v-for="enc in filteredEnchants"
-              :key="enc.key"
-              class="build-item-row"
-              :class="{ selected: isEnchantSelected(enc.key) }"
-              @click="selectEnchant(enc.key)"
-            >
-              <img v-if="enc.icon" :src="`/icons/${enc.icon}`" class="build-item-icon" onerror="this.style.opacity=0" />
-              <div class="build-item-meta">
-                <span class="build-item-name">{{ enc.name }}</span>
-                <span class="build-item-sub" v-if="enc.groups?.[0]?.options?.[0]">
-                  {{ statLabel(enc.groups[0].options[0]) }}
-                </span>
+
+          <!-- DECORATION / ENGRAVING: grid layout -->
+          <template v-if="enchPickerType !== 'inscription'">
+            <div class="build-ench-grid-wrap">
+              <!-- Empty slot card -->
+              <div
+                class="build-ench-grid-card build-ench-empty-card"
+                :class="{ selected: !currentEnchant }"
+                @click="clearEnchant"
+              >
+                <i class="fa-solid fa-xmark build-ench-empty-icon"></i>
+                <span>Espaço vazio</span>
               </div>
+              <div
+                v-for="enc in filteredEnchants"
+                :key="enc.key"
+                class="build-ench-grid-card"
+                :class="{ selected: isEnchantSelected(enc.key) }"
+                @click="selectEnchant(enc.key, 0)"
+              >
+                <img :src="`/icons/${enc.icon}`" class="build-ench-grid-img" onerror="this.style.opacity=0.2" />
+                <span class="build-ench-grid-name">{{ enc.name }}</span>
+                <span class="build-grade-badge" :style="{ '--gc': BUILD_GRADE_COLOR[enc.grade] }">
+                  {{ enc.grade }}
+                </span>
+                <div class="build-ench-grid-stats">
+                  <span v-for="(opt, i) in enchOptionsForSlot(enc)" :key="i">
+                    {{ fmtEnchOption(opt) }}
+                  </span>
+                </div>
+              </div>
+              <div v-if="!filteredEnchants.length" class="build-item-empty" style="grid-column:1/-1">Nenhum encontrado</div>
             </div>
-            <div v-if="!filteredEnchants.length" class="build-item-empty">Nenhum encantamento encontrado</div>
-          </div>
+          </template>
+
+          <!-- INSCRIPTION: list with per-option selection -->
+          <template v-else>
+            <div class="build-item-list">
+              <div class="build-item-row build-ench-clear" @click="clearEnchant">
+                <i class="fa-solid fa-ban" style="color:var(--text-muted)"></i>
+                <span style="color:var(--text-muted)">Remover inscrição</span>
+              </div>
+              <template v-for="enc in filteredEnchants" :key="enc.key">
+                <div class="build-ins-scroll-header">
+                  <img :src="`/icons/${enc.icon}`" class="build-item-icon" onerror="this.style.opacity=0.2" />
+                  <span class="build-item-name">{{ enc.name }}</span>
+                  <span class="build-grade-badge" :style="{ '--gc': BUILD_GRADE_COLOR[enc.grade] }">{{ enc.grade }}</span>
+                </div>
+                <div
+                  v-for="(opt, optIdx) in enchOptionsForSlot(enc)"
+                  :key="optIdx"
+                  class="build-ins-option"
+                  :class="{ selected: isEnchantSelected(enc.key, optIdx) }"
+                  @click="selectEnchant(enc.key, optIdx)"
+                >
+                  <span class="build-ins-stat-name">{{ SV_STAT_PT_NAME[opt.stat] || opt.stat }}</span>
+                  <span class="build-ins-stat-val">+{{ fmtEnchRange(opt) }}</span>
+                </div>
+              </template>
+              <div v-if="!filteredEnchants.length" class="build-item-empty">Nenhum encontrado</div>
+            </div>
+          </template>
         </div>
       </div>
     </div>
@@ -322,22 +368,27 @@ const enchSearch        = ref('')
 
 const filteredEnchants = computed(() => {
   const q = enchSearch.value.toLowerCase()
-  return bs.enchantData.filter(e => {
+  return bs.enchantsForSlot(enchPickerSlot.value, enchPickerType.value).filter(e => {
     if (q && !e.name?.toLowerCase().includes(q)) return false
     return true
   })
 })
 
+const currentEnchant = computed(() => {
+  const eKey = `${enchPickerSlot.value}:${enchPickerType.value}:${enchPickerIdx.value}`
+  return bs.enchants[eKey] || null
+})
+
 function openEnchantPicker(slotId, socketType, idx) {
-  enchPickerSlot.value  = slotId
-  enchPickerType.value  = socketType
-  enchPickerIdx.value   = idx
-  enchSearch.value      = ''
+  enchPickerSlot.value    = slotId
+  enchPickerType.value    = socketType
+  enchPickerIdx.value     = idx
+  enchSearch.value        = ''
   enchantPickerOpen.value = true
 }
 
-function selectEnchant(enchKey) {
-  bs.setEnchant(enchPickerSlot.value, enchPickerType.value, enchPickerIdx.value, enchKey, 0)
+function selectEnchant(enchKey, optIdx = 0) {
+  bs.setEnchant(enchPickerSlot.value, enchPickerType.value, enchPickerIdx.value, enchKey, optIdx)
   enchantPickerOpen.value = false
 }
 
@@ -346,15 +397,45 @@ function clearEnchant() {
   enchantPickerOpen.value = false
 }
 
-function isEnchantSelected(enchKey) {
+function isEnchantSelected(enchKey, optIdx = 0) {
   const eKey = `${enchPickerSlot.value}:${enchPickerType.value}:${enchPickerIdx.value}`
-  return bs.enchants[eKey]?.key === enchKey
+  const cur  = bs.enchants[eKey]
+  if (!cur) return false
+  if (cur.key !== enchKey) return false
+  // For inscription, also check optIdx
+  if (enchPickerType.value === 'inscription') return (cur.optIdx ?? 0) === optIdx
+  return true
 }
 
-function statLabel(opt) {
+// Get the options for an enchant filtered to the current slot type
+function enchOptionsForSlot(enc) {
+  const { BUILD_SLOT_TYPE } = { BUILD_SLOT_TYPE: {} }
+  const slotType = { MAIN_WEAPON:'Weapon', SUB_WEAPON:'Weapon', HELMET:'Armor', ARMOR:'Armor', GLOVES:'Armor', BOOTS:'Armor', AMULET:'Accessory', EARING:'Accessory', RING:'Accessory', BRACER:'Accessory' }[enchPickerSlot.value]
+  const group = enc.groups?.find(g => g.slot === slotType) || enc.groups?.find(g => g.slot === 'All') || enc.groups?.[0]
+  return group?.options || []
+}
+
+function fmtEnchOption(opt) {
   if (!opt) return ''
-  const { SV_STAT_INT_KEY } = { SV_STAT_INT_KEY: {} }
-  return `+${opt.max ?? opt.min ?? 0}`
+  const { SV_STAT_PT_NAME } = { SV_STAT_PT_NAME: {} }
+  const name = { AttackDamage:'Dano de Ataque', AttackSpeed:'Vel. de Ataque', CriticalChance:'Crit.', CriticalDamage:'Dano Crítico', MaxHp:'HP', Armor:'Armadura', MovementSpeed:'Vel.', FireDamagePercent:'% Fogo', ColdDamagePercent:'% Gelo', LightningDamagePercent:'% Elétrico', ChaosDamagePercent:'% Caos', PhysicalDamagePercent:'% Físico', HpLeech:'Roubo de Vida', DodgeChance:'Esquiva', FireResistance:'Res. Fogo', ColdResistance:'Res. Gelo', LightningResistance:'Res. Elét.', ChaosResistance:'Res. Caos', CooldownReduction:'Red. CD', AddHpPerHit:'HP por Acerto', AddHpPerKill:'HP por Abate', CastSpeed:'Vel. Conjuração', AreaOfEffect:'Área', CriticalDamage:'Dano Crítico' }[opt.stat] || opt.stat
+  return `+${opt.min ?? 0}~${opt.max ?? 0} ${name}`
+}
+
+function fmtEnchRange(opt) {
+  if (!opt) return ''
+  const minFmt = formatStatVal(opt.stat, opt.mod, opt.min)
+  const maxFmt = formatStatVal(opt.stat, opt.mod, opt.max)
+  return `${minFmt}–+${maxFmt}`
+}
+
+function formatStatVal(stat, mod, raw) {
+  if (raw == null) return '0'
+  if (mod === 'ADDITIVE') return (raw / 10).toFixed(1) + '%'
+  // FLAT — divide by scale if pct stat
+  const pctStats = ['CriticalChance','CooldownReduction','DodgeChance','BlockChance','CriticalDamage','PhysicalDamagePercent','FireDamagePercent','ColdDamagePercent','LightningDamagePercent','ChaosDamagePercent','AreaOfEffect','IncreaseMeleeDamage','IncreaseProjectileDamage','SkillHealIncrease','SkillDurationIncrease']
+  if (pctStats.includes(stat)) return (raw / 10).toFixed(1) + '%'
+  return String(raw)
 }
 
 // ── Slot helpers ───────────────────────────────────────────────────────────
@@ -387,11 +468,8 @@ function hasSockets(slotId) {
   return ['decoration','engraving','inscription'].some(t => slotSocketCount(slotId, t) > 0)
 }
 
-function enchantShortName(enchKey) {
-  const enc = bs.enchantByKey[enchKey]
-  if (!enc?.name) return '?'
-  const parts = enc.name.split(' ')
-  return parts.slice(0, 2).join(' ')
+function enchantIcon(enchKey) {
+  return bs.enchantByKey[enchKey]?.icon || null
 }
 
 // ── Damage calculations ────────────────────────────────────────────────────
