@@ -82,7 +82,7 @@
           </div>
 
           <!-- Gear slots -->
-          <div class="build-section">
+          <div class="build-section build-section-gear">
             <div class="build-section-title">Equipamentos</div>
             <div class="build-slots-grid">
               <div
@@ -144,10 +144,9 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Skills section -->
-        <div class="build-section build-skills-section">
+          <!-- Skills section (below gear) -->
+          <div class="build-section build-skills-section">
           <div class="build-section-title">Skills</div>
           <div v-if="skillTiers.length" class="build-skill-tree">
             <div
@@ -201,6 +200,7 @@
             <i class="fa-solid fa-wand-sparkles"></i>
             <span>Selecione uma classe</span>
           </div>
+        </div>
         </div>
 
         <!-- Right: stats -->
@@ -430,10 +430,11 @@
     <!-- ── Confirm Modal ── -->
     <div v-if="confirmOpen" class="modal-overlay" @click.self="confirmOpen = false">
       <div class="modal-box">
+        <div class="modal-icon-wrap"><i class="fa-solid fa-triangle-exclamation modal-icon-warn"></i></div>
         <div class="modal-title">{{ confirmMsg }}</div>
         <div class="modal-actions">
-          <button class="btn btn-ghost" @click="confirmOpen = false">Cancelar</button>
-          <button class="btn btn-danger" @click="runConfirm">Confirmar</button>
+          <button class="build-btn-clear" @click="confirmOpen = false">Cancelar</button>
+          <button class="build-btn-danger" @click="runConfirm">Confirmar</button>
         </div>
       </div>
     </div>
