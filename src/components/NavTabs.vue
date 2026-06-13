@@ -25,7 +25,7 @@
 const tabs = [
   { route: '/farm',      label: 'Farm',      icon: 'fa-solid fa-box' },
   { route: '/session',   label: 'Sessão',    icon: 'fa-solid fa-chart-line' },
-  { route: '/build',     label: 'Build',     icon: 'fa-solid fa-shield-halved' },
+  { route: '/build',     label: 'Builds',    icon: 'fa-solid fa-shield-halved' },
   { route: '/wiki',      label: 'Wiki',      icon: 'fa-solid fa-book' },
   { route: '/farming',   label: 'Farming',   icon: 'fa-solid fa-map' },
   { route: '/scanner',   label: 'Scanner',   icon: 'fa-solid fa-camera' },

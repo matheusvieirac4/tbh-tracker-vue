@@ -20,6 +20,9 @@
 
       <!-- Top bar (edit mode only) -->
       <div v-else class="build-topbar">
+        <button class="build-btn-back" @click="$router.push('/build')">
+          <i class="fa-solid fa-arrow-left"></i> Builds
+        </button>
         <button class="build-btn-share" @click="openSaveModal" :disabled="shareLoading">
           <i v-if="shareLoading" class="fa-solid fa-circle-notch fa-spin"></i>
           <i v-else class="fa-solid fa-share-nodes"></i>

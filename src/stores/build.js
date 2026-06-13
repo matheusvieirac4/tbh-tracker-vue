@@ -196,17 +196,36 @@ export const useBuildStore = defineStore('build', () => {
   // ── Firebase save/load ────────────────────────────────────────────────────
   async function saveSharedBuild(name) {
     const { db } = useFirebase()
+    const heroName = BUILD_CLASS[heroKey.value] || ''
+    // Collect first 10 equipped item icons for preview
+    const itemIcons = BUILD_SLOTS
+      .map(([s]) => wikiByKey.value[slots.value[s]]?.icon || null)
+      .filter(Boolean)
+      .slice(0, 10)
     const data = {
-      name: name || 'Build',
-      heroKey:  heroKey.value,
-      slots:    slots.value,
-      enchants: enchants.value,
-      skills:   skills.value,
+      name:      name || 'Build',
+      heroKey:   heroKey.value,
+      heroName,
+      itemIcons,
+      slots:     slots.value,
+      enchants:  enchants.value,
+      skills:    skills.value,
       createdAt: Date.now(),
     }
-    const listRef  = dbRef(db, 'builds')
-    const newRef   = await push(listRef, data)
-    return newRef.key  // short Firebase ID like "-OAbc123xyz"
+    const listRef = dbRef(db, 'builds')
+    const newRef  = await push(listRef, data)
+    return newRef.key
+  }
+
+  async function listBuilds() {
+    const { db } = useFirebase()
+    const snap = await get(dbRef(db, 'builds'))
+    if (!snap.exists()) return []
+    const entries = []
+    snap.forEach(child => {
+      entries.push({ id: child.key, ...child.val() })
+    })
+    return entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
   }
 
   async function loadSharedBuild(id) {
@@ -279,7 +298,7 @@ export const useBuildStore = defineStore('build', () => {
     dataLoaded, dataLoading,
     heroKey, slots, enchants, skills, heroStats,
     gearItems, wikiByKey, enchantByKey,
-    loadData, loadFromLS, loadFromURL, loadSharedBuild,
+    loadData, loadFromLS, loadFromURL, loadSharedBuild, listBuilds,
     setSlot, setEnchant, toggleSkill, clearBuild,
     buildShareURL, saveSharedBuild, saveToLS,
     itemsForSlot, enchantsForSlot,

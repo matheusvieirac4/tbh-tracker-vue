@@ -9,7 +9,7 @@
       <i class="fa-solid fa-circle-exclamation"></i>
       <div class="shared-error-title">Build não encontrada</div>
       <div class="shared-error-sub">Este link pode ter expirado ou a build não existe.</div>
-      <button class="build-btn-share" @click="$router.push('/build')">
+      <button class="build-btn-share" @click="$router.push('/build/new')">
         <i class="fa-solid fa-wand-sparkles"></i> Criar minha build
       </button>
     </div>
@@ -24,7 +24,7 @@
             <div class="shared-header-sub">Build compartilhada · somente leitura</div>
           </div>
         </div>
-        <button class="build-btn-share" @click="$router.push('/build')">
+        <button class="build-btn-share" @click="$router.push('/build/new')">
           <i class="fa-solid fa-wand-sparkles"></i> Criar minha build
         </button>
       </div>
