@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { computeHeroStats, BUILD_CLASS, BUILD_SLOTS, BUILD_SLOT_TYPE, SV_STAT_INT_KEY, gearTypesForSlot, CLASS_MAIN_WEAPONS, CLASS_SUB_WEAPONS } from '@/utils/buildStats.js'
 import { useFirebase } from '@/composables/useFirebase.js'
+import { getAuth } from 'firebase/auth'
 import { ref as dbRef, push, get, set } from 'firebase/database'
 
 const LS_KEY = 'tbh_build'
@@ -322,8 +323,12 @@ export const useBuildStore = defineStore('build', () => {
 
   // ── Firebase save/load ────────────────────────────────────────────────────
   async function saveSharedBuild(name, guide = '', youtubeUrl = '') {
-    const { db } = useFirebase()
-    // Collect preview icons from solo or all party members
+    const { db, app } = useFirebase()
+    const auth = getAuth(app)
+    const user = auth.currentUser
+    const uid        = user?.uid || null
+    const authorName = user?.displayName || user?.email?.split('@')[0] || null
+
     const collectIcons = (memberSlots) =>
       BUILD_SLOTS.map(([s]) => wikiByKey.value[memberSlots[s]]?.icon || null).filter(Boolean).slice(0, 10)
 
@@ -340,6 +345,7 @@ export const useBuildStore = defineStore('build', () => {
         skills:    skills.value,
         guide:      guide || '',
         youtubeUrl: youtubeUrl || '',
+        uid, authorName,
         createdAt: Date.now(),
       }
     } else {
@@ -352,6 +358,7 @@ export const useBuildStore = defineStore('build', () => {
         party:     party.value,
         guide:      guide || '',
         youtubeUrl: youtubeUrl || '',
+        uid, authorName,
         createdAt: Date.now(),
       }
     }

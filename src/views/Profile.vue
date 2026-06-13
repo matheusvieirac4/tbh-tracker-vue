@@ -1,120 +1,250 @@
 <template>
-  <div class="tab-panel active">
+  <div class="prof-page">
 
-    <!-- Loading inicial -->
-    <div v-if="auth.isLoading.value" style="padding:40px 0;color:var(--text-muted);font-family:var(--font-mono)">
-      <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px"></i>Carregando...
+    <!-- ── LOADING ── -->
+    <div v-if="auth.isLoading" class="prof-loading">
+      <i class="fa-solid fa-spinner fa-spin"></i> Carregando...
     </div>
 
-    <!-- LOGADO -->
-    <div v-else-if="auth.currentUser.value" class="prof-sync">
-      <span class="prof-sync-dot on"></span>
+    <!-- ── DESLOGADO ── -->
+    <div v-else-if="!auth.currentUser" class="prof-auth-wrap">
+      <div class="prof-auth-box">
+        <div class="prof-auth-icon"><i class="fa-solid fa-user-circle"></i></div>
+        <div class="prof-auth-title">Crie seu perfil</div>
+        <div class="prof-auth-sub">Entre ou crie uma conta para salvar builds e personalizar seu perfil.</div>
 
-      <!-- Avatar -->
-      <img
-        v-if="auth.currentUser.value.photoURL"
-        class="prof-sync-avatar"
-        :src="auth.currentUser.value.photoURL"
-        referrerpolicy="no-referrer"
-        @error="e => e.target.style.display = 'none'"
-      />
+        <div class="prof-auth-form">
+          <input v-model="email" type="email" inputmode="email" autocomplete="username"
+            placeholder="E-mail" class="prof-auth-input" @keydown.enter="auth.signInEmail(email, pass)" />
+          <input v-model="pass" type="password" autocomplete="current-password"
+            placeholder="Senha" class="prof-auth-input" @keydown.enter="auth.signInEmail(email, pass)" />
+          <div class="prof-auth-actions">
+            <button class="build-btn-share" @click="auth.signInEmail(email, pass)">Entrar</button>
+            <button class="build-btn-clear" @click="auth.registerEmail(email, pass)">Criar conta</button>
+          </div>
+          <a class="prof-auth-link" @click="auth.resetPassword(email)">Esqueci minha senha</a>
+        </div>
 
-      <span>Conectado como <b>{{ displayName }}</b></span>
-      <span class="prof-sync-badge">sincronizando</span>
+        <div class="prof-auth-or">ou</div>
 
-      <!-- Link/troca de senha -->
-      <span
-        class="prof-auth-link"
-        @click="auth.showSetPw.value = !auth.showSetPw.value"
-      >{{ hasPassword ? 'trocar senha' : 'Definir senha' }}</span>
+        <button class="prof-google-btn" @click="auth.signInGoogle()">
+          <i class="fa-brands fa-google"></i> Entrar com Google
+        </button>
 
-      <!-- Sair -->
-      <button class="live-btn ghost sm" @click="auth.signOut()">
-        <i class="fa-solid fa-right-from-bracket"></i> Sair
-      </button>
+        <div v-if="auth.authMsg" class="prof-auth-msg" :class="{ ok: auth.authMsgOk }">
+          {{ auth.authMsg }}
+        </div>
+      </div>
+    </div>
 
-      <!-- Formulário definir/trocar senha -->
-      <div v-if="auth.showSetPw.value" class="prof-setpw" style="display:inline-flex">
-        <input
-          v-model="newPass"
-          type="password"
-          autocomplete="new-password"
-          placeholder="nova senha (mín. 6)"
-          class="fb-auth-input"
-          @keydown.enter="auth.linkPassword(newPass)"
-        />
-        <button class="live-btn primary sm" @click="auth.linkPassword(newPass)">Salvar</button>
+    <!-- ── LOGADO ── -->
+    <div v-else class="prof-main">
+
+      <!-- ── HEADER ── -->
+      <div class="prof-header-card">
+        <div class="prof-header-body">
+          <!-- Avatar -->
+          <div class="prof-avatar-wrap" @click="editMode && triggerAvatarUrl()">
+            <img v-if="avatarSrc" :src="avatarSrc" class="prof-avatar" referrerpolicy="no-referrer"
+              @error="e => e.target.style.display = 'none'" />
+            <div v-else class="prof-avatar-placeholder">{{ nameInitial }}</div>
+            <div v-if="editMode" class="prof-avatar-overlay">
+              <i class="fa-solid fa-camera"></i>
+            </div>
+          </div>
+
+          <!-- Info -->
+          <div class="prof-header-info">
+            <!-- Name -->
+            <div v-if="editMode" class="prof-edit-row">
+              <input v-model="editForm.displayName" class="prof-edit-input lg" placeholder="Seu nome" maxlength="40" />
+            </div>
+            <div v-else class="prof-name">{{ profileDisplay.displayName || auth.currentUser?.displayName || 'Usuário' }}</div>
+
+            <!-- Meta -->
+            <div class="prof-meta">
+              <span class="prof-username">{{ auth.currentUser?.email?.split('@')[0] }}</span>
+              <span class="prof-sep">·</span>
+              <span>Membro desde {{ memberSince }}</span>
+            </div>
+
+            <!-- Socials -->
+            <div v-if="editMode" class="prof-social-edit-grid">
+              <div v-for="s in SOCIALS" :key="s.key" class="prof-social-edit-row">
+                <i :class="s.icon" class="prof-social-edit-icon" :style="{ color: s.color }"></i>
+                <input v-model="editForm.socials[s.key]" :placeholder="s.placeholder" class="prof-edit-input sm" />
+              </div>
+            </div>
+            <div v-else-if="activeSocials.length" class="prof-socials">
+              <a v-for="s in activeSocials" :key="s.key" :href="s.url" target="_blank"
+                class="prof-social-chip" :title="s.label">
+                <i :class="s.icon" :style="{ color: s.color }"></i>
+                <span>{{ s.value }}</span>
+              </a>
+            </div>
+
+            <!-- Bio -->
+            <div v-if="editMode">
+              <textarea v-model="editForm.bio" class="prof-edit-input prof-bio-input"
+                placeholder="Conte um pouco sobre você, seu estilo de jogo, builds favoritas..."
+                maxlength="300" rows="3" />
+            </div>
+            <div v-else-if="profileDisplay.bio" class="prof-bio">{{ profileDisplay.bio }}</div>
+          </div>
+
+          <!-- Actions -->
+          <div class="prof-header-actions">
+            <template v-if="editMode">
+              <button class="build-btn-share" @click="doSaveProfile" :disabled="ps.saving">
+                <i v-if="ps.saving" class="fa-solid fa-circle-notch fa-spin"></i>
+                <i v-else class="fa-solid fa-check"></i>
+                {{ ps.saving ? 'Salvando...' : 'Salvar' }}
+              </button>
+              <button class="build-btn-clear" @click="cancelEdit">Cancelar</button>
+            </template>
+            <template v-else>
+              <button class="prof-edit-btn" @click="startEdit">
+                <i class="fa-solid fa-pen-to-square"></i> Editar perfil
+              </button>
+              <button class="prof-signout-btn" @click="auth.signOut()">
+                <i class="fa-solid fa-right-from-bracket"></i> Sair
+              </button>
+            </template>
+          </div>
+        </div>
+
+        <!-- Avatar URL input (edit mode) -->
+        <div v-if="editMode && showAvatarInput" class="prof-avatar-url-wrap">
+          <input v-model="editForm.avatarUrl" class="prof-edit-input" placeholder="URL da imagem de perfil (https://...)" />
+          <button class="build-btn-clear sm" @click="showAvatarInput = false">OK</button>
+        </div>
+
+        <!-- Auth message -->
+        <div v-if="auth.authMsg" class="prof-auth-msg" :class="{ ok: auth.authMsgOk }">{{ auth.authMsg }}</div>
       </div>
 
-      <!-- Mensagem de feedback -->
-      <span v-if="auth.authMsg.value" class="prof-sync-msg" :style="{ color: auth.authMsgOk.value ? '#4fe5b5' : '#f0a500' }">
-        {{ auth.authMsg.value }}
-      </span>
-    </div>
+      <!-- ── BUILDS ── -->
+      <div class="prof-builds-section">
+        <div class="prof-section-header">
+          <div class="prof-section-title">Builds criadas</div>
+          <router-link to="/build/new" class="build-btn-share sm">
+            <i class="fa-solid fa-plus"></i> Nova build
+          </router-link>
+        </div>
 
-    <!-- DESLOGADO -->
-    <div v-else class="prof-sync">
-      <div class="prof-auth-head">
-        <span class="prof-sync-dot off"></span>
-        <span>Entre para sincronizar e acompanhar pelo celular</span>
+        <div v-if="buildsLoading" class="prof-loading">
+          <i class="fa-solid fa-spinner fa-spin"></i> Carregando builds...
+        </div>
+        <div v-else-if="!ps.userBuilds.length" class="prof-empty">
+          <i class="fa-solid fa-hammer" style="font-size:32px;color:var(--text-muted);margin-bottom:12px"></i>
+          <div style="color:var(--text-muted)">Nenhuma build compartilhada ainda.</div>
+        </div>
+        <div v-else class="prof-builds-grid">
+          <router-link v-for="b in ps.userBuilds" :key="b.id" :to="`/share/${b.id}`" class="prof-build-card">
+            <div class="prof-build-top">
+              <div class="prof-build-name">{{ b.name }}</div>
+              <div class="prof-build-hero">{{ b.heroName || '' }}</div>
+            </div>
+            <div class="prof-build-icons">
+              <img v-for="icon in (b.itemIcons || []).slice(0, 8)" :key="icon"
+                :src="`/icons/${icon}`" class="prof-build-icon" onerror="this.style.display='none'" />
+            </div>
+            <div class="prof-build-date">{{ fmtDate(b.createdAt) }}</div>
+          </router-link>
+        </div>
       </div>
-
-      <div class="prof-auth-form">
-        <input
-          v-model="email"
-          type="email"
-          inputmode="email"
-          autocomplete="username"
-          placeholder="e-mail"
-          class="fb-auth-input"
-          @keydown.enter="auth.signInEmail(email, pass)"
-        />
-        <input
-          v-model="pass"
-          type="password"
-          autocomplete="current-password"
-          placeholder="senha"
-          class="fb-auth-input pass"
-          @keydown.enter="auth.signInEmail(email, pass)"
-        />
-        <button class="live-btn primary sm" @click="auth.signInEmail(email, pass)">Entrar</button>
-        <button class="live-btn ghost sm"   @click="auth.registerEmail(email, pass)">Criar conta</button>
-        <a class="prof-auth-link" @click="auth.resetPassword(email)">Esqueci a senha</a>
-      </div>
-
-      <div class="prof-auth-or">ou</div>
-
-      <button class="live-btn ghost sm prof-auth-google" @click="auth.signInGoogle()">
-        <i class="fa-brands fa-google"></i> Entrar com Google
-      </button>
-
-      <!-- Mensagem de feedback -->
-      <span v-if="auth.authMsg.value" class="prof-sync-msg" :style="{ color: auth.authMsgOk.value ? '#4fe5b5' : '#f0a500' }">
-        {{ auth.authMsg.value }}
-      </span>
     </div>
-
-    <!-- Seção: restante do Profile (Save Viewer) — Fase 5 -->
-    <div style="padding:40px 0;color:var(--text-muted);font-family:var(--font-mono);font-size:13px">
-      [ Save Viewer — será migrado na Fase 5 ]
-    </div>
-
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useAuthStore } from '@/stores/auth.js'
+import { ref, computed, watch, onMounted, reactive } from 'vue'
+import { useAuthStore }    from '@/stores/auth.js'
+import { useProfileStore } from '@/stores/profile.js'
 
-const auth    = useAuthStore()
-const email   = ref('')
-const pass    = ref('')
-const newPass = ref('')
+const auth = useAuthStore()
+const ps   = useProfileStore()
 
-const displayName = computed(() =>
-  auth.currentUser.value?.displayName || auth.currentUser.value?.email || 'conta'
-)
-const hasPassword = computed(() =>
-  (auth.currentUser.value?.providerData || []).some(p => p.providerId === 'password')
-)
+// ── Auth form ─────────────────────────────────────────────────────────────
+const email = ref('')
+const pass  = ref('')
+
+// ── Social definitions ────────────────────────────────────────────────────
+const SOCIALS = [
+  { key: 'discord',  label: 'Discord',  icon: 'fa-brands fa-discord',  color: '#5865f2', placeholder: 'Usuário do Discord',    urlFn: v => `https://discord.com/users/${v}` },
+  { key: 'twitch',   label: 'Twitch',   icon: 'fa-brands fa-twitch',   color: '#9146ff', placeholder: 'Canal no Twitch',       urlFn: v => `https://twitch.tv/${v}` },
+  { key: 'twitter',  label: 'Twitter/X',icon: 'fa-brands fa-x-twitter',color: '#e7e9ea', placeholder: '@usuário no X',         urlFn: v => `https://x.com/${v.replace('@','')}` },
+  { key: 'youtube',  label: 'YouTube',  icon: 'fa-brands fa-youtube',  color: '#ff0000', placeholder: 'Canal no YouTube',      urlFn: v => v.startsWith('http') ? v : `https://youtube.com/@${v}` },
+]
+
+// ── Profile display ───────────────────────────────────────────────────────
+const profileDisplay = computed(() => ps.profileData || {})
+const avatarSrc      = computed(() => editMode.value ? editForm.avatarUrl || auth.currentUser?.photoURL : profileDisplay.value.avatarUrl || auth.currentUser?.photoURL)
+const nameInitial    = computed(() => {
+  const n = profileDisplay.value.displayName || auth.currentUser?.displayName || auth.currentUser?.email || '?'
+  return n[0].toUpperCase()
+})
+
+const memberSince = computed(() => {
+  const ms = auth.currentUser?.metadata?.creationTime
+  if (!ms) return '—'
+  return new Date(ms).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' })
+})
+
+const activeSocials = computed(() => {
+  const soc = profileDisplay.value.socials || {}
+  return SOCIALS.filter(s => soc[s.key]).map(s => ({
+    ...s, value: soc[s.key], url: s.urlFn(soc[s.key]),
+  }))
+})
+
+// ── Edit mode ─────────────────────────────────────────────────────────────
+const editMode       = ref(false)
+const showAvatarInput = ref(false)
+const editForm = reactive({ displayName: '', bio: '', avatarUrl: '', socials: {} })
+
+function startEdit() {
+  const d = profileDisplay.value
+  editForm.displayName = d.displayName || auth.currentUser?.displayName || ''
+  editForm.bio         = d.bio || ''
+  editForm.avatarUrl   = d.avatarUrl || ''
+  editForm.socials     = { ...(d.socials || {}) }
+  editMode.value = true
+}
+
+function cancelEdit() { editMode.value = false; showAvatarInput.value = false }
+
+function triggerAvatarUrl() { showAvatarInput.value = !showAvatarInput.value }
+
+async function doSaveProfile() {
+  await ps.saveProfile(auth.currentUser.uid, {
+    displayName: editForm.displayName.trim(),
+    bio:         editForm.bio.trim(),
+    avatarUrl:   editForm.avatarUrl.trim(),
+    socials:     { ...editForm.socials },
+    createdAt:   profileDisplay.value.createdAt || Date.now(),
+  })
+  editMode.value = false
+  showAvatarInput.value = false
+}
+
+// ── Builds ────────────────────────────────────────────────────────────────
+const buildsLoading = ref(false)
+
+function fmtDate(ts) {
+  if (!ts) return ''
+  return new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+// ── Load on user ready ────────────────────────────────────────────────────
+async function loadAll(uid) {
+  if (!uid) return
+  await ps.loadProfile(uid)
+  buildsLoading.value = true
+  await ps.loadUserBuilds(uid)
+  buildsLoading.value = false
+}
+
+onMounted(() => { if (auth.currentUser?.uid) loadAll(auth.currentUser.uid) })
+watch(() => auth.currentUser?.uid, uid => { if (uid) loadAll(uid) })
 </script>
