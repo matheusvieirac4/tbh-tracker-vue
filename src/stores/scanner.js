@@ -153,13 +153,11 @@ export const useScannerStore = defineStore('scanner', () => {
       // Strip .png — icon_market_map.json keys don't have extension
       if (file) p.set('icon', file.replace('.png', ''))
       p.set('isGear', 'true')
-      const url = PRICES_API + '?' + p.toString()
-      const r = await fetch(url)
+      const r = await fetch(PRICES_API + '?' + p.toString())
       const d = await r.json()
-      console.log('[price]', name, rarity, '->', d)
       if (!d.brl && !d.usd) return null
       return { priceBRL: d.brl || null, medianBRL: d.median || null, priceUSD: d.usd || null, marketName: d.resolvedName || name }
-    } catch (e) { console.warn('[price] fetch error', e); return null }
+    } catch { return null }
   }
 
   function _setStatus(msg) { statusMsg.value = msg; statusVisible.value = true }
