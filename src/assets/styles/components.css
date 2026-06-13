@@ -2346,6 +2346,9 @@
 .build-btn-back { display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer; font-size:13px; transition:all .15s; }
 .build-btn-back:hover { border-color:var(--primary); color:var(--primary); }
 
+/* Party: hero already used by another member */
+.build-class-card.party-taken { opacity:0.3; cursor:not-allowed; pointer-events:none; }
+
 /* Party tabs */
 .build-party-tabs { display:flex; gap:6px; margin-bottom:16px; }
 .build-party-tab {

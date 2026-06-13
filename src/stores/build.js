@@ -196,6 +196,9 @@ export const useBuildStore = defineStore('build', () => {
   }
 
   function setPartyHeroKey(idx, key) {
+    // Prevent duplicate heroes in the same party
+    const alreadyUsed = party.value.some((p, i) => i !== idx && p.heroKey === key)
+    if (alreadyUsed) return
     const m = party.value[idx]
     const heroName  = BUILD_CLASS[key]
     const validMain = CLASS_MAIN_WEAPONS[heroName] || []

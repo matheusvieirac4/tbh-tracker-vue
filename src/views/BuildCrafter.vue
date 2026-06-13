@@ -63,8 +63,12 @@
                 v-for="(name, key) in BUILD_CLASS"
                 :key="key"
                 class="build-class-card"
-                :class="{ active: bs.activeHeroKey === Number(key), readonly: isSharedView }"
-                @click="!isSharedView && selectHeroClass(Number(key))"
+                :class="{
+                  active: bs.activeHeroKey === Number(key),
+                  readonly: isSharedView,
+                  'party-taken': bs.buildMode === 'party' && isHeroTaken(Number(key))
+                }"
+                @click="!isSharedView && !isHeroTaken(Number(key)) && selectHeroClass(Number(key))"
               >
                 <img
                   :src="`/assets/${BUILD_CLASS_GIF[name]}`"
@@ -444,6 +448,11 @@ function selectHeroClass(key) {
   } else {
     bs.setPartyHeroKey(bs.activePartyIdx, key)
   }
+}
+
+function isHeroTaken(key) {
+  if (bs.buildMode !== 'party') return false
+  return bs.party.some((m, i) => i !== bs.activePartyIdx && m.heroKey === key)
 }
 
 // ── Toasts / confirms ──────────────────────────────────────────────────────
