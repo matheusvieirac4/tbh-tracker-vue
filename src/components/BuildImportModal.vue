@@ -27,7 +27,7 @@
       <!-- Dropzone -->
       <div
         class="build-import-dropzone"
-        :class="{ dragover: isDragging, has-error: !!parseError }"
+        :class="{ dragover: isDragging, 'has-error': !!parseError }"
         @dragover.prevent="isDragging = true"
         @dragleave="isDragging = false"
         @drop.prevent="onDrop"
