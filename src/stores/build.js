@@ -321,7 +321,7 @@ export const useBuildStore = defineStore('build', () => {
   }
 
   // ── Firebase save/load ────────────────────────────────────────────────────
-  async function saveSharedBuild(name) {
+  async function saveSharedBuild(name, guide = '') {
     const { db } = useFirebase()
     // Collect preview icons from solo or all party members
     const collectIcons = (memberSlots) =>
@@ -338,6 +338,7 @@ export const useBuildStore = defineStore('build', () => {
         slots:     slots.value,
         enchants:  enchants.value,
         skills:    skills.value,
+        guide:     guide || '',
         createdAt: Date.now(),
       }
     } else {
@@ -348,6 +349,7 @@ export const useBuildStore = defineStore('build', () => {
         heroName,
         itemIcons: collectIcons(party.value[0]?.slots || {}),
         party:     party.value,
+        guide:     guide || '',
         createdAt: Date.now(),
       }
     }

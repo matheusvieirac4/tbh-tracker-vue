@@ -251,6 +251,13 @@
               </div>
             </div>
           </div>
+
+          <!-- Guide section -->
+          <BuildGuide v-if="!isSharedView" v-model="guideContent" />
+          <div v-else-if="guideContent" class="build-section">
+            <div class="build-section-title">Guia da Build</div>
+            <div class="build-guide-readonly" v-html="guideContent"></div>
+          </div>
         </div>
       </div>
     </template>
@@ -496,7 +503,7 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive, onMounted } from 'vue'
+import { ref, computed, reactive, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBuildStore } from '@/stores/build.js'
 import {
@@ -504,6 +511,7 @@ import {
   BUILD_GRADE_COLOR, SOCKET_COLOR, SOCKET_ICON, SOCKET_PT,
   SV_STAT_PT_NAME, SV_STAT_SCALE, svFmtStat,
 } from '@/utils/buildStats.js'
+import BuildGuide from '@/components/BuildGuide.vue'
 
 const bs     = useBuildStore()
 const route  = useRoute()
@@ -527,6 +535,10 @@ function isHeroTaken(key) {
   if (bs.buildMode !== 'party') return false
   return bs.party.some((m, i) => i !== bs.activePartyIdx && m.heroKey === key)
 }
+
+// ── Guide content ──────────────────────────────────────────────────────────
+const guideContent = ref('')
+watch(guideContent, val => { try { localStorage.setItem('tbh_build_guide', val) } catch {} })
 
 // ── Toasts / confirms ──────────────────────────────────────────────────────
 const shareToast      = ref(false)
@@ -580,7 +592,7 @@ async function doSaveAndShare() {
   savedShareUrl.value = ''
   shareLoading.value  = true
   try {
-    const id  = await bs.saveSharedBuild(saveBuildName.value.trim())
+    const id  = await bs.saveSharedBuild(saveBuildName.value.trim(), guideContent.value)
     const url = `${window.location.origin}/share/${id}`
     savedShareUrl.value = url
     try { await navigator.clipboard.writeText(url) } catch {}
@@ -910,10 +922,11 @@ function fmtDmg(v) { return Math.round(v).toLocaleString('pt-BR') }
 onMounted(async () => {
   await bs.loadData()
   if (route.query.h) {
-    // Shared or linked build — load from URL
     bs.loadFromURL(window.location.search)
   } else {
     bs.loadFromLS()
+    const raw = localStorage.getItem('tbh_build_guide')
+    if (raw) guideContent.value = raw
   }
 })
 </script>
