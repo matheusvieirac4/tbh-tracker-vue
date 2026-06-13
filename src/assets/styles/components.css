@@ -1947,7 +1947,24 @@
   display: flex; align-items: center; gap: 10px;
   padding: 12px 0 16px; position: relative;
 }
-.build-share-btn { color: var(--primary); }
+.build-btn-share {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--primary); color: var(--bg);
+  border: none; border-radius: 7px;
+  font-family: var(--font-main); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.5px; padding: 9px 16px; cursor: pointer;
+  transition: all 0.2s;
+}
+.build-btn-share:hover { opacity: 0.9; transform: translateY(-1px); }
+.build-btn-share:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.build-btn-clear {
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 7px;
+  font-family: var(--font-main); font-size: 13px; font-weight: 600;
+  padding: 8px 14px; cursor: pointer; transition: all 0.2s;
+}
+.build-btn-clear:hover { border-color: #e04040; color: #e04040; }
 .build-toast {
   position: absolute; left: 50%; transform: translateX(-50%);
   background: var(--primary); color: #0a0a1a; font-size: 12px;
@@ -2177,10 +2194,14 @@
 }
 .build-item-row:hover { background: rgba(79,229,181,0.05); }
 .build-item-row.selected { background: rgba(79,229,181,0.1); }
-.build-item-icon { width: 32px; height: 32px; object-fit: contain; flex-shrink: 0; }
-.build-item-meta { display: flex; flex-direction: column; min-width: 0; }
-.build-item-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.build-item-icon { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; image-rendering: pixelated; }
+.build-item-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.build-item-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.build-item-name { font-size: 13px; font-weight: 600; color: var(--text); }
 .build-item-sub  { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+.build-item-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 3px; }
+.build-item-stat { font-size: 11px; font-family: var(--font-mono); color: var(--primary); }
+.build-item-row-gear { align-items: flex-start; padding: 10px 14px; }
 .build-item-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
 .build-ench-clear { border-bottom: 1px solid var(--border); }
 

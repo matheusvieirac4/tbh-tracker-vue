@@ -9,10 +9,12 @@
     <template v-else>
       <!-- Top bar -->
       <div class="build-topbar">
-        <button class="btn btn-ghost build-share-btn" @click="shareLink">
-          <i class="fa-solid fa-link"></i> Copiar link da build
+        <button class="build-btn-share" @click="shareLink" :disabled="shareLoading">
+          <i v-if="shareLoading" class="fa-solid fa-circle-notch fa-spin"></i>
+          <i v-else class="fa-solid fa-link"></i>
+          {{ shareLoading ? 'Gerando link...' : 'Copiar link da build' }}
         </button>
-        <button class="btn btn-ghost" @click="confirmClear" style="color:var(--text-muted)">
+        <button class="build-btn-clear" @click="confirmClear">
           <i class="fa-solid fa-trash-can"></i> Limpar
         </button>
         <span v-if="shareToast" class="build-toast">Link copiado!</span>
@@ -187,14 +189,21 @@
             <div
               v-for="item in filteredPickerItems"
               :key="item.key"
-              class="build-item-row"
+              class="build-item-row build-item-row-gear"
               :class="{ selected: bs.slots[pickerSlot] === item.key }"
               @click="selectItem(item.key)"
             >
               <img v-if="item.icon" :src="`/icons/${item.icon}`" class="build-item-icon" onerror="this.style.opacity=0" />
               <div class="build-item-meta">
-                <span class="build-item-name" :style="{ color: BUILD_GRADE_COLOR[item.grade] }">{{ item.name }}</span>
-                <span class="build-item-sub">{{ item.gearType }}</span>
+                <div class="build-item-row-top">
+                  <span class="build-item-name" :style="{ color: BUILD_GRADE_COLOR[item.grade] }">{{ item.name }}</span>
+                  <span class="build-grade-badge" :style="{ '--gc': BUILD_GRADE_COLOR[item.grade] }">{{ item.grade }}</span>
+                </div>
+                <div class="build-item-stats">
+                  <span v-for="(s, i) in itemBaseStats(item.key)" :key="i" class="build-item-stat">
+                    {{ s }}
+                  </span>
+                </div>
               </div>
             </div>
             <div v-if="!filteredPickerItems.length" class="build-item-empty">Nenhum item encontrado</div>
@@ -314,6 +323,7 @@ const GRADES = ['COMMON','UNCOMMON','RARE','LEGENDARY','IMMORTAL','ARCANA','BEYO
 
 // ── Toasts / confirms ──────────────────────────────────────────────────────
 const shareToast   = ref(false)
+const shareLoading = ref(false)
 const confirmOpen  = ref(false)
 const confirmMsg   = ref('')
 let   _confirmCb   = null
@@ -323,10 +333,19 @@ function runConfirm()        { confirmOpen.value = false; _confirmCb?.() }
 function confirmClear()      { askConfirm('Limpar toda a build?', () => bs.clearBuild()) }
 
 async function shareLink() {
-  const url = bs.buildShareURL()
-  try { await navigator.clipboard.writeText(url) } catch { prompt('Copie o link:', url) }
+  if (shareLoading.value) return
+  shareLoading.value = true
+  const longUrl = bs.buildShareURL()
+  let finalUrl = longUrl
+  try {
+    const r = await fetch('/api/shorten?url=' + encodeURIComponent(longUrl))
+    const d = await r.json()
+    if (d.short) finalUrl = d.short
+  } catch {}
+  shareLoading.value = false
+  try { await navigator.clipboard.writeText(finalUrl) } catch { prompt('Copie o link:', finalUrl) }
   shareToast.value = true
-  setTimeout(() => shareToast.value = false, 2000)
+  setTimeout(() => shareToast.value = false, 2500)
 }
 
 // ── Item picker ────────────────────────────────────────────────────────────
@@ -457,6 +476,28 @@ function itemIconForSlot(slotId) {
   const key  = bs.slots[slotId]
   const item = bs.wikiByKey[key]
   return item?.icon || null
+}
+
+function itemBaseStats(itemKey) {
+  const gearStat = bs.gearStats[String(itemKey)]
+  const item     = bs.wikiByKey[itemKey]
+  if (!gearStat || !item?.gearType) return []
+  const gt  = bs.gearTypesMap[item.gearType]
+  const out = []
+  if (gt?.s1 && gt.s1 !== 'NONE' && gearStat.b1 != null) {
+    const val = gearStat.b1 / (SV_STAT_SCALE[gt.s1] || 1)
+    out.push(`${SV_STAT_PT_NAME[gt.s1] || gt.s1}: ${svFmtStat(gt.s1, val)}`)
+  }
+  if (gt?.s2 && gt.s2 !== 'NONE' && gearStat.b2 != null) {
+    const val = gearStat.b2 / (SV_STAT_SCALE[gt.s2] || 1)
+    out.push(`${SV_STAT_PT_NAME[gt.s2] || gt.s2}: ${svFmtStat(gt.s2, val)}`)
+  }
+  for (const inh of (gearStat.inh || [])) {
+    if (!inh.st || inh.st === 'NONE') continue
+    const val = inh.v / (SV_STAT_SCALE[inh.st] || 1)
+    out.push(`${SV_STAT_PT_NAME[inh.st] || inh.st}: ${svFmtStat(inh.st, val)}`)
+  }
+  return out
 }
 
 function gradeColor(slotId) {
