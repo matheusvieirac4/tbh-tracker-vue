@@ -49,7 +49,7 @@
           </div>
 
           <!-- Upload preview -->
-          <div v-else class="upload-preview visible">
+          <div v-if="uploadImg" class="upload-preview visible">
             <img class="upload-preview-img" :src="previewSrc" alt="preview" />
             <div class="upload-preview-bar">
               <span>{{ previewName }}</span>
