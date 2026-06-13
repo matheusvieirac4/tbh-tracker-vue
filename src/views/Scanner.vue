@@ -77,19 +77,40 @@
             <span>{{ scanMsg }}</span>
           </div>
 
-          <!-- Totals card -->
-          <div v-if="sc.scanItems.length" class="scan-total">
-            <div class="scan-total-value">R$ {{ sc.totalBRL.toFixed(2).replace('.', ',') }}</div>
-            <div style="font-size:12px;font-family:var(--font-mono);color:var(--text-muted);margin-top:2px">
-              $ {{ sc.totalUSD.toFixed(2) }} USD
-            </div>
-            <div style="font-size:11px;font-family:var(--font-mono);color:var(--text-muted);letter-spacing:1px;margin-top:4px">
-              {{ sc.scanItems.length }} iten(s)
-            </div>
-            <div style="margin-top:10px">
+          <!-- Summary card -->
+          <div v-if="sc.scanItems.length" class="scan-summary">
+            <!-- Total + actions row -->
+            <div class="scan-summary-top">
+              <div>
+                <div class="scan-total-value">R$ {{ sc.totalBRL.toFixed(2).replace('.', ',') }}</div>
+                <div class="scan-summary-sub">$ {{ sc.totalUSD.toFixed(2) }} USD · {{ sc.scanItems.length }} iten(s)</div>
+              </div>
               <button class="btn-clear-all" @click="confirmClear()">
                 <i class="fa-solid fa-trash-can"></i> Limpar scan
               </button>
+            </div>
+
+            <!-- Rarity breakdown -->
+            <div class="scan-rarity-row">
+              <div
+                v-for="r in rarityBreakdown"
+                :key="r.name"
+                class="scan-rarity-chip"
+                :class="`rarity-${r.name.toLowerCase()}`"
+              >
+                <span class="scan-rarity-count">{{ r.count }}</span>
+                <span class="scan-rarity-label">{{ r.name }}</span>
+              </div>
+            </div>
+
+            <!-- Most valuable -->
+            <div v-if="topItem" class="scan-top-item">
+              <span class="scan-top-label"><i class="fa-solid fa-trophy"></i> Mais valioso</span>
+              <div class="scan-top-info">
+                <img v-if="topItem.file" :src="`/icons/${topItem.file}`" class="scan-top-img" @error="$event.target.style.display='none'" />
+                <span class="scan-top-name">{{ topItem.name }}</span>
+                <span class="scan-top-price">{{ topItem.medianBRL || topItem.priceBRL || '—' }}</span>
+              </div>
             </div>
           </div>
 
@@ -206,7 +227,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useScannerStore, RARITIES } from '@/stores/scanner.js'
 
 const sc = useScannerStore()
@@ -225,6 +246,23 @@ const manualQty  = ref(1)
 const editTarget = ref(null)
 const editName   = ref('')
 const editRarity = ref('COMMON')
+
+// Summary computeds
+const rarityBreakdown = computed(() => {
+  const counts = {}
+  for (const item of sc.scanItems) {
+    const r = item.rarity || 'COMMON'
+    counts[r] = (counts[r] || 0) + 1
+  }
+  return RARITIES
+    .filter(r => counts[r])
+    .map(r => ({ name: r, count: counts[r] }))
+})
+
+const topItem = computed(() => {
+  const parse = s => parseFloat((s || '').replace(/[^0-9,]/g, '').replace(',', '.')) || 0
+  return [...sc.scanItems].sort((a, b) => parse(b.medianBRL || b.priceBRL) - parse(a.medianBRL || a.priceBRL))[0] || null
+})
 
 // Confirm modal
 const confirmMsg = ref(null)
