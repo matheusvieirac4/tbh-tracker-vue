@@ -304,7 +304,7 @@ import { useBuildStore } from '@/stores/build.js'
 import {
   BUILD_CLASS, BUILD_CLASS_GIF, BUILD_CLASS_PT, BUILD_SLOTS,
   BUILD_GRADE_COLOR, SOCKET_COLOR, SOCKET_ICON, SOCKET_PT,
-  SV_STAT_PT_NAME, svFmtStat,
+  SV_STAT_PT_NAME, SV_STAT_SCALE, svFmtStat,
 } from '@/utils/buildStats.js'
 
 const bs    = useBuildStore()
@@ -367,10 +367,13 @@ const enchPickerIdx     = ref(0)
 const enchSearch        = ref('')
 
 const filteredEnchants = computed(() => {
-  const q = enchSearch.value.toLowerCase()
+  const q = enchSearch.value.trim().toLowerCase()
   return bs.enchantsForSlot(enchPickerSlot.value, enchPickerType.value).filter(e => {
-    if (q && !e.name?.toLowerCase().includes(q)) return false
-    return true
+    if (!q) return true
+    if (e.name?.toLowerCase().includes(q)) return true
+    // Also search by stat names from options
+    const opts = enchOptionsForSlot(e)
+    return opts.some(opt => (SV_STAT_PT_NAME[opt.stat] || opt.stat || '').toLowerCase().includes(q))
   })
 })
 
@@ -407,35 +410,40 @@ function isEnchantSelected(enchKey, optIdx = 0) {
   return true
 }
 
+const SLOT_TYPE_MAP = { MAIN_WEAPON:'Weapon', SUB_WEAPON:'Weapon', HELMET:'Armor', ARMOR:'Armor', GLOVES:'Armor', BOOTS:'Armor', AMULET:'Accessory', EARING:'Accessory', RING:'Accessory', BRACER:'Accessory' }
+
 // Get the options for an enchant filtered to the current slot type
 function enchOptionsForSlot(enc) {
-  const { BUILD_SLOT_TYPE } = { BUILD_SLOT_TYPE: {} }
-  const slotType = { MAIN_WEAPON:'Weapon', SUB_WEAPON:'Weapon', HELMET:'Armor', ARMOR:'Armor', GLOVES:'Armor', BOOTS:'Armor', AMULET:'Accessory', EARING:'Accessory', RING:'Accessory', BRACER:'Accessory' }[enchPickerSlot.value]
+  const slotType = SLOT_TYPE_MAP[enchPickerSlot.value]
   const group = enc.groups?.find(g => g.slot === slotType) || enc.groups?.find(g => g.slot === 'All') || enc.groups?.[0]
   return group?.options || []
 }
 
+// Format a single enchant option value correctly using the same scale as computeHeroStats
+function fmtStatRaw(stat, mod, raw) {
+  if (raw == null) return '0'
+  if (mod === 'ADDITIVE' || mod === 'MULTIPLICATIVE') {
+    // addPct or mult increment: raw/1000 → display as %
+    return (raw / 10).toFixed(1) + '%'
+  }
+  // FLAT: base += raw / scale; then svFmtStat
+  const scale = SV_STAT_SCALE[stat] || 1
+  return svFmtStat(stat, raw / scale)
+}
+
 function fmtEnchOption(opt) {
   if (!opt) return ''
-  const { SV_STAT_PT_NAME } = { SV_STAT_PT_NAME: {} }
-  const name = { AttackDamage:'Dano de Ataque', AttackSpeed:'Vel. de Ataque', CriticalChance:'Crit.', CriticalDamage:'Dano Crítico', MaxHp:'HP', Armor:'Armadura', MovementSpeed:'Vel.', FireDamagePercent:'% Fogo', ColdDamagePercent:'% Gelo', LightningDamagePercent:'% Elétrico', ChaosDamagePercent:'% Caos', PhysicalDamagePercent:'% Físico', HpLeech:'Roubo de Vida', DodgeChance:'Esquiva', FireResistance:'Res. Fogo', ColdResistance:'Res. Gelo', LightningResistance:'Res. Elét.', ChaosResistance:'Res. Caos', CooldownReduction:'Red. CD', AddHpPerHit:'HP por Acerto', AddHpPerKill:'HP por Abate', CastSpeed:'Vel. Conjuração', AreaOfEffect:'Área', CriticalDamage:'Dano Crítico' }[opt.stat] || opt.stat
-  return `+${opt.min ?? 0}~${opt.max ?? 0} ${name}`
+  const label = SV_STAT_PT_NAME[opt.stat] || opt.stat
+  const minFmt = fmtStatRaw(opt.stat, opt.mod, opt.min)
+  const maxFmt = fmtStatRaw(opt.stat, opt.mod, opt.max)
+  return `+${minFmt}~${maxFmt} ${label}`
 }
 
 function fmtEnchRange(opt) {
   if (!opt) return ''
-  const minFmt = formatStatVal(opt.stat, opt.mod, opt.min)
-  const maxFmt = formatStatVal(opt.stat, opt.mod, opt.max)
+  const minFmt = fmtStatRaw(opt.stat, opt.mod, opt.min)
+  const maxFmt = fmtStatRaw(opt.stat, opt.mod, opt.max)
   return `${minFmt}–+${maxFmt}`
-}
-
-function formatStatVal(stat, mod, raw) {
-  if (raw == null) return '0'
-  if (mod === 'ADDITIVE') return (raw / 10).toFixed(1) + '%'
-  // FLAT — divide by scale if pct stat
-  const pctStats = ['CriticalChance','CooldownReduction','DodgeChance','BlockChance','CriticalDamage','PhysicalDamagePercent','FireDamagePercent','ColdDamagePercent','LightningDamagePercent','ChaosDamagePercent','AreaOfEffect','IncreaseMeleeDamage','IncreaseProjectileDamage','SkillHealIncrease','SkillDurationIncrease']
-  if (pctStats.includes(stat)) return (raw / 10).toFixed(1) + '%'
-  return String(raw)
 }
 
 // ── Slot helpers ───────────────────────────────────────────────────────────

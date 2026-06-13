@@ -92,9 +92,9 @@ export const useBuildStore = defineStore('build', () => {
         const group = enchant.groups?.find(g => g.slot === slotType) || enchant.groups?.find(g => g.slot === 'All') || enchant.groups?.[0]
         const opt   = group?.options?.[eVal.optIdx ?? 0]
         if (!opt) continue
-        const statKey = typeof opt.stat === 'number' ? opt.stat : parseInt(opt.stat)
+        // opt.stat is a string name (e.g. "PhysicalDamagePercent") — pass directly
         enchantList.push({
-          StatType:    statKey,
+          StatType:    opt.stat,   // string stat name
           StatModKey:  1,
           ModType:     opt.mod === 'ADDITIVE' ? 1 : opt.mod === 'MULTIPLICATIVE' ? 2 : 0,
           Value:       opt.max ?? opt.min ?? 0,

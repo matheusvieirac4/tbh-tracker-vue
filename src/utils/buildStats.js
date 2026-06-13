@@ -81,7 +81,7 @@ export const SV_STAT_PT_NAME = {
   LightningResistance:'Res. Elétrica', ChaosResistance:'Res. Caos',
 }
 
-const SV_STAT_SCALE = {
+export const SV_STAT_SCALE = {
   AttackDamage:1, MaxHp:1, Armor:1, ProjectileCount:1, Multistrike:1,
   AddHpPerHit:1, AddHpPerKill:1,
   AttackSpeed:100, CastSpeed:100, MovementSpeed:100,
@@ -152,8 +152,11 @@ export function computeHeroStats(heroKey, equippedItemIds, itemByUid, wikiByKey,
       }
     }
     for (const e of (saved.EnchantData || [])) {
-      if (!e.StatType || !e.StatModKey) continue
-      const key = SV_STAT_INT_KEY[e.StatType]
+      if (!e.StatType) continue
+      // StatType can be a string name ("FireDamagePercent") or an integer ID
+      const key = typeof e.StatType === 'string' && isNaN(Number(e.StatType))
+        ? e.StatType
+        : SV_STAT_INT_KEY[Number(e.StatType)]
       if (!key) continue
       const mod = e.ModType === 1 ? 'ADDITIVE' : e.ModType === 2 ? 'MULTIPLICATIVE' : 'FLAT'
       mods.push({ stat: key, mod, raw: e.Value || 0 })
