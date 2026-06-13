@@ -34,7 +34,7 @@
                 @click="bs.heroKey = Number(key); bs.saveToLS()"
               >
                 <img
-                  :src="`/images/${BUILD_CLASS_GIF[name]}`"
+                  :src="`/assets/${BUILD_CLASS_GIF[name]}`"
                   :alt="name"
                   class="build-class-gif"
                   onerror="this.style.opacity=0.3"
@@ -55,13 +55,22 @@
                 :class="{ filled: !!bs.slots[slotId] }"
               >
                 <div class="build-slot-header" @click="openItemPicker(slotId)">
-                  <i :class="`fa-solid ${icon} build-slot-icon`"></i>
+                  <!-- Item icon when equipped, else FA icon -->
+                  <div class="build-slot-icon-wrap">
+                    <img
+                      v-if="bs.slots[slotId] && itemIconForSlot(slotId)"
+                      :src="`/icons/${itemIconForSlot(slotId)}`"
+                      class="build-slot-item-img"
+                      onerror="this.style.opacity=0"
+                    />
+                    <i v-else :class="`fa-solid ${icon} build-slot-fa-icon`"></i>
+                  </div>
                   <div class="build-slot-info">
                     <span class="build-slot-label">{{ label }}</span>
                     <span v-if="bs.slots[slotId]" class="build-slot-item-name" :style="{ color: gradeColor(slotId) }">
                       {{ itemNameForSlot(slotId) }}
                     </span>
-                    <span v-else class="build-slot-empty">Clique para equipar</span>
+                    <span v-else class="build-slot-empty">vazio</span>
                   </div>
                   <div class="build-slot-actions">
                     <button v-if="bs.slots[slotId]" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)">
@@ -347,6 +356,12 @@ function itemNameForSlot(slotId) {
   const key  = bs.slots[slotId]
   const item = bs.wikiByKey[key]
   return item?.name || String(key)
+}
+
+function itemIconForSlot(slotId) {
+  const key  = bs.slots[slotId]
+  const item = bs.wikiByKey[key]
+  return item?.icon || null
 }
 
 function gradeColor(slotId) {

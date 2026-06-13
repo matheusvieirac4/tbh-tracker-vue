@@ -1986,7 +1986,9 @@
 .build-class-card.active .build-class-name { color: var(--primary); }
 
 /* Gear slots */
-.build-slots-grid { display: flex; flex-direction: column; gap: 6px; }
+.build-slots-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
 .build-slot {
   background: var(--bg2); border: 1px solid var(--border);
   border-radius: var(--radius); overflow: hidden; transition: border-color 0.15s;
@@ -1998,11 +2000,17 @@
   transition: background 0.15s;
 }
 .build-slot-header:hover { background: rgba(79,229,181,0.04); }
-.build-slot-icon { font-size: 14px; color: var(--text-muted); width: 16px; text-align: center; flex-shrink: 0; }
+.build-slot-icon-wrap {
+  width: 36px; height: 36px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg3); border-radius: 6px; overflow: hidden;
+}
+.build-slot-item-img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+.build-slot-fa-icon { font-size: 15px; color: var(--text-muted); }
 .build-slot-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.build-slot-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-family: var(--font-mono); }
-.build-slot-item-name { font-size: 13px; font-weight: 600; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.build-slot-empty { font-size: 12px; color: var(--border); margin-top: 1px; }
+.build-slot-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-family: var(--font-mono); }
+.build-slot-item-name { font-size: 12px; font-weight: 600; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.build-slot-empty { font-size: 11px; color: var(--border); margin-top: 1px; font-style: italic; }
 .build-slot-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .build-slot-clear {
   background: none; border: none; color: var(--text-muted); cursor: pointer;
