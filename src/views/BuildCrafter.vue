@@ -170,7 +170,9 @@
                   }"
                   @click="isTierUnlocked(ti) && incrementNode(node)"
                   @contextmenu.prevent="isTierUnlocked(ti) && decrementNode(node)"
-                  :title="nodeTooltip(node)"
+                  @mouseenter="showNodeTooltip(node, $event)"
+                  @mousemove="moveTooltip($event)"
+                  @mouseleave="hideTooltip"
                 >
                   <img
                     v-if="node.type === 'ACTIVESKILL'"
@@ -178,9 +180,16 @@
                     class="build-skill-icon"
                     onerror="this.style.opacity=0.3"
                   />
-                  <div v-else class="build-skill-passive-icon">
-                    <i :class="passiveFA(node.passive.stat)"></i>
-                  </div>
+                  <template v-else>
+                    <img
+                      :src="`/passives/Passive_${node.passive.stat}.png`"
+                      class="build-skill-icon passive-img"
+                      @error="onPassiveImgError($event)"
+                    />
+                    <div class="build-skill-passive-icon passive-fa" style="display:none">
+                      <i :class="passiveFA(node.passive.stat)"></i>
+                    </div>
+                  </template>
                   <div class="build-skill-level">
                     {{ getNodeLevel(node.key) }}/{{ node.maxLevel }}
                   </div>
@@ -245,6 +254,21 @@
         </div>
       </div>
     </template>
+
+    <!-- ── Skill tooltip ── -->
+    <Teleport to="body">
+      <div v-if="tooltip.visible" class="skill-tooltip" :style="{ left: tooltip.x + 'px', top: tooltip.y + 'px' }">
+        <div class="skill-tooltip-header">
+          <img v-if="tooltip.imgSrc" :src="tooltip.imgSrc" class="skill-tooltip-img" onerror="this.style.display='none'" />
+          <div>
+            <div class="skill-tooltip-name">{{ tooltip.name }}</div>
+            <div class="skill-tooltip-type" :class="tooltip.typeClass">{{ tooltip.typeLabel }}</div>
+          </div>
+        </div>
+        <div class="skill-tooltip-desc">{{ tooltip.desc }}</div>
+        <div class="skill-tooltip-level">Nível <span class="skill-tooltip-level-val">{{ tooltip.cur }}/{{ tooltip.max }}</span></div>
+      </div>
+    </Teleport>
 
     <!-- ── Item Picker Modal ── -->
     <div v-if="itemPickerOpen" class="build-modal-overlay" @click.self="itemPickerOpen = false">
@@ -471,7 +495,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBuildStore } from '@/stores/build.js'
 import {
@@ -806,6 +830,53 @@ const PASSIVE_FA = {
 
 function passiveFA(stat) {
   return PASSIVE_FA[stat] || 'fa-solid fa-circle-dot'
+}
+
+function onPassiveImgError(event) {
+  const img = event.target
+  img.style.display = 'none'
+  const fa = img.nextElementSibling
+  if (fa) fa.style.display = 'flex'
+}
+
+// ── Skill tooltip ──────────────────────────────────────────────────────────
+const tooltip = reactive({ visible: false, x: 0, y: 0, name: '', typeLabel: '', typeClass: '', desc: '', cur: 0, max: 0, imgSrc: '' })
+
+function showNodeTooltip(node, event) {
+  const cur = getNodeLevel(node.key)
+  if (node.type === 'ACTIVESKILL') {
+    const sk = node.activeSkill
+    const lvlInfo = sk.levels?.[Math.max(cur - 1, 0)]
+    tooltip.name      = sk.namePtBr || sk.key
+    tooltip.typeLabel = 'Ativa'
+    tooltip.typeClass = 'active'
+    tooltip.desc      = lvlInfo?.description || sk.levels?.[0]?.description || ''
+    tooltip.imgSrc    = `/skills/${sk.icon}.png`
+  } else {
+    const p = node.passive
+    const mod = p.mod === 'ADDITIVE' ? '%' : ''
+    tooltip.name      = p.namePtBr || node.key
+    tooltip.typeLabel = 'Passiva'
+    tooltip.typeClass = 'passive'
+    tooltip.desc      = `+${p.valuePerLevel}${mod} ${SV_STAT_PT_NAME[p.stat] || p.stat} por nível`
+    tooltip.imgSrc    = `/passives/Passive_${p.stat}.png`
+  }
+  tooltip.cur     = cur
+  tooltip.max     = node.maxLevel
+  tooltip.visible = true
+  placeTooltip(event)
+}
+
+function moveTooltip(event) { if (tooltip.visible) placeTooltip(event) }
+function hideTooltip()       { tooltip.visible = false }
+
+function placeTooltip(event) {
+  const W = window.innerWidth, H = window.innerHeight
+  let x = event.clientX + 14, y = event.clientY - 10
+  if (x + 220 > W) x = event.clientX - 230
+  if (y + 140 > H) y = event.clientY - 150
+  tooltip.x = x
+  tooltip.y = y
 }
 
 // ── Damage calculations ────────────────────────────────────────────────────
