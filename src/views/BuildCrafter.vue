@@ -388,6 +388,30 @@
       </div>
     </div>
 
+    <!-- ── Escolha de compartilhamento ── -->
+    <div v-if="showShareChoiceModal" class="modal-overlay" @click.self="showShareChoiceModal = false">
+      <div class="modal-box build-share-choice-modal">
+        <button class="build-modal-close" style="position:absolute;top:12px;right:14px" @click="showShareChoiceModal = false">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="build-create-icon"><i class="fa-solid fa-share-nodes"></i></div>
+        <div class="build-create-title">Compartilhar Build</div>
+        <div class="build-create-sub">Como você quer salvar?</div>
+        <div class="build-share-choice-options">
+          <button class="build-share-choice-btn" @click="chooseAnonymous">
+            <div class="build-share-choice-icon"><i class="fa-solid fa-user-secret"></i></div>
+            <div class="build-share-choice-label">Compartilhar anonimamente</div>
+            <div class="build-share-choice-desc">Gera um link sem criar conta. O link não fica associado ao seu perfil.</div>
+          </button>
+          <button class="build-share-choice-btn featured" @click="chooseCreateAccount">
+            <div class="build-share-choice-icon"><i class="fa-solid fa-user-plus"></i></div>
+            <div class="build-share-choice-label">Criar conta e compartilhar</div>
+            <div class="build-share-choice-desc">Salve builds no seu perfil, edite depois e acompanhe suas criações.</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- ── Salvar e compartilhar modal ── -->
     <div v-if="showSaveModal" class="modal-overlay" @click.self="showSaveModal = false">
       <div class="modal-box build-create-modal">
@@ -485,10 +509,11 @@ watch(guideContent,    val => { try { localStorage.setItem('tbh_build_guide', va
 watch(guideYoutubeUrl, val => { try { localStorage.setItem('tbh_build_guide_yt', val) } catch {} })
 
 // ── Toasts / confirms ──────────────────────────────────────────────────────
-const shareToast      = ref(false)
-const shareLoading    = ref(false)
-const showSaveModal   = ref(false)
-const showCreateModal = ref(false)
+const shareToast           = ref(false)
+const shareLoading         = ref(false)
+const showShareChoiceModal = ref(false)
+const showSaveModal        = ref(false)
+const showCreateModal      = ref(false)
 const saveBuildName   = ref('')
 const saveError       = ref('')
 const savedShareUrl   = ref('')
@@ -523,10 +548,20 @@ function goToAuth(mode) {
 }
 
 function openSaveModal() {
+  showShareChoiceModal.value = true
+}
+
+function chooseAnonymous() {
+  showShareChoiceModal.value = false
   saveBuildName.value = ''
   saveError.value     = ''
   savedShareUrl.value = ''
   showSaveModal.value = true
+}
+
+function chooseCreateAccount() {
+  showShareChoiceModal.value = false
+  router.push({ path: '/perfil', query: { tab: 'register' } })
 }
 
 async function doSaveAndShare() {

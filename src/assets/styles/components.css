@@ -2306,6 +2306,32 @@
 .build-create-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
 .build-create-actions { display: flex; flex-direction: column; gap: 10px; }
 
+/* Share choice modal */
+.build-share-choice-modal { position: relative; text-align: center; padding: 36px 28px 28px; min-width: 360px; }
+.build-share-choice-options { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.build-share-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg3, var(--bg));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .15s, background .15s;
+  color: var(--text);
+  width: 100%;
+}
+.build-share-choice-btn:hover { border-color: var(--primary); background: rgba(79,229,181,.06); }
+.build-share-choice-btn.featured { border-color: var(--primary); background: rgba(79,229,181,.07); }
+.build-share-choice-btn.featured:hover { background: rgba(79,229,181,.14); }
+.build-share-choice-icon { font-size: 26px; color: var(--primary); margin-bottom: 4px; }
+.build-share-choice-btn.featured .build-share-choice-icon { color: var(--primary); }
+.build-share-choice-label { font-size: 15px; font-weight: 700; }
+.build-share-choice-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
 /* Read-only class cards */
 .build-class-card.readonly { cursor: default; pointer-events: none; }
 
