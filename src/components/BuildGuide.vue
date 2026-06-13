@@ -158,7 +158,7 @@ const MentionNode = Node.create({
     if (node.attrs.img) {
       children.push(['img', { src: node.attrs.img, class: 'mention-chip-img', onerror: "this.style.display='none'" }])
     }
-    children.push(`@${node.attrs.label || node.attrs.id}`)
+    children.push(node.attrs.label || node.attrs.id)
     return ['span', attrs, ...children]
   },
 
