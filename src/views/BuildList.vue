@@ -7,7 +7,7 @@
         <p class="bl-sub">Builds da comunidade. Compartilhe a sua pelo Planejador de Build.</p>
       </div>
       <div class="bl-header-actions">
-        <button class="build-btn-clear" @click="$router.push('/build/new')">
+        <button class="build-btn-clear" @click="showImport = true">
           <i class="fa-solid fa-file-import"></i> Importar do save
         </button>
         <button class="build-btn-share" @click="$router.push('/build/new')">
@@ -15,6 +15,8 @@
         </button>
       </div>
     </div>
+
+    <BuildImportModal v-if="showImport" @close="showImport = false" />
 
     <!-- Filters -->
     <div class="bl-filters">
@@ -91,9 +93,11 @@
 import { ref, computed, onMounted } from 'vue'
 import { useBuildStore } from '@/stores/build.js'
 import { BUILD_CLASS, BUILD_CLASS_GIF, BUILD_CLASS_PT } from '@/utils/buildStats.js'
+import BuildImportModal from '@/components/BuildImportModal.vue'
 
 const bs = useBuildStore()
 
+const showImport  = ref(false)
 const loading     = ref(true)
 const builds      = ref([])
 const search      = ref('')

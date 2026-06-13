@@ -413,6 +413,8 @@ export const useLiveStore = defineStore('live', () => {
     session.value.startTs ? Date.now() - session.value.startTs : 0
   )
 
+  function getLastPlayer() { return _lastPlayer }
+
   return {
     connected, statusKind, statusText, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
@@ -421,5 +423,6 @@ export const useLiveStore = defineStore('live', () => {
     init, connect, disconnect, resetSession, loadFile,
     startListening, stopListening,
     liveFmtBig, liveFmtDur,
+    getLastPlayer,
   }
 })
