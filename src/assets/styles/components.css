@@ -2089,6 +2089,20 @@
 .build-dmg-val.crit { color: #f0a500; }
 .build-dmg-val.avg  { color: var(--primary); }
 
+/* Build modal — generic aliases used in BuildCrafter confirm/save modals */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-box {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); width: 100%; max-width: 420px;
+  padding: 24px; position: relative;
+}
+.modal-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+
 /* Build modal */
 .build-modal-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,0.7);
