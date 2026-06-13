@@ -252,13 +252,14 @@
             </div>
           </div>
 
-          <!-- Guide section -->
-          <BuildGuide v-if="!isSharedView" v-model="guideContent" />
-          <div v-else-if="guideContent" class="build-section">
-            <div class="build-section-title">Guia da Build</div>
-            <div class="build-guide-readonly" v-html="guideContent"></div>
-          </div>
         </div>
+      </div>
+
+      <!-- Guide: full-width below the main layout -->
+      <BuildGuide v-if="!isSharedView" v-model="guideContent" class="build-guide-outer" />
+      <div v-else-if="guideContent" class="build-guide-outer">
+        <div class="build-guide-title" style="margin-bottom:8px">Guia da Build</div>
+        <div class="build-guide-readonly" v-html="guideContent"></div>
       </div>
     </template>
 

@@ -2418,7 +2418,8 @@
 .bl-card-heroes { display:flex; gap:4px; flex-shrink:0; align-items:center; }
 
 /* ── Build Guide (rich text editor) ─────────────────────────────────────── */
-.build-guide { margin-top: 4px; }
+.build-guide-outer { margin-top: 24px; }
+.build-guide { }
 .build-guide-header { margin-bottom: 10px; }
 .build-guide-title { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); font-family: var(--font-mono); font-weight: 600; margin-bottom: 4px; }
 .build-guide-sub { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
@@ -2447,7 +2448,7 @@
 /* Tiptap editor content area */
 .build-guide-content { flex: 1; }
 .build-guide-content .tiptap {
-  padding: 14px 16px; min-height: 160px; max-height: 380px;
+  padding: 16px 18px; min-height: 240px; max-height: 520px;
   overflow-y: auto; outline: none;
   font-size: 13px; line-height: 1.7; color: var(--text);
 }
@@ -2464,10 +2465,15 @@
 .build-guide-content .tiptap s { text-decoration: line-through; opacity: .6; }
 .build-guide-content .tiptap iframe { border-radius: 8px; max-width: 100%; margin: 8px 0; border: none; }
 .build-guide-content .tiptap .mention-chip {
-  display: inline-flex; align-items: center;
+  display: inline-flex; align-items: center; gap: 4px;
   background: rgba(79,229,181,.12); color: var(--primary);
-  border: 1px solid rgba(79,229,181,.3); border-radius: 4px;
-  padding: 0 6px; font-size: 12px; font-weight: 600; cursor: default;
+  border: 1px solid rgba(79,229,181,.3); border-radius: 5px;
+  padding: 1px 7px 1px 4px; font-size: 12px; font-weight: 600;
+  cursor: default; vertical-align: middle; line-height: 1.6;
+  white-space: nowrap;
+}
+.build-guide-content .tiptap .mention-chip::before {
+  content: '@'; opacity: 0.6; font-size: 10px;
 }
 
 .build-guide-footer {
