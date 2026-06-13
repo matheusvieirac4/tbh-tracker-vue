@@ -34,6 +34,23 @@
         <span v-if="shareToast" class="build-toast">Link copiado!</span>
       </div>
 
+      <!-- Party hero tabs (party mode only) -->
+      <div v-if="bs.buildMode === 'party' && !isSharedView" class="build-party-tabs">
+        <button
+          v-for="(m, i) in bs.party" :key="i"
+          class="build-party-tab"
+          :class="{ active: bs.activePartyIdx === i }"
+          @click="bs.activePartyIdx = i"
+        >
+          <img
+            :src="`/assets/${BUILD_CLASS_GIF[BUILD_CLASS[m.heroKey]] || ''}`"
+            class="build-party-tab-gif"
+            onerror="this.style.opacity=0.2"
+          />
+          <span>{{ BUILD_CLASS_PT[BUILD_CLASS[m.heroKey]] || 'Herói ' + (i+1) }}</span>
+        </button>
+      </div>
+
       <!-- Main layout -->
       <div class="build-layout">
         <!-- Left: class + slots -->
@@ -46,8 +63,8 @@
                 v-for="(name, key) in BUILD_CLASS"
                 :key="key"
                 class="build-class-card"
-                :class="{ active: bs.heroKey === Number(key), readonly: isSharedView }"
-                @click="!isSharedView && (bs.heroKey = Number(key)) && bs.saveToLS()"
+                :class="{ active: bs.activeHeroKey === Number(key), readonly: isSharedView }"
+                @click="!isSharedView && selectHeroClass(Number(key))"
               >
                 <img
                   :src="`/assets/${BUILD_CLASS_GIF[name]}`"
@@ -68,13 +85,13 @@
                 v-for="[slotId, label, icon] in BUILD_SLOTS"
                 :key="slotId"
                 class="build-slot"
-                :class="{ filled: !!bs.slots[slotId] }"
+                :class="{ filled: !!bs.activeSlots[slotId] }"
               >
                 <div class="build-slot-header" @click="!isSharedView && openItemPicker(slotId)">
                   <!-- Item icon when equipped, else FA icon -->
                   <div class="build-slot-icon-wrap">
                     <img
-                      v-if="bs.slots[slotId] && itemIconForSlot(slotId)"
+                      v-if="bs.activeSlots[slotId] && itemIconForSlot(slotId)"
                       :src="`/icons/${itemIconForSlot(slotId)}`"
                       class="build-slot-item-img"
                       onerror="this.style.opacity=0"
@@ -83,13 +100,13 @@
                   </div>
                   <div class="build-slot-info">
                     <span class="build-slot-label">{{ label }}</span>
-                    <span v-if="bs.slots[slotId]" class="build-slot-item-name" :style="{ color: gradeColor(slotId) }">
+                    <span v-if="bs.activeSlots[slotId]" class="build-slot-item-name" :style="{ color: gradeColor(slotId) }">
                       {{ itemNameForSlot(slotId) }}
                     </span>
                     <span v-else class="build-slot-empty">vazio</span>
                   </div>
                   <div class="build-slot-actions">
-                    <button v-if="bs.slots[slotId] && !isSharedView" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)">
+                    <button v-if="bs.activeSlots[slotId] && !isSharedView" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)">
                       <i class="fa-solid fa-xmark"></i>
                     </button>
                     <i class="fa-solid fa-chevron-right build-slot-arrow"></i>
@@ -97,19 +114,19 @@
                 </div>
 
                 <!-- Enchant sockets (only when item is equipped) -->
-                <div v-if="bs.slots[slotId]" class="build-enchant-row">
+                <div v-if="bs.activeSlots[slotId]" class="build-enchant-row">
                   <template v-for="socketType in ['decoration','engraving','inscription']" :key="socketType">
                     <template v-for="n in slotSocketCount(slotId, socketType)" :key="`${socketType}_${n}`">
                       <div
                         class="build-socket"
-                        :class="{ filled: !!bs.enchants[`${slotId}:${socketType}:${n-1}`] }"
+                        :class="{ filled: !!bs.activeEnchants[`${slotId}:${socketType}:${n-1}`] }"
                         :style="{ '--sock-color': SOCKET_COLOR[socketType] }"
                         :title="SOCKET_PT[socketType]"
                         @click="!isSharedView && openEnchantPicker(slotId, socketType, n-1)"
                       >
-                        <template v-if="bs.enchants[`${slotId}:${socketType}:${n-1}`]">
+                        <template v-if="bs.activeEnchants[`${slotId}:${socketType}:${n-1}`]">
                           <img
-                            :src="`/icons/${enchantIcon(bs.enchants[`${slotId}:${socketType}:${n-1}`].key)}`"
+                            :src="`/icons/${enchantIcon(bs.activeEnchants[`${slotId}:${socketType}:${n-1}`].key)}`"
                             class="socket-ench-img"
                             onerror="this.style.display='none'"
                           />
@@ -204,7 +221,7 @@
               v-for="item in filteredPickerItems"
               :key="item.key"
               class="build-item-row build-item-row-gear"
-              :class="{ selected: bs.slots[pickerSlot] === item.key }"
+              :class="{ selected: bs.activeSlots[pickerSlot] === item.key }"
               @click="selectItem(item.key)"
             >
               <img v-if="item.icon" :src="`/icons/${item.icon}`" class="build-item-icon" onerror="this.style.opacity=0" />
@@ -420,6 +437,15 @@ const isSharedView = computed(() => !!(route.query.h && route.query.shared === '
 
 const GRADES = ['COMMON','UNCOMMON','RARE','LEGENDARY','IMMORTAL','ARCANA','BEYOND','CELESTIAL','DIVINE','COSMIC']
 
+function selectHeroClass(key) {
+  if (bs.buildMode === 'solo') {
+    bs.heroKey = key
+    bs.saveToLS()
+  } else {
+    bs.setPartyHeroKey(bs.activePartyIdx, key)
+  }
+}
+
 // ── Toasts / confirms ──────────────────────────────────────────────────────
 const shareToast      = ref(false)
 const shareLoading    = ref(false)
@@ -533,7 +559,7 @@ const filteredEnchants = computed(() => {
 
 const currentEnchant = computed(() => {
   const eKey = `${enchPickerSlot.value}:${enchPickerType.value}:${enchPickerIdx.value}`
-  return bs.enchants[eKey] || null
+  return bs.activeEnchants[eKey] || null
 })
 
 function openEnchantPicker(slotId, socketType, idx) {
@@ -557,7 +583,7 @@ function clearEnchant() {
 
 function isEnchantSelected(enchKey, optIdx = 0) {
   const eKey = `${enchPickerSlot.value}:${enchPickerType.value}:${enchPickerIdx.value}`
-  const cur  = bs.enchants[eKey]
+  const cur  = bs.activeEnchants[eKey]
   if (!cur) return false
   if (cur.key !== enchKey) return false
   // For inscription, also check optIdx
@@ -603,13 +629,13 @@ function fmtEnchRange(opt) {
 
 // ── Slot helpers ───────────────────────────────────────────────────────────
 function itemNameForSlot(slotId) {
-  const key  = bs.slots[slotId]
+  const key  = bs.activeSlots[slotId]
   const item = bs.wikiByKey[key]
-  return item?.name || String(key)
+  return item?.namePtBr || item?.name || String(key)
 }
 
 function itemIconForSlot(slotId) {
-  const key  = bs.slots[slotId]
+  const key  = bs.activeSlots[slotId]
   const item = bs.wikiByKey[key]
   return item?.icon || null
 }
@@ -629,13 +655,13 @@ function itemLevel(itemKey) {
 }
 
 function gradeColor(slotId) {
-  const key  = bs.slots[slotId]
+  const key  = bs.activeSlots[slotId]
   const item = bs.wikiByKey[key]
   return BUILD_GRADE_COLOR[item?.grade] || 'var(--text)'
 }
 
 function slotSocketCount(slotId, socketType) {
-  const key  = bs.slots[slotId]
+  const key  = bs.activeSlots[slotId]
   const item = bs.wikiByKey[key]
   if (!item?.slots) return 0
   return item.slots[socketType] || 0

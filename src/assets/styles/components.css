@@ -2346,6 +2346,35 @@
 .build-btn-back { display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--text-muted); cursor:pointer; font-size:13px; transition:all .15s; }
 .build-btn-back:hover { border-color:var(--primary); color:var(--primary); }
 
+/* Party tabs */
+.build-party-tabs { display:flex; gap:6px; margin-bottom:16px; }
+.build-party-tab {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 16px; border-radius:8px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text-muted); cursor:pointer; font-size:13px; transition:all .15s;
+}
+.build-party-tab.active { border-color:var(--primary); background:rgba(0,200,130,.08); color:var(--text); }
+.build-party-tab:hover:not(.active) { border-color:var(--primary); color:var(--text); }
+.build-party-tab-gif { width:32px; height:32px; image-rendering:pixelated; object-fit:contain; }
+
+/* Build type selection modal */
+.build-type-modal { max-width:480px; padding:28px 24px 24px; text-align:center; }
+.build-type-cards { display:flex; gap:12px; margin-top:20px; }
+.build-type-card {
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:20px 14px; border-radius:10px; border:2px solid var(--border);
+  background:var(--bg); cursor:pointer; transition:all .15s; text-align:center;
+}
+.build-type-card:hover { border-color:var(--primary); background:rgba(0,200,130,.06); }
+.build-type-card-icon { font-size:26px; color:var(--primary); }
+.build-type-card-title { font-size:14px; font-weight:700; color:var(--text); }
+.build-type-card-sub { font-size:12px; color:var(--text-muted); line-height:1.5; }
+
+/* Build list party badge */
+.bl-party-badge { font-size:11px; background:rgba(0,200,130,.15); color:var(--primary); border-radius:4px; padding:1px 6px; margin-left:6px; font-weight:600; }
+.bl-card-heroes { display:flex; gap:4px; flex-shrink:0; align-items:center; }
+
 /* ── BuildImportModal ─────────────────────────────────────────────────────── */
 .build-import-modal { max-width:500px; padding:28px 24px 24px; }
 .build-import-title { font-size:17px; font-weight:700; margin-bottom:16px; }

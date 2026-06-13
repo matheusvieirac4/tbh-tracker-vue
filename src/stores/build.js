@@ -6,24 +6,43 @@ import { ref as dbRef, push, get, set } from 'firebase/database'
 
 const LS_KEY = 'tbh_build'
 
+// Default party member state
+function emptyMember(heroKey = 401) {
+  return { heroKey, slots: {}, enchants: {}, skills: [] }
+}
+
 export const useBuildStore = defineStore('build', () => {
   // ── Data from server ──────────────────────────────────────────────────────
-  const wikiData      = ref([])   // wiki_data.json items
-  const enchantData   = ref([])   // enchant_data.json
-  const heroesBase    = ref({})   // heroes_base.json
-  const gearStats     = ref({})   // gear_stats.json
-  const gearTypesMap  = ref({})   // gear_types_map.json
+  const wikiData      = ref([])
+  const enchantData   = ref([])
+  const heroesBase    = ref({})
+  const gearStats     = ref({})
+  const gearTypesMap  = ref({})
   const dataLoaded    = ref(false)
   const dataLoading   = ref(false)
 
-  // ── Build state ───────────────────────────────────────────────────────────
+  // ── Build mode ────────────────────────────────────────────────────────────
+  // 'solo' = single hero | 'party' = 3 heroes
+  const buildMode = ref('solo')
+
+  // ── Solo build state ──────────────────────────────────────────────────────
   const heroKey  = ref(401)
-  // slots: { MAIN_WEAPON: itemKey, ... }
   const slots    = ref({})
-  // skills: [skillKey, ...]
   const skills   = ref([])
-  // enchants: { 'SLOT:type:idx': { key: enchKey, optIdx: 0 } }
   const enchants = ref({})
+
+  // ── Party build state (3 members) ─────────────────────────────────────────
+  const party         = ref([emptyMember(401), emptyMember(201), emptyMember(301)])
+  const activePartyIdx = ref(0)
+
+  // Convenience computed: current active member's data (works for both modes)
+  const activeMember = computed(() => {
+    if (buildMode.value === 'solo') return { heroKey: heroKey.value, slots: slots.value, enchants: enchants.value, skills: skills.value }
+    return party.value[activePartyIdx.value]
+  })
+  const activeHeroKey  = computed(() => activeMember.value.heroKey)
+  const activeSlots    = computed(() => activeMember.value.slots)
+  const activeEnchants = computed(() => activeMember.value.enchants)
 
   // ── Computed helpers ──────────────────────────────────────────────────────
   const gearItems = computed(() => wikiData.value.filter(i => i.gearType && i.key))
@@ -38,9 +57,9 @@ export const useBuildStore = defineStore('build', () => {
     return m
   })
 
-  // Items filtered by class and slot type
+  // Items filtered by class and slot type (uses active member's heroKey)
   function itemsForSlot(slotId) {
-    const heroName   = BUILD_CLASS[heroKey.value]
+    const heroName   = BUILD_CLASS[activeHeroKey.value]
     const validTypes = gearTypesForSlot(slotId)
     return gearItems.value.filter(item => {
       if (!validTypes.includes(item.gearType)) return false
@@ -49,43 +68,45 @@ export const useBuildStore = defineStore('build', () => {
     })
   }
 
-  // Watch heroKey — clear weapon slots incompatible with new class
+  // ── Watch heroKey (solo) — clear incompatible weapons on class change ──────
   watch(heroKey, (newKey) => {
-    const heroName = BUILD_CLASS[newKey]
-    const validMain = CLASS_MAIN_WEAPONS[heroName] || []
-    const validSub  = CLASS_SUB_WEAPONS[heroName]  || []
-    const mainItem  = wikiByKey.value[slots.value.MAIN_WEAPON]
-    const subItem   = wikiByKey.value[slots.value.SUB_WEAPON]
-    const s = { ...slots.value }
-    if (mainItem && !validMain.includes(mainItem.gearType)) delete s.MAIN_WEAPON
-    if (subItem  && !validSub.includes(subItem.gearType))   delete s.SUB_WEAPON
-    slots.value = s
+    if (buildMode.value !== 'solo') return
+    _clearIncompatibleWeapons(newKey, slots, enchants)
     saveToLS()
   })
+
+  function _clearIncompatibleWeapons(newKey, slotsRef, enchantsRef) {
+    const heroName   = BUILD_CLASS[newKey]
+    const validMain  = CLASS_MAIN_WEAPONS[heroName] || []
+    const validSub   = CLASS_SUB_WEAPONS[heroName]  || []
+    const mainItem   = wikiByKey.value[slotsRef.value.MAIN_WEAPON]
+    const subItem    = wikiByKey.value[slotsRef.value.SUB_WEAPON]
+    const s = { ...slotsRef.value }
+    if (mainItem && !validMain.includes(mainItem.gearType)) delete s.MAIN_WEAPON
+    if (subItem  && !validSub.includes(subItem.gearType))   delete s.SUB_WEAPON
+    slotsRef.value = s
+  }
 
   function enchantsForSlot(slotId, socketType) {
     const categoryMap = { decoration: 'DECORATION', engraving: 'ENGRAVING', inscription: 'INSCRIPTION' }
     const category    = categoryMap[socketType]
-    const slotType    = BUILD_SLOT_TYPE[slotId]   // 'Weapon' | 'Armor' | 'Accessory'
+    const slotType    = BUILD_SLOT_TYPE[slotId]
     return enchantData.value.filter(e => {
       if (category && e.category !== category) return false
-      // Must have a group applicable to this slot type
       return e.groups?.some(g => g.slot === slotType || g.slot === 'All')
     })
   }
 
-  // ── Stats calculation ─────────────────────────────────────────────────────
-  const heroStats = computed(() => {
+  // ── Stats calculation (for a given member config) ─────────────────────────
+  function _computeStats(memberHeroKey, memberSlots, memberEnchants) {
     if (!dataLoaded.value) return {}
-    // Build itemByUid: uid = slotId, saved = { ItemKey, EnchantData }
     const itemByUid = {}
-    for (const [slotId, itemKey] of Object.entries(slots.value)) {
+    for (const [slotId, itemKey] of Object.entries(memberSlots)) {
       if (!itemKey) continue
-      const enchantList = []
       const item = wikiByKey.value[itemKey]
       if (!item) continue
-      // Collect enchants for this slot
-      for (const [eKey, eVal] of Object.entries(enchants.value)) {
+      const enchantList = []
+      for (const [eKey, eVal] of Object.entries(memberEnchants)) {
         const [eSlot] = eKey.split(':')
         if (eSlot !== slotId) continue
         const enchant = enchantByKey.value[eVal.key]
@@ -94,26 +115,26 @@ export const useBuildStore = defineStore('build', () => {
         const group = enchant.groups?.find(g => g.slot === slotType) || enchant.groups?.find(g => g.slot === 'All') || enchant.groups?.[0]
         const opt   = group?.options?.[eVal.optIdx ?? 0]
         if (!opt) continue
-        // opt.stat is a string name (e.g. "PhysicalDamagePercent") — pass directly
         enchantList.push({
-          StatType:    opt.stat,   // string stat name
-          StatModKey:  1,
-          ModType:     opt.mod === 'ADDITIVE' ? 1 : opt.mod === 'MULTIPLICATIVE' ? 2 : 0,
-          Value:       opt.max ?? opt.min ?? 0,
+          StatType:   opt.stat,
+          StatModKey: 1,
+          ModType:    opt.mod === 'ADDITIVE' ? 1 : opt.mod === 'MULTIPLICATIVE' ? 2 : 0,
+          Value:      opt.max ?? opt.min ?? 0,
         })
       }
       itemByUid[slotId] = { ItemKey: itemKey, EnchantData: enchantList }
     }
-    const equippedIds = Object.keys(slots.value).filter(s => slots.value[s])
-    return computeHeroStats(
-      heroKey.value,
-      equippedIds,
-      itemByUid,
-      wikiByKey.value,
-      heroesBase.value,
-      gearStats.value,
-      gearTypesMap.value,
-    )
+    const equippedIds = Object.keys(memberSlots).filter(s => memberSlots[s])
+    return computeHeroStats(memberHeroKey, equippedIds, itemByUid, wikiByKey.value, heroesBase.value, gearStats.value, gearTypesMap.value)
+  }
+
+  // Stats for current active member
+  const heroStats = computed(() => _computeStats(activeHeroKey.value, activeSlots.value, activeEnchants.value))
+
+  // Stats for all party members (party mode only)
+  const partyStats = computed(() => {
+    if (buildMode.value !== 'party') return []
+    return party.value.map(m => _computeStats(m.heroKey, m.slots, m.enchants))
   })
 
   // ── Load data ─────────────────────────────────────────────────────────────
@@ -141,36 +162,93 @@ export const useBuildStore = defineStore('build', () => {
     }
   }
 
-  // ── Slot actions ──────────────────────────────────────────────────────────
+  // ── Slot / enchant actions (route to solo or active party member) ──────────
   function setSlot(slotId, itemKey) {
-    if (!itemKey) { const s = { ...slots.value }; delete s[slotId]; slots.value = s }
-    else slots.value = { ...slots.value, [slotId]: itemKey }
-    // Clear enchants for this slot when item changes
-    const ec = { ...enchants.value }
-    for (const k of Object.keys(ec)) if (k.startsWith(slotId + ':')) delete ec[k]
-    enchants.value = ec
+    if (buildMode.value === 'solo') {
+      if (!itemKey) { const s = { ...slots.value }; delete s[slotId]; slots.value = s }
+      else slots.value = { ...slots.value, [slotId]: itemKey }
+      const ec = { ...enchants.value }
+      for (const k of Object.keys(ec)) if (k.startsWith(slotId + ':')) delete ec[k]
+      enchants.value = ec
+    } else {
+      const m = { ...party.value[activePartyIdx.value] }
+      const s = { ...m.slots }
+      if (!itemKey) delete s[slotId]; else s[slotId] = itemKey
+      const ec = { ...m.enchants }
+      for (const k of Object.keys(ec)) if (k.startsWith(slotId + ':')) delete ec[k]
+      party.value = party.value.map((p, i) => i === activePartyIdx.value ? { ...m, slots: s, enchants: ec } : p)
+    }
     saveToLS()
   }
 
   function setEnchant(slotId, socketType, idx, enchKey, optIdx) {
     const eKey = `${slotId}:${socketType}:${idx}`
-    if (!enchKey) { const ec = { ...enchants.value }; delete ec[eKey]; enchants.value = ec }
-    else enchants.value = { ...enchants.value, [eKey]: { key: enchKey, optIdx: optIdx ?? 0 } }
+    if (buildMode.value === 'solo') {
+      if (!enchKey) { const ec = { ...enchants.value }; delete ec[eKey]; enchants.value = ec }
+      else enchants.value = { ...enchants.value, [eKey]: { key: enchKey, optIdx: optIdx ?? 0 } }
+    } else {
+      const m  = { ...party.value[activePartyIdx.value] }
+      const ec = { ...m.enchants }
+      if (!enchKey) delete ec[eKey]; else ec[eKey] = { key: enchKey, optIdx: optIdx ?? 0 }
+      party.value = party.value.map((p, i) => i === activePartyIdx.value ? { ...m, enchants: ec } : p)
+    }
+    saveToLS()
+  }
+
+  function setPartyHeroKey(idx, key) {
+    const m = party.value[idx]
+    const heroName  = BUILD_CLASS[key]
+    const validMain = CLASS_MAIN_WEAPONS[heroName] || []
+    const validSub  = CLASS_SUB_WEAPONS[heroName]  || []
+    const s = { ...m.slots }
+    const mw = wikiByKey.value[s.MAIN_WEAPON]
+    const sw = wikiByKey.value[s.SUB_WEAPON]
+    if (mw && !validMain.includes(mw.gearType)) delete s.MAIN_WEAPON
+    if (sw && !validSub.includes(sw.gearType))  delete s.SUB_WEAPON
+    party.value = party.value.map((p, i) => i === idx ? { ...p, heroKey: key, slots: s } : p)
     saveToLS()
   }
 
   function toggleSkill(skillKey) {
-    const idx = skills.value.indexOf(skillKey)
-    if (idx >= 0) skills.value = skills.value.filter(k => k !== skillKey)
-    else if (skills.value.length < 3) skills.value = [...skills.value, skillKey]
+    if (buildMode.value === 'solo') {
+      const idx = skills.value.indexOf(skillKey)
+      if (idx >= 0) skills.value = skills.value.filter(k => k !== skillKey)
+      else if (skills.value.length < 3) skills.value = [...skills.value, skillKey]
+    } else {
+      const m = party.value[activePartyIdx.value]
+      const sk = m.skills || []
+      const idx = sk.indexOf(skillKey)
+      const newSk = idx >= 0 ? sk.filter(k => k !== skillKey) : sk.length < 3 ? [...sk, skillKey] : sk
+      party.value = party.value.map((p, i) => i === activePartyIdx.value ? { ...p, skills: newSk } : p)
+    }
     saveToLS()
   }
 
   function clearBuild() {
+    if (buildMode.value === 'solo') {
+      slots.value    = {}
+      enchants.value = {}
+      skills.value   = []
+    } else {
+      party.value = party.value.map((p, i) =>
+        i === activePartyIdx.value ? emptyMember(p.heroKey) : p
+      )
+    }
+    saveToLS()
+  }
+
+  function clearAllBuilds() {
     slots.value    = {}
     enchants.value = {}
     skills.value   = []
+    party.value    = [emptyMember(401), emptyMember(201), emptyMember(301)]
     saveToLS()
+  }
+
+  function startNewBuild(mode) {
+    buildMode.value     = mode
+    activePartyIdx.value = 0
+    clearAllBuilds()
   }
 
   // ── URL share ─────────────────────────────────────────────────────────────
@@ -196,24 +274,35 @@ export const useBuildStore = defineStore('build', () => {
   // ── Firebase save/load ────────────────────────────────────────────────────
   async function saveSharedBuild(name) {
     const { db } = useFirebase()
-    const heroName = BUILD_CLASS[heroKey.value] || ''
-    // Collect first 10 equipped item icons for preview
-    const itemIcons = BUILD_SLOTS
-      .map(([s]) => wikiByKey.value[slots.value[s]]?.icon || null)
-      .filter(Boolean)
-      .slice(0, 10)
-    const data = {
-      name:      name || 'Build',
-      heroKey:   heroKey.value,
-      heroName,
-      itemIcons,
-      slots:     slots.value,
-      enchants:  enchants.value,
-      skills:    skills.value,
-      createdAt: Date.now(),
+    // Collect preview icons from solo or all party members
+    const collectIcons = (memberSlots) =>
+      BUILD_SLOTS.map(([s]) => wikiByKey.value[memberSlots[s]]?.icon || null).filter(Boolean).slice(0, 10)
+
+    let data
+    if (buildMode.value === 'solo') {
+      data = {
+        name,
+        mode:      'solo',
+        heroKey:   heroKey.value,
+        heroName:  BUILD_CLASS[heroKey.value] || '',
+        itemIcons: collectIcons(slots.value),
+        slots:     slots.value,
+        enchants:  enchants.value,
+        skills:    skills.value,
+        createdAt: Date.now(),
+      }
+    } else {
+      const heroName = BUILD_CLASS[party.value[0]?.heroKey] || ''
+      data = {
+        name,
+        mode:      'party',
+        heroName,
+        itemIcons: collectIcons(party.value[0]?.slots || {}),
+        party:     party.value,
+        createdAt: Date.now(),
+      }
     }
-    const listRef = dbRef(db, 'builds')
-    const newRef  = await push(listRef, data)
+    const newRef = await push(dbRef(db, 'builds'), data)
     return newRef.key
   }
 
@@ -222,9 +311,7 @@ export const useBuildStore = defineStore('build', () => {
     const snap = await get(dbRef(db, 'builds'))
     if (!snap.exists()) return []
     const entries = []
-    snap.forEach(child => {
-      entries.push({ id: child.key, ...child.val() })
-    })
+    snap.forEach(child => { entries.push({ id: child.key, ...child.val() }) })
     return entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
   }
 
@@ -233,10 +320,16 @@ export const useBuildStore = defineStore('build', () => {
     const snap = await get(dbRef(db, `builds/${id}`))
     if (!snap.exists()) return null
     const data = snap.val()
-    heroKey.value  = data.heroKey  || 401
-    slots.value    = data.slots    || {}
-    enchants.value = data.enchants || {}
-    skills.value   = data.skills   || []
+    buildMode.value = data.mode || 'solo'
+    if (buildMode.value === 'party' && data.party) {
+      party.value         = data.party
+      activePartyIdx.value = 0
+    } else {
+      heroKey.value  = data.heroKey  || 401
+      slots.value    = data.slots    || {}
+      enchants.value = data.enchants || {}
+      skills.value   = data.skills   || []
+    }
     return data
   }
 
@@ -274,10 +367,13 @@ export const useBuildStore = defineStore('build', () => {
   function saveToLS() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
+        buildMode: buildMode.value,
         heroKey: heroKey.value,
         slots: slots.value,
         skills: skills.value,
         enchants: enchants.value,
+        party: party.value,
+        activePartyIdx: activePartyIdx.value,
       }))
     } catch {}
   }
@@ -286,20 +382,26 @@ export const useBuildStore = defineStore('build', () => {
     try {
       const raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null')
       if (!raw) return
-      if (raw.heroKey) heroKey.value  = raw.heroKey
-      if (raw.slots)   slots.value    = raw.slots
-      if (raw.skills)  skills.value   = raw.skills
-      if (raw.enchants) enchants.value = raw.enchants
+      if (raw.buildMode)      buildMode.value      = raw.buildMode
+      if (raw.heroKey)        heroKey.value        = raw.heroKey
+      if (raw.slots)          slots.value          = raw.slots
+      if (raw.skills)         skills.value         = raw.skills
+      if (raw.enchants)       enchants.value       = raw.enchants
+      if (raw.party)          party.value          = raw.party
+      if (raw.activePartyIdx != null) activePartyIdx.value = raw.activePartyIdx
     } catch {}
   }
 
   return {
     wikiData, enchantData, heroesBase, gearStats, gearTypesMap,
     dataLoaded, dataLoading,
-    heroKey, slots, enchants, skills, heroStats,
+    buildMode, activePartyIdx,
+    heroKey, slots, enchants, skills,
+    party, activeMember, activeHeroKey, activeSlots, activeEnchants,
+    heroStats, partyStats,
     gearItems, wikiByKey, enchantByKey,
     loadData, loadFromLS, loadFromURL, loadSharedBuild, listBuilds,
-    setSlot, setEnchant, toggleSkill, clearBuild,
+    setSlot, setEnchant, setPartyHeroKey, toggleSkill, clearBuild, clearAllBuilds, startNewBuild,
     buildShareURL, saveSharedBuild, saveToLS,
     itemsForSlot, enchantsForSlot,
   }
