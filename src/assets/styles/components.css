@@ -2768,3 +2768,11 @@
 .prof-build-icon { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
 .prof-build-date { font-size: 11px; color: var(--text-muted); margin-top: auto; }
 .build-btn-share.sm { padding: 6px 12px; font-size: 12px; }
+
+/* Auth tabs */
+.prof-auth-tabs { display: flex; gap: 0; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+.prof-auth-tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-muted); font-size: 14px; font-weight: 600; padding: 10px 0; cursor: pointer; transition: color .15s, border-color .15s; margin-bottom: -1px; }
+.prof-auth-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.prof-auth-submit { width: 100%; justify-content: center; margin-top: 4px; }
+.prof-auth-input-error { border-color: #e04040 !important; }
+.prof-auth-inline-err { font-size: 12px; color: #e04040; display: flex; align-items: center; gap: 5px; text-align: left; }
