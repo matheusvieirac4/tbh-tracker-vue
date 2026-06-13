@@ -10,6 +10,7 @@ const routes = [
   { path: '/scanner',   component: () => import('@/views/Scanner.vue'),           name: 'scanner' },
   { path: '/mecanicas', component: () => import('@/views/Mecanicas.vue'),         name: 'mecanicas' },
   { path: '/perfil',    component: () => import('@/views/Profile.vue'),           name: 'perfil' },
+  { path: '/share/:id', component: () => import('@/views/SharedBuild.vue'),       name: 'share' },
 ]
 
 export default createRouter({

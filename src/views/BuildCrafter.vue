@@ -20,10 +20,10 @@
 
       <!-- Top bar (edit mode only) -->
       <div v-else class="build-topbar">
-        <button class="build-btn-share" @click="shareLink" :disabled="shareLoading">
+        <button class="build-btn-share" @click="openSaveModal" :disabled="shareLoading">
           <i v-if="shareLoading" class="fa-solid fa-circle-notch fa-spin"></i>
-          <i v-else class="fa-solid fa-link"></i>
-          {{ shareLoading ? 'Gerando link...' : 'Copiar link da build' }}
+          <i v-else class="fa-solid fa-share-nodes"></i>
+          {{ shareLoading ? 'Salvando...' : 'Salvar e compartilhar' }}
         </button>
         <button class="build-btn-clear" @click="confirmClear">
           <i class="fa-solid fa-trash-can"></i> Limpar
@@ -244,36 +244,60 @@
 
           <!-- DECORATION / ENGRAVING: grid layout -->
           <template v-if="enchPickerType !== 'inscription'">
-            <div class="build-ench-grid-wrap">
-              <!-- Empty slot card -->
-              <div
-                class="build-ench-grid-card build-ench-empty-card"
-                :class="{ selected: !currentEnchant }"
-                @click="clearEnchant"
-              >
-                <i class="fa-solid fa-xmark build-ench-empty-icon"></i>
-                <span>Espaço vazio</span>
-              </div>
-              <div
-                v-for="enc in filteredEnchants"
-                :key="enc.key"
-                class="build-ench-grid-card"
-                :class="{ selected: isEnchantSelected(enc.key) }"
-                @click="selectEnchant(enc.key, 0)"
-              >
-                <img :src="`/icons/${enc.icon}`" class="build-ench-grid-img" onerror="this.style.opacity=0.2" />
-                <span class="build-ench-grid-name">{{ enc.name }}</span>
-                <span class="build-grade-badge" :style="{ '--gc': BUILD_GRADE_COLOR[enc.grade] }">
-                  {{ enc.grade }}
-                </span>
-                <div class="build-ench-grid-stats">
-                  <span v-for="(opt, i) in enchOptionsForSlot(enc)" :key="i">
-                    {{ fmtEnchOption(opt) }}
-                  </span>
+            <!-- If user clicked a multi-opt enchant, show option sub-picker -->
+            <template v-if="optionPickerEnchant">
+              <div class="build-ench-optpicker">
+                <button class="build-ench-back" @click="optionPickerEnchant = null">
+                  <i class="fa-solid fa-arrow-left"></i> Voltar
+                </button>
+                <div class="build-ins-scroll-header">
+                  <img :src="`/icons/${optionPickerEnchant.icon}`" class="build-item-icon" onerror="this.style.opacity=0" />
+                  <span class="build-item-name">{{ optionPickerEnchant.name }}</span>
+                  <span class="build-grade-badge" :style="{ '--gc': BUILD_GRADE_COLOR[optionPickerEnchant.grade] }">{{ optionPickerEnchant.grade }}</span>
+                </div>
+                <div
+                  v-for="(opt, optIdx) in enchOptionsForSlot(optionPickerEnchant)"
+                  :key="optIdx"
+                  class="build-ins-option"
+                  :class="{ selected: isEnchantSelected(optionPickerEnchant.key, optIdx) }"
+                  @click="selectEnchant(optionPickerEnchant.key, optIdx); optionPickerEnchant = null"
+                >
+                  <span class="build-ins-stat-name">{{ SV_STAT_PT_NAME[opt.stat] || opt.stat }}</span>
+                  <span class="build-ins-stat-val">{{ fmtEnchOption(opt) }}</span>
                 </div>
               </div>
-              <div v-if="!filteredEnchants.length" class="build-item-empty" style="grid-column:1/-1">Nenhum encontrado</div>
-            </div>
+            </template>
+            <template v-else>
+              <div class="build-ench-grid-wrap">
+                <!-- Empty slot card -->
+                <div
+                  class="build-ench-grid-card build-ench-empty-card"
+                  :class="{ selected: !currentEnchant }"
+                  @click="clearEnchant"
+                >
+                  <i class="fa-solid fa-xmark build-ench-empty-icon"></i>
+                  <span>Espaço vazio</span>
+                </div>
+                <div
+                  v-for="enc in filteredEnchants"
+                  :key="enc.key"
+                  class="build-ench-grid-card"
+                  :class="{ selected: isEnchantSelected(enc.key) }"
+                  @click="enchOptionsForSlot(enc).length > 1 ? (optionPickerEnchant = enc) : selectEnchant(enc.key, 0)"
+                >
+                  <img :src="`/icons/${enc.icon}`" class="build-ench-grid-img" onerror="this.style.opacity=0.2" />
+                  <span class="build-ench-grid-name">{{ enc.name }}</span>
+                  <span class="build-grade-badge" :style="{ '--gc': BUILD_GRADE_COLOR[enc.grade] }">{{ enc.grade }}</span>
+                  <div class="build-ench-grid-stats">
+                    <span v-for="(opt, i) in enchOptionsForSlot(enc)" :key="i">{{ fmtEnchOption(opt) }}</span>
+                  </div>
+                  <span v-if="enchOptionsForSlot(enc).length > 1" class="build-ench-multiopt-tag">
+                    <i class="fa-solid fa-list-ul"></i> Escolher stat
+                  </span>
+                </div>
+                <div v-if="!filteredEnchants.length" class="build-item-empty" style="grid-column:1/-1">Nenhum encontrado</div>
+              </div>
+            </template>
           </template>
 
           <!-- INSCRIPTION: list with per-option selection -->
@@ -314,6 +338,38 @@
         <div class="modal-actions">
           <button class="btn btn-ghost" @click="confirmOpen = false">Cancelar</button>
           <button class="btn btn-danger" @click="runConfirm">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Salvar e compartilhar modal ── -->
+    <div v-if="showSaveModal" class="modal-overlay" @click.self="showSaveModal = false">
+      <div class="modal-box build-create-modal">
+        <button class="build-modal-close" style="position:absolute;top:12px;right:14px" @click="showSaveModal = false">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="build-create-icon"><i class="fa-solid fa-share-nodes"></i></div>
+        <div class="build-create-title">Salvar e compartilhar</div>
+        <div class="build-create-sub">Dê um nome para identificar sua build.</div>
+        <input
+          v-model="saveBuildName"
+          class="build-name-input"
+          placeholder="Ex: Priest Full Crit..."
+          maxlength="60"
+          @keyup.enter="doSaveAndShare"
+        />
+        <div v-if="saveError" class="build-save-error">{{ saveError }}</div>
+        <div class="build-create-actions" style="margin-top:16px">
+          <button class="build-btn-share" style="width:100%;justify-content:center" :disabled="shareLoading" @click="doSaveAndShare">
+            <i v-if="shareLoading" class="fa-solid fa-circle-notch fa-spin"></i>
+            <i v-else class="fa-solid fa-share-nodes"></i>
+            {{ shareLoading ? 'Salvando...' : 'Gerar link' }}
+          </button>
+        </div>
+        <!-- Result: show copied link -->
+        <div v-if="savedShareUrl" class="build-save-result">
+          <i class="fa-solid fa-check"></i> Link copiado!
+          <a :href="savedShareUrl" target="_blank" class="build-save-url">{{ savedShareUrl }}</a>
         </div>
       </div>
     </div>
@@ -364,7 +420,11 @@ const GRADES = ['COMMON','UNCOMMON','RARE','LEGENDARY','IMMORTAL','ARCANA','BEYO
 // ── Toasts / confirms ──────────────────────────────────────────────────────
 const shareToast      = ref(false)
 const shareLoading    = ref(false)
+const showSaveModal   = ref(false)
 const showCreateModal = ref(false)
+const saveBuildName   = ref('')
+const saveError       = ref('')
+const savedShareUrl   = ref('')
 const confirmOpen     = ref(false)
 const confirmMsg      = ref('')
 let   _confirmCb      = null
@@ -393,6 +453,30 @@ async function shareLink() {
 function goToAuth(mode) {
   showCreateModal.value = false
   router.push({ path: '/perfil', query: { tab: mode } })
+}
+
+function openSaveModal() {
+  saveBuildName.value = ''
+  saveError.value     = ''
+  savedShareUrl.value = ''
+  showSaveModal.value = true
+}
+
+async function doSaveAndShare() {
+  if (!saveBuildName.value.trim()) { saveError.value = 'Digite um nome para a build.'; return }
+  if (shareLoading.value) return
+  saveError.value     = ''
+  savedShareUrl.value = ''
+  shareLoading.value  = true
+  try {
+    const id  = await bs.saveSharedBuild(saveBuildName.value.trim())
+    const url = `${window.location.origin}/share/${id}`
+    savedShareUrl.value = url
+    try { await navigator.clipboard.writeText(url) } catch {}
+  } catch (e) {
+    saveError.value = 'Erro ao salvar. Tente novamente.'
+  }
+  shareLoading.value = false
 }
 
 // ── Item picker ────────────────────────────────────────────────────────────
@@ -426,11 +510,12 @@ function selectItem(key) {
 }
 
 // ── Enchant picker ────────────────────────────────────────────────────────
-const enchantPickerOpen = ref(false)
-const enchPickerSlot    = ref('')
-const enchPickerType    = ref('')
-const enchPickerIdx     = ref(0)
-const enchSearch        = ref('')
+const enchantPickerOpen   = ref(false)
+const enchPickerSlot      = ref('')
+const enchPickerType      = ref('')
+const enchPickerIdx       = ref(0)
+const enchSearch          = ref('')
+const optionPickerEnchant = ref(null)
 
 const filteredEnchants = computed(() => {
   const q = enchSearch.value.trim().toLowerCase()
@@ -449,11 +534,12 @@ const currentEnchant = computed(() => {
 })
 
 function openEnchantPicker(slotId, socketType, idx) {
-  enchPickerSlot.value    = slotId
-  enchPickerType.value    = socketType
-  enchPickerIdx.value     = idx
-  enchSearch.value        = ''
-  enchantPickerOpen.value = true
+  enchPickerSlot.value      = slotId
+  enchPickerType.value      = socketType
+  enchPickerIdx.value       = idx
+  enchSearch.value          = ''
+  optionPickerEnchant.value = null
+  enchantPickerOpen.value   = true
 }
 
 function selectEnchant(enchKey, optIdx = 0) {

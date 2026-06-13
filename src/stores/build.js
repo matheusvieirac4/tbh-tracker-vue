@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { computeHeroStats, BUILD_CLASS, BUILD_SLOTS, BUILD_SLOT_TYPE, SV_STAT_INT_KEY, gearTypesForSlot, CLASS_MAIN_WEAPONS, CLASS_SUB_WEAPONS } from '@/utils/buildStats.js'
+import { useFirebase } from '@/composables/useFirebase.js'
+import { ref as dbRef, push, get, set } from 'firebase/database'
 
 const LS_KEY = 'tbh_build'
 
@@ -188,7 +190,35 @@ export const useBuildStore = defineStore('build', () => {
       }
     })
     if (eParts.length) params.set('e', eParts.join(','))
-    return `${window.location.origin}/buildcrafter?${params.toString()}`
+    return `${window.location.origin}/build?${params.toString()}`
+  }
+
+  // ── Firebase save/load ────────────────────────────────────────────────────
+  async function saveSharedBuild(name) {
+    const { db } = useFirebase()
+    const data = {
+      name: name || 'Build',
+      heroKey:  heroKey.value,
+      slots:    slots.value,
+      enchants: enchants.value,
+      skills:   skills.value,
+      createdAt: Date.now(),
+    }
+    const listRef  = dbRef(db, 'builds')
+    const newRef   = await push(listRef, data)
+    return newRef.key  // short Firebase ID like "-OAbc123xyz"
+  }
+
+  async function loadSharedBuild(id) {
+    const { db } = useFirebase()
+    const snap = await get(dbRef(db, `builds/${id}`))
+    if (!snap.exists()) return null
+    const data = snap.val()
+    heroKey.value  = data.heroKey  || 401
+    slots.value    = data.slots    || {}
+    enchants.value = data.enchants || {}
+    skills.value   = data.skills   || []
+    return data
   }
 
   function loadFromURL(query) {
@@ -249,9 +279,9 @@ export const useBuildStore = defineStore('build', () => {
     dataLoaded, dataLoading,
     heroKey, slots, enchants, skills, heroStats,
     gearItems, wikiByKey, enchantByKey,
-    loadData, loadFromLS, loadFromURL,
+    loadData, loadFromLS, loadFromURL, loadSharedBuild,
     setSlot, setEnchant, toggleSkill, clearBuild,
-    buildShareURL, saveToLS,
+    buildShareURL, saveSharedBuild, saveToLS,
     itemsForSlot, enchantsForSlot,
   }
 })
