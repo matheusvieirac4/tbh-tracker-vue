@@ -2198,12 +2198,37 @@
 .build-item-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .build-item-row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .build-item-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.build-item-lv { font-size: 10px; font-weight: 400; color: var(--text-muted); font-family: var(--font-mono); }
 .build-item-sub  { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
-.build-item-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 3px; }
-.build-item-stat { font-size: 11px; font-family: var(--font-mono); color: var(--primary); }
+.build-item-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 3px; }
+.build-item-stat { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); }
 .build-item-row-gear { align-items: flex-start; padding: 10px 14px; }
 .build-item-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
 .build-ench-clear { border-bottom: 1px solid var(--border); }
+
+/* Shared build banner */
+.build-shared-banner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 16px; margin-bottom: 16px;
+  background: rgba(79,229,181,0.06); border: 1px solid rgba(79,229,181,0.2);
+  border-radius: var(--radius);
+}
+.build-shared-info { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); }
+.build-shared-info i { color: var(--primary); }
+
+/* "Criar minha build" modal */
+.build-create-modal {
+  position: relative; text-align: center; padding: 36px 28px 28px;
+}
+.build-create-icon {
+  font-size: 32px; color: var(--primary); margin-bottom: 14px;
+}
+.build-create-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.build-create-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+.build-create-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* Read-only class cards */
+.build-class-card.readonly { cursor: default; pointer-events: none; }
 
 @media (max-width: 700px) {
   .build-layout { flex-direction: column; }

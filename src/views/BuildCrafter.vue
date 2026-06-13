@@ -7,8 +7,19 @@
     </div>
 
     <template v-else>
-      <!-- Top bar -->
-      <div class="build-topbar">
+      <!-- Shared build banner (read-only mode) -->
+      <div v-if="isSharedView" class="build-shared-banner">
+        <div class="build-shared-info">
+          <i class="fa-solid fa-eye"></i>
+          <span>Você está visualizando uma build compartilhada</span>
+        </div>
+        <button class="build-btn-share" @click="showCreateModal = true">
+          <i class="fa-solid fa-wand-sparkles"></i> Criar minha build
+        </button>
+      </div>
+
+      <!-- Top bar (edit mode only) -->
+      <div v-else class="build-topbar">
         <button class="build-btn-share" @click="shareLink" :disabled="shareLoading">
           <i v-if="shareLoading" class="fa-solid fa-circle-notch fa-spin"></i>
           <i v-else class="fa-solid fa-link"></i>
@@ -32,8 +43,8 @@
                 v-for="(name, key) in BUILD_CLASS"
                 :key="key"
                 class="build-class-card"
-                :class="{ active: bs.heroKey === Number(key) }"
-                @click="bs.heroKey = Number(key); bs.saveToLS()"
+                :class="{ active: bs.heroKey === Number(key), readonly: isSharedView }"
+                @click="!isSharedView && (bs.heroKey = Number(key)) && bs.saveToLS()"
               >
                 <img
                   :src="`/assets/${BUILD_CLASS_GIF[name]}`"
@@ -56,7 +67,7 @@
                 class="build-slot"
                 :class="{ filled: !!bs.slots[slotId] }"
               >
-                <div class="build-slot-header" @click="openItemPicker(slotId)">
+                <div class="build-slot-header" @click="!isSharedView && openItemPicker(slotId)">
                   <!-- Item icon when equipped, else FA icon -->
                   <div class="build-slot-icon-wrap">
                     <img
@@ -75,7 +86,7 @@
                     <span v-else class="build-slot-empty">vazio</span>
                   </div>
                   <div class="build-slot-actions">
-                    <button v-if="bs.slots[slotId]" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)">
+                    <button v-if="bs.slots[slotId] && !isSharedView" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)">
                       <i class="fa-solid fa-xmark"></i>
                     </button>
                     <i class="fa-solid fa-chevron-right build-slot-arrow"></i>
@@ -91,7 +102,7 @@
                         :class="{ filled: !!bs.enchants[`${slotId}:${socketType}:${n-1}`] }"
                         :style="{ '--sock-color': SOCKET_COLOR[socketType] }"
                         :title="SOCKET_PT[socketType]"
-                        @click="openEnchantPicker(slotId, socketType, n-1)"
+                        @click="!isSharedView && openEnchantPicker(slotId, socketType, n-1)"
                       >
                         <template v-if="bs.enchants[`${slotId}:${socketType}:${n-1}`]">
                           <img
@@ -196,7 +207,10 @@
               <img v-if="item.icon" :src="`/icons/${item.icon}`" class="build-item-icon" onerror="this.style.opacity=0" />
               <div class="build-item-meta">
                 <div class="build-item-row-top">
-                  <span class="build-item-name" :style="{ color: BUILD_GRADE_COLOR[item.grade] }">{{ item.name }}</span>
+                  <span class="build-item-name" :style="{ color: BUILD_GRADE_COLOR[item.grade] }">
+                    {{ item.namePtBr || item.name }}
+                    <span v-if="item.level" class="build-item-lv">Lv {{ item.level }}</span>
+                  </span>
                   <span class="build-grade-badge" :style="{ '--gc': BUILD_GRADE_COLOR[item.grade] }">{{ item.grade }}</span>
                 </div>
                 <div class="build-item-stats">
@@ -303,12 +317,34 @@
         </div>
       </div>
     </div>
+
+    <!-- ── "Criar minha build" modal ── -->
+    <div v-if="showCreateModal" class="modal-overlay" @click.self="showCreateModal = false">
+      <div class="modal-box build-create-modal">
+        <button class="build-modal-close" style="position:absolute;top:12px;right:14px" @click="showCreateModal = false">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div class="build-create-icon"><i class="fa-solid fa-wand-sparkles"></i></div>
+        <div class="build-create-title">Monte sua própria build</div>
+        <div class="build-create-sub">
+          Crie uma conta gratuita para montar, salvar e compartilhar suas builds do TBH.
+        </div>
+        <div class="build-create-actions">
+          <button class="build-btn-share" style="width:100%;justify-content:center" @click="goToAuth('signup')">
+            <i class="fa-solid fa-user-plus"></i> Criar conta
+          </button>
+          <button class="build-btn-clear" style="width:100%;justify-content:center" @click="goToAuth('login')">
+            <i class="fa-solid fa-right-to-bracket"></i> Já tenho conta
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useBuildStore } from '@/stores/build.js'
 import {
   BUILD_CLASS, BUILD_CLASS_GIF, BUILD_CLASS_PT, BUILD_SLOTS,
@@ -316,17 +352,22 @@ import {
   SV_STAT_PT_NAME, SV_STAT_SCALE, svFmtStat,
 } from '@/utils/buildStats.js'
 
-const bs    = useBuildStore()
-const route = useRoute()
+const bs     = useBuildStore()
+const route  = useRoute()
+const router = useRouter()
+
+// Read-only mode: URL has build params but user came via shared link
+const isSharedView = computed(() => !!(route.query.h && route.query.shared === '1'))
 
 const GRADES = ['COMMON','UNCOMMON','RARE','LEGENDARY','IMMORTAL','ARCANA','BEYOND','CELESTIAL','DIVINE','COSMIC']
 
 // ── Toasts / confirms ──────────────────────────────────────────────────────
-const shareToast   = ref(false)
-const shareLoading = ref(false)
-const confirmOpen  = ref(false)
-const confirmMsg   = ref('')
-let   _confirmCb   = null
+const shareToast      = ref(false)
+const shareLoading    = ref(false)
+const showCreateModal = ref(false)
+const confirmOpen     = ref(false)
+const confirmMsg      = ref('')
+let   _confirmCb      = null
 
 function askConfirm(msg, cb) { confirmMsg.value = msg; _confirmCb = cb; confirmOpen.value = true }
 function runConfirm()        { confirmOpen.value = false; _confirmCb?.() }
@@ -335,7 +376,8 @@ function confirmClear()      { askConfirm('Limpar toda a build?', () => bs.clear
 async function shareLink() {
   if (shareLoading.value) return
   shareLoading.value = true
-  const longUrl = bs.buildShareURL()
+  // Add shared=1 so recipient sees read-only view
+  const longUrl = bs.buildShareURL() + '&shared=1'
   let finalUrl = longUrl
   try {
     const r = await fetch('/api/shorten?url=' + encodeURIComponent(longUrl))
@@ -346,6 +388,11 @@ async function shareLink() {
   try { await navigator.clipboard.writeText(finalUrl) } catch { prompt('Copie o link:', finalUrl) }
   shareToast.value = true
   setTimeout(() => shareToast.value = false, 2500)
+}
+
+function goToAuth(mode) {
+  showCreateModal.value = false
+  router.push({ path: '/perfil', query: { tab: mode } })
 }
 
 // ── Item picker ────────────────────────────────────────────────────────────
@@ -479,25 +526,17 @@ function itemIconForSlot(slotId) {
 }
 
 function itemBaseStats(itemKey) {
-  const gearStat = bs.gearStats[String(itemKey)]
-  const item     = bs.wikiByKey[itemKey]
-  if (!gearStat || !item?.gearType) return []
-  const gt  = bs.gearTypesMap[item.gearType]
-  const out = []
-  if (gt?.s1 && gt.s1 !== 'NONE' && gearStat.b1 != null) {
-    const val = gearStat.b1 / (SV_STAT_SCALE[gt.s1] || 1)
-    out.push(`${SV_STAT_PT_NAME[gt.s1] || gt.s1}: ${svFmtStat(gt.s1, val)}`)
-  }
-  if (gt?.s2 && gt.s2 !== 'NONE' && gearStat.b2 != null) {
-    const val = gearStat.b2 / (SV_STAT_SCALE[gt.s2] || 1)
-    out.push(`${SV_STAT_PT_NAME[gt.s2] || gt.s2}: ${svFmtStat(gt.s2, val)}`)
-  }
-  for (const inh of (gearStat.inh || [])) {
-    if (!inh.st || inh.st === 'NONE') continue
-    const val = inh.v / (SV_STAT_SCALE[inh.st] || 1)
-    out.push(`${SV_STAT_PT_NAME[inh.st] || inh.st}: ${svFmtStat(inh.st, val)}`)
-  }
-  return out
+  const item = bs.wikiByKey[itemKey]
+  if (!item?.stats?.length) return []
+  return item.stats.map(s => {
+    const val = s.value / (SV_STAT_SCALE[s.stat] || 1)
+    const label = SV_STAT_PT_NAME[s.stat] || s.stat
+    return `${label}: ${svFmtStat(s.stat, val)}`
+  })
+}
+
+function itemLevel(itemKey) {
+  return bs.wikiByKey[itemKey]?.level ?? null
 }
 
 function gradeColor(slotId) {
@@ -550,8 +589,11 @@ function fmtDmg(v) { return Math.round(v).toLocaleString('pt-BR') }
 // ── Mount ──────────────────────────────────────────────────────────────────
 onMounted(async () => {
   await bs.loadData()
-  // URL params take priority over localStorage
-  if (route.query.h) bs.loadFromURL(window.location.search)
-  else bs.loadFromLS()
+  if (route.query.h) {
+    // Shared or linked build — load from URL
+    bs.loadFromURL(window.location.search)
+  } else {
+    bs.loadFromLS()
+  }
 })
 </script>
