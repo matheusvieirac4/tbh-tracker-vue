@@ -8,7 +8,7 @@ const LS_KEY = 'tbh_build'
 
 // Default party member state
 function emptyMember(heroKey = 401) {
-  return { heroKey, slots: {}, enchants: {}, skills: [] }
+  return { heroKey, slots: {}, enchants: {}, skills: [], skillLevels: {} }
 }
 
 export const useBuildStore = defineStore('build', () => {
@@ -18,8 +18,14 @@ export const useBuildStore = defineStore('build', () => {
   const heroesBase    = ref({})
   const gearStats     = ref({})
   const gearTypesMap  = ref({})
+  const skillData     = ref({})   // skill_data.json — hero skill trees
   const dataLoaded    = ref(false)
   const dataLoading   = ref(false)
+
+  // ── Skill levels ─────────────────────────────────────────────────────────
+  // skillLevels: { nodeKey: level } per member
+  // For solo: stored on top-level ref; for party: in party[i].skillLevels
+  const skillLevels = ref({})   // solo
 
   // ── Build mode ────────────────────────────────────────────────────────────
   // 'solo' = single hero | 'party' = 3 heroes
@@ -37,7 +43,7 @@ export const useBuildStore = defineStore('build', () => {
 
   // Convenience computed: current active member's data (works for both modes)
   const activeMember = computed(() => {
-    if (buildMode.value === 'solo') return { heroKey: heroKey.value, slots: slots.value, enchants: enchants.value, skills: skills.value }
+    if (buildMode.value === 'solo') return { heroKey: heroKey.value, slots: slots.value, enchants: enchants.value, skills: skills.value, skillLevels: skillLevels.value }
     return party.value[activePartyIdx.value]
   })
   const activeHeroKey  = computed(() => activeMember.value.heroKey)
@@ -98,7 +104,7 @@ export const useBuildStore = defineStore('build', () => {
   }
 
   // ── Stats calculation (for a given member config) ─────────────────────────
-  function _computeStats(memberHeroKey, memberSlots, memberEnchants) {
+  function _computeStats(memberHeroKey, memberSlots, memberEnchants, memberSkillLevels = {}) {
     if (!dataLoaded.value) return {}
     const itemByUid = {}
     for (const [slotId, itemKey] of Object.entries(memberSlots)) {
@@ -124,17 +130,40 @@ export const useBuildStore = defineStore('build', () => {
       }
       itemByUid[slotId] = { ItemKey: itemKey, EnchantData: enchantList }
     }
+    // Add passive skill bonuses
+    const passiveEnchants = []
+    const heroTiers = skillData.value[String(memberHeroKey)] || []
+    heroTiers.forEach(tier => {
+      tier.nodes.forEach(node => {
+        if (node.type !== 'PASSIVESKILL') return
+        const lvl = memberSkillLevels[node.key] || 0
+        if (lvl <= 0) return
+        const { stat, mod, valuePerLevel } = node.passive
+        passiveEnchants.push({
+          StatType:   stat,
+          StatModKey: 1,
+          ModType:    mod === 'ADDITIVE' ? 1 : 0,
+          Value:      valuePerLevel * lvl,
+        })
+      })
+    })
+    // Inject passive bonuses into a fake slot
+    if (passiveEnchants.length) {
+      itemByUid['__passives__'] = { ItemKey: '__passives__', EnchantData: passiveEnchants, _isPassives: true }
+    }
+
     const equippedIds = Object.keys(memberSlots).filter(s => memberSlots[s])
+    if (passiveEnchants.length) equippedIds.push('__passives__')
     return computeHeroStats(memberHeroKey, equippedIds, itemByUid, wikiByKey.value, heroesBase.value, gearStats.value, gearTypesMap.value)
   }
 
-  // Stats for current active member
-  const heroStats = computed(() => _computeStats(activeHeroKey.value, activeSlots.value, activeEnchants.value))
+  // Stats for current active member (gear + enchants + passives)
+  const heroStats = computed(() => _computeStats(activeHeroKey.value, activeSlots.value, activeEnchants.value, activeMember.value.skillLevels || {}))
 
   // Stats for all party members (party mode only)
   const partyStats = computed(() => {
     if (buildMode.value !== 'party') return []
-    return party.value.map(m => _computeStats(m.heroKey, m.slots, m.enchants))
+    return party.value.map(m => _computeStats(m.heroKey, m.slots, m.enchants, m.skillLevels || {}))
   })
 
   // ── Load data ─────────────────────────────────────────────────────────────
@@ -142,18 +171,20 @@ export const useBuildStore = defineStore('build', () => {
     if (dataLoaded.value || dataLoading.value) return
     dataLoading.value = true
     try {
-      const [wikiRes, enchRes, heroRes, gearRes, gtRes] = await Promise.all([
+      const [wikiRes, enchRes, heroRes, gearRes, gtRes, skillRes] = await Promise.all([
         fetch('/wiki_data.json'),
         fetch('/enchant_data.json'),
         fetch('/heroes_base.json'),
         fetch('/gear_stats.json'),
         fetch('/gear_types_map.json'),
+        fetch('/skill_data.json'),
       ])
       wikiData.value     = await wikiRes.json()
       enchantData.value  = await enchRes.json()
       heroesBase.value   = await heroRes.json()
       gearStats.value    = await gearRes.json()
       gearTypesMap.value = await gtRes.json()
+      skillData.value    = await skillRes.json()
       dataLoaded.value   = true
     } catch (e) {
       console.error('BuildStore loadData error:', e)
@@ -227,11 +258,26 @@ export const useBuildStore = defineStore('build', () => {
     saveToLS()
   }
 
+  function setSkillLevel(nodeKey, level) {
+    if (buildMode.value === 'solo') {
+      const sl = { ...skillLevels.value }
+      if (level <= 0) delete sl[nodeKey]; else sl[nodeKey] = level
+      skillLevels.value = sl
+    } else {
+      const m  = party.value[activePartyIdx.value]
+      const sl = { ...(m.skillLevels || {}) }
+      if (level <= 0) delete sl[nodeKey]; else sl[nodeKey] = level
+      party.value = party.value.map((p, i) => i === activePartyIdx.value ? { ...p, skillLevels: sl } : p)
+    }
+    saveToLS()
+  }
+
   function clearBuild() {
     if (buildMode.value === 'solo') {
-      slots.value    = {}
-      enchants.value = {}
-      skills.value   = []
+      slots.value       = {}
+      enchants.value    = {}
+      skills.value      = []
+      skillLevels.value = {}
     } else {
       party.value = party.value.map((p, i) =>
         i === activePartyIdx.value ? emptyMember(p.heroKey) : p
@@ -375,6 +421,7 @@ export const useBuildStore = defineStore('build', () => {
         slots: slots.value,
         skills: skills.value,
         enchants: enchants.value,
+        skillLevels: skillLevels.value,
         party: party.value,
         activePartyIdx: activePartyIdx.value,
       }))
@@ -390,6 +437,7 @@ export const useBuildStore = defineStore('build', () => {
       if (raw.slots)          slots.value          = raw.slots
       if (raw.skills)         skills.value         = raw.skills
       if (raw.enchants)       enchants.value       = raw.enchants
+      if (raw.skillLevels)    skillLevels.value    = raw.skillLevels
       if (raw.party)          party.value          = raw.party
       if (raw.activePartyIdx != null) activePartyIdx.value = raw.activePartyIdx
     } catch {}
@@ -403,8 +451,9 @@ export const useBuildStore = defineStore('build', () => {
     party, activeMember, activeHeroKey, activeSlots, activeEnchants,
     heroStats, partyStats,
     gearItems, wikiByKey, enchantByKey,
+    skillData, skillLevels,
     loadData, loadFromLS, loadFromURL, loadSharedBuild, listBuilds,
-    setSlot, setEnchant, setPartyHeroKey, toggleSkill, clearBuild, clearAllBuilds, startNewBuild,
+    setSlot, setEnchant, setPartyHeroKey, setSkillLevel, toggleSkill, clearBuild, clearAllBuilds, startNewBuild,
     buildShareURL, saveSharedBuild, saveToLS,
     itemsForSlot, enchantsForSlot,
   }

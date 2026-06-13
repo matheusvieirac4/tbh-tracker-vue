@@ -146,6 +146,54 @@
           </div>
         </div>
 
+        <!-- Skills section -->
+        <div class="build-section build-skills-section">
+          <div class="build-section-title">Skills</div>
+          <div v-if="skillTiers.length" class="build-skill-tree">
+            <div
+              v-for="(tier, ti) in skillTiers"
+              :key="ti"
+              class="build-skill-tier"
+            >
+              <div class="build-skill-tier-lock" :class="{ unlocked: isTierUnlocked(ti) }">
+                <i v-if="!isTierUnlocked(ti)" class="fa-solid fa-lock"></i>
+              </div>
+              <div class="build-skill-tier-nodes">
+                <div
+                  v-for="node in tier.nodes"
+                  :key="node.key"
+                  class="build-skill-node"
+                  :class="{
+                    active: getNodeLevel(node.key) > 0,
+                    maxed: getNodeLevel(node.key) >= node.maxLevel,
+                    locked: !isTierUnlocked(ti),
+                  }"
+                  @click="isTierUnlocked(ti) && incrementNode(node)"
+                  @contextmenu.prevent="isTierUnlocked(ti) && decrementNode(node)"
+                  :title="nodeTooltip(node)"
+                >
+                  <img
+                    v-if="node.type === 'ACTIVESKILL'"
+                    :src="`/skills/${node.activeSkill.icon}.png`"
+                    class="build-skill-icon"
+                    onerror="this.style.opacity=0.3"
+                  />
+                  <div v-else class="build-skill-passive-icon">
+                    <i :class="passiveFA(node.passive.stat)"></i>
+                  </div>
+                  <div class="build-skill-level">
+                    {{ getNodeLevel(node.key) }}/{{ node.maxLevel }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="build-stats-empty">
+            <i class="fa-solid fa-wand-sparkles"></i>
+            <span>Selecione uma classe</span>
+          </div>
+        </div>
+
         <!-- Right: stats -->
         <div class="build-right">
           <div class="build-section">
@@ -682,6 +730,82 @@ function hasSockets(slotId) {
 
 function enchantIcon(enchKey) {
   return bs.enchantByKey[enchKey]?.icon || null
+}
+
+// ── Skill tree ─────────────────────────────────────────────────────────────
+const skillTiers = computed(() => bs.skillData[String(bs.activeHeroKey)] || [])
+
+function getTierPoints(ti) {
+  const tier = skillTiers.value[ti]
+  if (!tier) return 0
+  return tier.nodes.reduce((sum, node) => sum + getNodeLevel(node.key), 0)
+}
+
+function isTierUnlocked(ti) {
+  if (ti === 0) return true
+  const tier = skillTiers.value[ti]
+  if (!tier) return false
+  const req = tier.groupReq || 0
+  if (req === 0) return true
+  let prevPoints = 0
+  for (let i = 0; i < ti; i++) prevPoints += getTierPoints(i)
+  return prevPoints >= req
+}
+
+function getNodeLevel(nodeKey) {
+  return (bs.activeMember.skillLevels || {})[nodeKey] || 0
+}
+
+function incrementNode(node) {
+  const cur = getNodeLevel(node.key)
+  if (cur >= node.maxLevel) return
+  bs.setSkillLevel(node.key, cur + 1)
+}
+
+function decrementNode(node) {
+  const cur = getNodeLevel(node.key)
+  if (cur <= 0) return
+  bs.setSkillLevel(node.key, cur - 1)
+}
+
+function nodeTooltip(node) {
+  if (node.type === 'ACTIVESKILL') {
+    const sk = node.activeSkill
+    return `${sk.namePtBr || sk.key} — Clique para nível, botão direito para reduzir`
+  }
+  const p = node.passive
+  const mod = p.mod === 'ADDITIVE' ? '%' : ''
+  const cur = getNodeLevel(node.key)
+  return `${p.namePtBr} +${p.valuePerLevel}${mod}/nível (atual: ${cur}/${node.maxLevel}) — Clique p/ aumentar, dir. p/ reduzir`
+}
+
+const PASSIVE_FA = {
+  AttackDamage:           'fa-solid fa-sword',
+  AttackSpeed:            'fa-solid fa-bolt',
+  CriticalChance:         'fa-solid fa-crosshairs',
+  CriticalDamage:         'fa-solid fa-explosion',
+  MaxHP:                  'fa-solid fa-heart',
+  HPRecovery:             'fa-solid fa-heart-pulse',
+  Defense:                'fa-solid fa-shield',
+  MagicResistance:        'fa-solid fa-shield-halved',
+  MoveSpeed:              'fa-solid fa-person-running',
+  SkillCooldown:          'fa-solid fa-clock-rotate-left',
+  SkillDamage:            'fa-solid fa-wand-sparkles',
+  FireDamagePercent:      'fa-solid fa-fire',
+  IceDamagePercent:       'fa-solid fa-snowflake',
+  LightningDamagePercent: 'fa-solid fa-bolt',
+  DarkDamagePercent:      'fa-solid fa-moon',
+  HolyDamagePercent:      'fa-solid fa-sun',
+  PoisonDamagePercent:    'fa-solid fa-skull-crossbones',
+  Dodge:                  'fa-solid fa-wind',
+  PenetrationPercent:     'fa-solid fa-arrow-through-heart',
+  LifeSteal:              'fa-solid fa-droplet',
+  GoldGain:               'fa-solid fa-coins',
+  ExpGain:                'fa-solid fa-star',
+}
+
+function passiveFA(stat) {
+  return PASSIVE_FA[stat] || 'fa-solid fa-circle-dot'
 }
 
 // ── Damage calculations ────────────────────────────────────────────────────

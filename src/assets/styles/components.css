@@ -2374,6 +2374,32 @@
 .build-type-card-title { font-size:14px; font-weight:700; color:var(--text); }
 .build-type-card-sub { font-size:12px; color:var(--text-muted); line-height:1.5; }
 
+/* ── Skill tree ─────────────────────────────────────────────────────────── */
+.build-skills-section { min-width:240px; max-width:320px; }
+.build-skill-tree { display:flex; flex-direction:column; gap:10px; }
+.build-skill-tier { display:flex; flex-direction:column; gap:6px; }
+.build-skill-tier-lock {
+  display:flex; align-items:center; gap:6px; font-size:11px;
+  color:var(--text-muted); padding:0 2px;
+}
+.build-skill-tier-lock.unlocked { color:var(--primary); opacity:0.7; }
+.build-skill-tier-lock i { font-size:10px; }
+.build-skill-tier-nodes { display:flex; flex-wrap:wrap; gap:6px; }
+.build-skill-node {
+  width:56px; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:6px 4px 4px; border-radius:8px; border:1px solid var(--border);
+  background:var(--bg); cursor:pointer; transition:all .15s; position:relative; user-select:none;
+}
+.build-skill-node:hover:not(.locked) { border-color:var(--primary); background:rgba(0,200,130,.08); }
+.build-skill-node.active { border-color:var(--primary); background:rgba(0,200,130,.12); }
+.build-skill-node.maxed { border-color:#f5c842; background:rgba(245,200,66,.1); }
+.build-skill-node.locked { opacity:0.35; cursor:not-allowed; }
+.build-skill-icon { width:32px; height:32px; object-fit:contain; border-radius:4px; image-rendering:pixelated; }
+.build-skill-passive-icon { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--primary); }
+.build-skill-level { font-size:10px; color:var(--text-muted); font-weight:600; }
+.build-skill-node.active .build-skill-level { color:var(--primary); }
+.build-skill-node.maxed .build-skill-level { color:#f5c842; }
+
 /* Build list party badge */
 .bl-party-badge { font-size:11px; background:rgba(0,200,130,.15); color:var(--primary); border-radius:4px; padding:1px 6px; margin-left:6px; font-weight:600; }
 .bl-card-heroes { display:flex; gap:4px; flex-shrink:0; align-items:center; }
