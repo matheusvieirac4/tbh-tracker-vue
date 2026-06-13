@@ -30,6 +30,33 @@
       </div>
     </div>
 
+    <!-- YouTube section -->
+    <div class="build-guide-yt-section">
+      <div class="build-guide-yt-label"><i class="fa-brands fa-youtube"></i> Vídeo da Build</div>
+      <div class="build-guide-yt-input-row">
+        <input
+          v-model="ytInput"
+          class="build-guide-yt-input"
+          placeholder="Cole o link do YouTube aqui..."
+          @input="onYtInput"
+        />
+        <button v-if="ytInput" class="build-guide-yt-clear" @click="clearYt" title="Remover vídeo">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div v-if="ytEmbedId" class="build-guide-yt-embed">
+        <iframe
+          :src="`https://www.youtube-nocookie.com/embed/${ytEmbedId}`"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div v-else-if="ytInput && !ytEmbedId" class="build-guide-yt-invalid">
+        <i class="fa-solid fa-circle-exclamation"></i> Link inválido
+      </div>
+    </div>
+
     <!-- Mention dropdown -->
     <Teleport to="body">
       <div
@@ -67,9 +94,47 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { useBuildStore } from '@/stores/build.js'
 import { BUILD_CLASS_PT, BUILD_CLASS, BUILD_CLASS_GIF, SV_STAT_PT_NAME } from '@/utils/buildStats.js'
 
-const props = defineProps({ modelValue: { type: String, default: '' } })
-const emit  = defineEmits(['update:modelValue'])
+const props = defineProps({
+  modelValue:  { type: String, default: '' },
+  youtubeUrl:  { type: String, default: '' },
+})
+const emit  = defineEmits(['update:modelValue', 'update:youtubeUrl'])
 const bs    = useBuildStore()
+
+// ── YouTube ───────────────────────────────────────────────────────────────
+const ytInput   = ref(props.youtubeUrl || '')
+const ytEmbedId = ref(extractYtId(props.youtubeUrl || ''))
+
+function extractYtId(url) {
+  if (!url) return ''
+  try {
+    const u = new URL(url)
+    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('?')[0]
+    if (u.hostname.includes('youtube.com')) return u.searchParams.get('v') || ''
+  } catch {}
+  // bare ID (11 chars alphanumeric+_-)
+  const m = url.match(/^[A-Za-z0-9_-]{11}$/)
+  return m ? m[0] : ''
+}
+
+function onYtInput() {
+  const id = extractYtId(ytInput.value.trim())
+  ytEmbedId.value = id
+  emit('update:youtubeUrl', id ? ytInput.value.trim() : '')
+}
+
+function clearYt() {
+  ytInput.value   = ''
+  ytEmbedId.value = ''
+  emit('update:youtubeUrl', '')
+}
+
+watch(() => props.youtubeUrl, val => {
+  if (val !== ytInput.value) {
+    ytInput.value   = val || ''
+    ytEmbedId.value = extractYtId(val || '')
+  }
+})
 
 // ── Mention dropdown state ────────────────────────────────────────────────
 const mention = reactive({ open: false, items: [], x: 0, y: 0, selectedIdx: 0 })

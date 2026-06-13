@@ -126,7 +126,7 @@
           </div>
 
           <!-- Guide (below gear, inside left column) -->
-          <BuildGuide v-if="!isSharedView" v-model="guideContent" />
+          <BuildGuide v-if="!isSharedView" v-model="guideContent" v-model:youtubeUrl="guideYoutubeUrl" />
           <div v-else-if="guideContent" class="build-section">
             <div class="build-section-title">Guia da Build</div>
             <div class="build-guide-readonly" v-html="guideContent"></div>
@@ -479,8 +479,10 @@ function isHeroTaken(key) {
 }
 
 // ── Guide content ──────────────────────────────────────────────────────────
-const guideContent = ref('')
-watch(guideContent, val => { try { localStorage.setItem('tbh_build_guide', val) } catch {} })
+const guideContent    = ref('')
+const guideYoutubeUrl = ref('')
+watch(guideContent,    val => { try { localStorage.setItem('tbh_build_guide', val) } catch {} })
+watch(guideYoutubeUrl, val => { try { localStorage.setItem('tbh_build_guide_yt', val) } catch {} })
 
 // ── Toasts / confirms ──────────────────────────────────────────────────────
 const shareToast      = ref(false)
@@ -534,7 +536,7 @@ async function doSaveAndShare() {
   savedShareUrl.value = ''
   shareLoading.value  = true
   try {
-    const id  = await bs.saveSharedBuild(saveBuildName.value.trim(), guideContent.value)
+    const id  = await bs.saveSharedBuild(saveBuildName.value.trim(), guideContent.value, guideYoutubeUrl.value)
     const url = `${window.location.origin}/share/${id}`
     savedShareUrl.value = url
     try { await navigator.clipboard.writeText(url) } catch {}
@@ -869,6 +871,8 @@ onMounted(async () => {
     bs.loadFromLS()
     const raw = localStorage.getItem('tbh_build_guide')
     if (raw) guideContent.value = raw
+    const rawYt = localStorage.getItem('tbh_build_guide_yt')
+    if (rawYt) guideYoutubeUrl.value = rawYt
   }
 })
 </script>
