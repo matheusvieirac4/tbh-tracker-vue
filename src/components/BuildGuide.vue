@@ -8,31 +8,29 @@
     <div v-if="editor" class="build-guide-editor-wrap">
       <!-- Toolbar -->
       <div class="build-guide-toolbar">
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('bold') }"          @click="editor.chain().focus().toggleBold().run()"           title="Negrito"><b>B</b></button>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('italic') }"        @click="editor.chain().focus().toggleItalic().run()"         title="Itálico"><i>I</i></button>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('strike') }"        @click="editor.chain().focus().toggleStrike().run()"         title="Tachado"><s>S</s></button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('bold') }"         @click="editor.chain().focus().toggleBold().run()"          title="Negrito"><b>B</b></button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('italic') }"       @click="editor.chain().focus().toggleItalic().run()"        title="Itálico"><i>I</i></button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('strike') }"       @click="editor.chain().focus().toggleStrike().run()"        title="Tachado"><s>S</s></button>
         <div class="guide-tb-sep"></div>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('heading', { level: 2 }) }" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()" title="H2">H2</button>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('heading', { level: 3 }) }" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()" title="H3">H3</button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('heading', { level: 2 }) }" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()">H2</button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('heading', { level: 3 }) }" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()">H3</button>
         <div class="guide-tb-sep"></div>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('bulletList') }"   @click="editor.chain().focus().toggleBulletList().run()"     title="Lista"><i class="fa-solid fa-list-ul"></i></button>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('orderedList') }"  @click="editor.chain().focus().toggleOrderedList().run()"    title="Lista numerada"><i class="fa-solid fa-list-ol"></i></button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('bulletList') }"  @click="editor.chain().focus().toggleBulletList().run()"><i class="fa-solid fa-list-ul"></i></button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('orderedList') }" @click="editor.chain().focus().toggleOrderedList().run()"><i class="fa-solid fa-list-ol"></i></button>
         <div class="guide-tb-sep"></div>
-        <button class="guide-tb-btn" @click="editor.chain().focus().undo().run()" :disabled="!editor.can().undo()" title="Desfazer"><i class="fa-solid fa-rotate-left"></i></button>
-        <button class="guide-tb-btn" @click="editor.chain().focus().redo().run()" :disabled="!editor.can().redo()" title="Refazer"><i class="fa-solid fa-rotate-right"></i></button>
+        <button class="guide-tb-btn" @click="editor.chain().focus().undo().run()" :disabled="!editor.can().undo()"><i class="fa-solid fa-rotate-left"></i></button>
+        <button class="guide-tb-btn" @click="editor.chain().focus().redo().run()" :disabled="!editor.can().redo()"><i class="fa-solid fa-rotate-right"></i></button>
       </div>
 
-      <!-- Editor -->
       <EditorContent class="build-guide-content" :editor="editor" />
 
-      <!-- Footer -->
       <div class="build-guide-footer">
         <span class="build-guide-hint"><i class="fa-solid fa-at"></i> Digite @ para mencionar uma skill, item ou encantamento</span>
         <span class="build-guide-count" :class="{ warn: charCount > 3800 }">{{ charCount }}/4000</span>
       </div>
     </div>
 
-    <!-- Mention dropdown (teleported to avoid overflow clipping) -->
+    <!-- Mention dropdown -->
     <Teleport to="body">
       <div
         v-if="mention.open && mention.items.length"
@@ -61,20 +59,21 @@
 <script setup>
 import { ref, computed, reactive, watch, onBeforeUnmount } from 'vue'
 import { useEditor, EditorContent } from '@tiptap/vue-3'
+import { mergeAttributes, Node } from '@tiptap/core'
+import { Suggestion } from '@tiptap/suggestion'
 import StarterKit from '@tiptap/starter-kit'
-import MentionExt from '@tiptap/extension-mention'
 import Youtube from '@tiptap/extension-youtube'
 import Placeholder from '@tiptap/extension-placeholder'
 import { useBuildStore } from '@/stores/build.js'
-import { BUILD_CLASS_PT, BUILD_CLASS, SV_STAT_PT_NAME } from '@/utils/buildStats.js'
+import { BUILD_CLASS_PT, BUILD_CLASS, BUILD_CLASS_GIF, SV_STAT_PT_NAME } from '@/utils/buildStats.js'
 
 const props = defineProps({ modelValue: { type: String, default: '' } })
 const emit  = defineEmits(['update:modelValue'])
 const bs    = useBuildStore()
 
-// ── Mention state ─────────────────────────────────────────────────────────
+// ── Mention dropdown state ────────────────────────────────────────────────
 const mention = reactive({ open: false, items: [], x: 0, y: 0, selectedIdx: 0 })
-let _suggestionProps = null   // holds the tiptap suggestion callback props
+let _suggestionProps = null
 
 function buildMentionItems(query) {
   const q = (query || '').toLowerCase()
@@ -84,21 +83,24 @@ function buildMentionItems(query) {
   Object.entries(BUILD_CLASS).forEach(([key, name]) => {
     const label = BUILD_CLASS_PT[name] || name
     if (!q || label.toLowerCase().includes(q))
-      results.push({ id: `hero_${key}`, label, sub: 'Herói', img: null, icon: 'fa-solid fa-user' })
+      results.push({ id: `hero_${key}`, label, sub: 'Herói',
+        img: `/assets/${BUILD_CLASS_GIF[name]}`, icon: 'fa-solid fa-user' })
   })
 
-  // Active & passive skills of current hero
+  // Skills (active + passive) from current hero
   const heroTiers = bs.skillData[String(bs.activeHeroKey)] || []
   heroTiers.forEach(tier => {
     tier.nodes.forEach(node => {
       if (node.type === 'ACTIVESKILL') {
         const label = node.activeSkill.namePtBr || node.activeSkill.key
         if (!q || label.toLowerCase().includes(q))
-          results.push({ id: `skill_${node.key}`, label, sub: 'Skill ativa', img: `/skills/${node.activeSkill.icon}.png`, icon: 'fa-solid fa-bolt' })
+          results.push({ id: `skill_${node.key}`, label, sub: 'Skill ativa',
+            img: `/skills/${node.activeSkill.icon}.png`, icon: 'fa-solid fa-bolt' })
       } else {
         const label = node.passive.namePtBr || node.key
         if (!q || label.toLowerCase().includes(q))
-          results.push({ id: `passive_${node.key}`, label, sub: 'Passiva', img: `/passives/Passive_${node.passive.stat}.png`, icon: 'fa-solid fa-circle-dot' })
+          results.push({ id: `passive_${node.key}`, label, sub: 'Passiva',
+            img: `/passives/Passive_${node.passive.stat}.png`, icon: 'fa-solid fa-circle-dot' })
       }
     })
   })
@@ -110,84 +112,125 @@ function buildMentionItems(query) {
     if (!item) return
     const label = item.namePtBr || item.name || String(itemKey)
     if (!q || label.toLowerCase().includes(q))
-      results.push({ id: `item_${itemKey}`, label, sub: 'Item equipado', img: item.icon ? `/icons/${item.icon}` : null, icon: 'fa-solid fa-shield-halved' })
+      results.push({ id: `item_${itemKey}`, label, sub: 'Item equipado',
+        img: item.icon ? `/icons/${item.icon}` : null, icon: 'fa-solid fa-shield-halved' })
   })
 
   // Enchants: decorations, engravings, inscriptions
-  const enchantSubs = { DECORATION: 'Decoração', ENGRAVING: 'Gravação', INSCRIPTION: 'Inscrição' }
+  const subLabels = { DECORATION: 'Decoração', ENGRAVING: 'Gravação', INSCRIPTION: 'Inscrição' }
   bs.enchantData.forEach(enc => {
     if (!enc.key || !enc.name) return
-    const sub = enchantSubs[enc.category] || 'Encantamento'
-    if (!q || enc.name.toLowerCase().includes(q))
-      results.push({ id: `enc_${enc.key}`, label: enc.name, sub, img: enc.icon ? `/icons/${enc.icon}` : null, icon: 'fa-solid fa-gem' })
+    if (q && !enc.name.toLowerCase().includes(q)) return
+    results.push({ id: `enc_${enc.key}`, label: enc.name,
+      sub: subLabels[enc.category] || 'Encantamento',
+      img: enc.icon ? `/icons/${enc.icon}` : null, icon: 'fa-solid fa-gem' })
   })
 
   return results.slice(0, 10)
 }
 
-// ── Tiptap suggestion config ───────────────────────────────────────────────
-const suggestion = {
-  items: ({ query }) => buildMentionItems(query),
+// ── Custom Mention node with img attribute ────────────────────────────────
+const MentionNode = Node.create({
+  name: 'mention',
+  group: 'inline',
+  inline: true,
+  selectable: false,
+  atom: true,
 
-  render: () => ({
-    onStart(sprops) {
-      _suggestionProps = sprops
-      updateDropdown(sprops)
-    },
-    onUpdate(sprops) {
-      _suggestionProps = sprops
-      updateDropdown(sprops)
-    },
-    onKeyDown({ event }) {
-      if (event.key === 'Escape') { mention.open = false; return true }
-      if (event.key === 'ArrowDown') {
-        mention.selectedIdx = Math.min(mention.selectedIdx + 1, mention.items.length - 1)
-        return true
-      }
-      if (event.key === 'ArrowUp') {
-        mention.selectedIdx = Math.max(mention.selectedIdx - 1, 0)
-        return true
-      }
-      if (event.key === 'Enter') {
-        const item = mention.items[mention.selectedIdx]
-        if (item) { commitMention(item); return true }
-        return false
-      }
-      return false
-    },
-    onExit() { mention.open = false; _suggestionProps = null },
-  }),
-}
+  addAttributes() {
+    return {
+      id:    { default: null },
+      label: { default: null },
+      img:   { default: null },
+    }
+  },
+
+  parseHTML() {
+    return [{ tag: 'span[data-mention]' }]
+  },
+
+  renderHTML({ node, HTMLAttributes }) {
+    const attrs = mergeAttributes(HTMLAttributes, {
+      'data-mention': '',
+      class: 'mention-chip',
+    })
+    const children = []
+    if (node.attrs.img) {
+      children.push(['img', { src: node.attrs.img, class: 'mention-chip-img', onerror: "this.style.display='none'" }])
+    }
+    children.push(`@${node.attrs.label || node.attrs.id}`)
+    return ['span', attrs, ...children]
+  },
+
+  addProseMirrorPlugins() {
+    return [
+      Suggestion({
+        editor: this.editor,
+        char: '@',
+        items: ({ query }) => buildMentionItems(query),
+        command: ({ editor, range, props: item }) => {
+          editor.chain().focus().deleteRange(range)
+            .insertContent([
+              { type: 'mention', attrs: { id: item.id, label: item.label, img: item.img || null } },
+              { type: 'text', text: ' ' },
+            ])
+            .run()
+          mention.open = false
+          _suggestionProps = null
+        },
+        render: () => ({
+          onStart(sprops) {
+            _suggestionProps = sprops
+            updateDropdown(sprops)
+          },
+          onUpdate(sprops) {
+            _suggestionProps = sprops
+            updateDropdown(sprops)
+          },
+          onKeyDown({ event }) {
+            if (event.key === 'Escape') { mention.open = false; return true }
+            if (event.key === 'ArrowDown') { mention.selectedIdx = Math.min(mention.selectedIdx + 1, mention.items.length - 1); return true }
+            if (event.key === 'ArrowUp')   { mention.selectedIdx = Math.max(mention.selectedIdx - 1, 0); return true }
+            if (event.key === 'Enter') {
+              const item = mention.items[mention.selectedIdx]
+              if (item) { commitMention(item); return true }
+            }
+            return false
+          },
+          onExit() { mention.open = false; _suggestionProps = null },
+        }),
+      }),
+    ]
+  },
+})
 
 function updateDropdown(sprops) {
   const rect = sprops.clientRect?.()
   if (rect) {
-    mention.x = rect.left + window.scrollX
+    const W = window.innerWidth
+    let x = rect.left + window.scrollX
+    if (x + 240 > W) x = W - 250
+    mention.x = x
     mention.y = rect.bottom + window.scrollY + 4
   }
-  mention.items = sprops.items || []
+  mention.items       = sprops.items || []
   mention.selectedIdx = 0
-  mention.open = true
+  mention.open        = true
 }
 
 function commitMention(item) {
   if (!_suggestionProps) return
-  _suggestionProps.command({ id: item.id, label: item.label })
-  mention.open = false
+  _suggestionProps.command(item)
 }
 
-// ── Editor ─────────────────────────────────────────────────────────────────
+// ── Editor ────────────────────────────────────────────────────────────────
 const editor = useEditor({
   content: props.modelValue || '',
   extensions: [
     StarterKit,
     Youtube.configure({ width: '100%', height: 280, nocookie: true }),
     Placeholder.configure({ placeholder: '## Visão geral\nExplique por que esta build funciona, dicas de rotação, prioridade de itens...' }),
-    MentionExt.configure({
-      HTMLAttributes: { class: 'mention-chip' },
-      renderLabel: ({ node }) => `@${node.attrs.label || node.attrs.id}`,
-      suggestion,
-    }),
+    MentionNode,
   ],
   onUpdate({ editor }) {
     emit('update:modelValue', editor.getHTML())

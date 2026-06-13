@@ -1983,7 +1983,7 @@
   display: flex; gap: 20px; align-items: flex-start;
 }
 .build-left { flex: 1; min-width: 0; }
-.build-right { width: 280px; flex-shrink: 0; }
+.build-right { width: 320px; flex-shrink: 0; }
 
 /* Gear + Skills stacked inside left column */
 .build-section-gear .build-slots-grid { max-height: none; }
@@ -2418,8 +2418,7 @@
 .bl-card-heroes { display:flex; gap:4px; flex-shrink:0; align-items:center; }
 
 /* ── Build Guide (rich text editor) ─────────────────────────────────────── */
-.build-guide-outer { margin-top: 24px; }
-.build-guide { }
+.build-guide { margin-top: 4px; }
 .build-guide-header { margin-bottom: 10px; }
 .build-guide-title { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); font-family: var(--font-mono); font-weight: 600; margin-bottom: 4px; }
 .build-guide-sub { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
@@ -2465,15 +2464,16 @@
 .build-guide-content .tiptap s { text-decoration: line-through; opacity: .6; }
 .build-guide-content .tiptap iframe { border-radius: 8px; max-width: 100%; margin: 8px 0; border: none; }
 .build-guide-content .tiptap .mention-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  background: rgba(79,229,181,.12); color: var(--primary);
+  display: inline-flex; align-items: center; gap: 5px;
+  background: rgba(79,229,181,.1); color: var(--primary);
   border: 1px solid rgba(79,229,181,.3); border-radius: 5px;
-  padding: 1px 7px 1px 4px; font-size: 12px; font-weight: 600;
-  cursor: default; vertical-align: middle; line-height: 1.6;
-  white-space: nowrap;
+  padding: 1px 8px 1px 4px; font-size: 12px; font-weight: 600;
+  cursor: default; vertical-align: middle; line-height: 1.8;
+  white-space: nowrap; user-select: none;
 }
-.build-guide-content .tiptap .mention-chip::before {
-  content: '@'; opacity: 0.6; font-size: 10px;
+.build-guide-content .tiptap .mention-chip-img {
+  width: 18px; height: 18px; object-fit: contain;
+  image-rendering: pixelated; border-radius: 3px; flex-shrink: 0;
 }
 
 .build-guide-footer {

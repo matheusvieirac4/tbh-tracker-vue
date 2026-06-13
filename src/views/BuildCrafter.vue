@@ -51,9 +51,10 @@
         </button>
       </div>
 
-      <!-- Main layout -->
+      <!-- Main layout: 2 columns -->
       <div class="build-layout">
-        <!-- Left: class + slots -->
+
+        <!-- ── Left column: class + gear + guide ── -->
         <div class="build-left">
           <!-- Hero class selector -->
           <div class="build-section">
@@ -70,12 +71,7 @@
                 }"
                 @click="!isSharedView && !isHeroTaken(Number(key)) && selectHeroClass(Number(key))"
               >
-                <img
-                  :src="`/assets/${BUILD_CLASS_GIF[name]}`"
-                  :alt="name"
-                  class="build-class-gif"
-                  onerror="this.style.opacity=0.3"
-                />
+                <img :src="`/assets/${BUILD_CLASS_GIF[name]}`" :alt="name" class="build-class-gif" onerror="this.style.opacity=0.3" />
                 <span class="build-class-name">{{ BUILD_CLASS_PT[name] }}</span>
               </div>
             </div>
@@ -92,32 +88,20 @@
                 :class="{ filled: !!bs.activeSlots[slotId] }"
               >
                 <div class="build-slot-header" @click="!isSharedView && openItemPicker(slotId)">
-                  <!-- Item icon when equipped, else FA icon -->
                   <div class="build-slot-icon-wrap">
-                    <img
-                      v-if="bs.activeSlots[slotId] && itemIconForSlot(slotId)"
-                      :src="`/icons/${itemIconForSlot(slotId)}`"
-                      class="build-slot-item-img"
-                      onerror="this.style.opacity=0"
-                    />
+                    <img v-if="bs.activeSlots[slotId] && itemIconForSlot(slotId)" :src="`/icons/${itemIconForSlot(slotId)}`" class="build-slot-item-img" onerror="this.style.opacity=0" />
                     <i v-else :class="`fa-solid ${icon} build-slot-fa-icon`"></i>
                   </div>
                   <div class="build-slot-info">
                     <span class="build-slot-label">{{ label }}</span>
-                    <span v-if="bs.activeSlots[slotId]" class="build-slot-item-name" :style="{ color: gradeColor(slotId) }">
-                      {{ itemNameForSlot(slotId) }}
-                    </span>
+                    <span v-if="bs.activeSlots[slotId]" class="build-slot-item-name" :style="{ color: gradeColor(slotId) }">{{ itemNameForSlot(slotId) }}</span>
                     <span v-else class="build-slot-empty">vazio</span>
                   </div>
                   <div class="build-slot-actions">
-                    <button v-if="bs.activeSlots[slotId] && !isSharedView" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)">
-                      <i class="fa-solid fa-xmark"></i>
-                    </button>
+                    <button v-if="bs.activeSlots[slotId] && !isSharedView" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)"><i class="fa-solid fa-xmark"></i></button>
                     <i class="fa-solid fa-chevron-right build-slot-arrow"></i>
                   </div>
                 </div>
-
-                <!-- Enchant sockets (only when item is equipped) -->
                 <div v-if="bs.activeSlots[slotId]" class="build-enchant-row">
                   <template v-for="socketType in ['decoration','engraving','inscription']" :key="socketType">
                     <template v-for="n in slotSocketCount(slotId, socketType)" :key="`${socketType}_${n}`">
@@ -129,11 +113,7 @@
                         @click="!isSharedView && openEnchantPicker(slotId, socketType, n-1)"
                       >
                         <template v-if="bs.activeEnchants[`${slotId}:${socketType}:${n-1}`]">
-                          <img
-                            :src="`/icons/${enchantIcon(bs.activeEnchants[`${slotId}:${socketType}:${n-1}`].key)}`"
-                            class="socket-ench-img"
-                            onerror="this.style.display='none'"
-                          />
+                          <img :src="`/icons/${enchantIcon(bs.activeEnchants[`${slotId}:${socketType}:${n-1}`].key)}`" class="socket-ench-img" onerror="this.style.display='none'" />
                         </template>
                         <i v-else :class="`fa-solid ${SOCKET_ICON[socketType]}`"></i>
                       </div>
@@ -145,75 +125,58 @@
             </div>
           </div>
 
-          <!-- Skills section (below gear) -->
+          <!-- Guide (below gear, inside left column) -->
+          <BuildGuide v-if="!isSharedView" v-model="guideContent" />
+          <div v-else-if="guideContent" class="build-section">
+            <div class="build-section-title">Guia da Build</div>
+            <div class="build-guide-readonly" v-html="guideContent"></div>
+          </div>
+        </div>
+
+        <!-- ── Right column: skills + stats + damage ── -->
+        <div class="build-right">
+
+          <!-- Skills -->
           <div class="build-section build-skills-section">
-          <div class="build-section-title">Skills</div>
-          <div v-if="skillTiers.length" class="build-skill-tree">
-            <div
-              v-for="(tier, ti) in skillTiers"
-              :key="ti"
-              class="build-skill-tier"
-            >
-              <div class="build-skill-tier-lock" :class="{ unlocked: isTierUnlocked(ti) }">
-                <i v-if="!isTierUnlocked(ti)" class="fa-solid fa-lock"></i>
-              </div>
-              <div class="build-skill-tier-nodes">
-                <div
-                  v-for="node in tier.nodes"
-                  :key="node.key"
-                  class="build-skill-node"
-                  :class="{
-                    active: getNodeLevel(node.key) > 0,
-                    maxed: getNodeLevel(node.key) >= node.maxLevel,
-                    locked: !isTierUnlocked(ti),
-                  }"
-                  @click="isTierUnlocked(ti) && incrementNode(node)"
-                  @contextmenu.prevent="isTierUnlocked(ti) && decrementNode(node)"
-                  @mouseenter="showNodeTooltip(node, $event)"
-                  @mousemove="moveTooltip($event)"
-                  @mouseleave="hideTooltip"
-                >
-                  <img
-                    v-if="node.type === 'ACTIVESKILL'"
-                    :src="`/skills/${node.activeSkill.icon}.png`"
-                    class="build-skill-icon"
-                    onerror="this.style.opacity=0.3"
-                  />
-                  <template v-else>
-                    <img
-                      :src="`/passives/Passive_${node.passive.stat}.png`"
-                      class="build-skill-icon passive-img"
-                      @error="onPassiveImgError($event)"
-                    />
-                    <div class="build-skill-passive-icon passive-fa" style="display:none">
-                      <i :class="passiveFA(node.passive.stat)"></i>
-                    </div>
-                  </template>
-                  <div class="build-skill-level">
-                    {{ getNodeLevel(node.key) }}/{{ node.maxLevel }}
+            <div class="build-section-title">Skills</div>
+            <div v-if="skillTiers.length" class="build-skill-tree">
+              <div v-for="(tier, ti) in skillTiers" :key="ti" class="build-skill-tier">
+                <div class="build-skill-tier-lock" :class="{ unlocked: isTierUnlocked(ti) }">
+                  <i v-if="!isTierUnlocked(ti)" class="fa-solid fa-lock"></i>
+                </div>
+                <div class="build-skill-tier-nodes">
+                  <div
+                    v-for="node in tier.nodes" :key="node.key"
+                    class="build-skill-node"
+                    :class="{ active: getNodeLevel(node.key) > 0, maxed: getNodeLevel(node.key) >= node.maxLevel, locked: !isTierUnlocked(ti) }"
+                    @click="isTierUnlocked(ti) && incrementNode(node)"
+                    @contextmenu.prevent="isTierUnlocked(ti) && decrementNode(node)"
+                    @mouseenter="showNodeTooltip(node, $event)"
+                    @mousemove="moveTooltip($event)"
+                    @mouseleave="hideTooltip"
+                  >
+                    <img v-if="node.type === 'ACTIVESKILL'" :src="`/skills/${node.activeSkill.icon}.png`" class="build-skill-icon" onerror="this.style.opacity=0.3" />
+                    <template v-else>
+                      <img :src="`/passives/Passive_${node.passive.stat}.png`" class="build-skill-icon passive-img" @error="onPassiveImgError($event)" />
+                      <div class="build-skill-passive-icon passive-fa" style="display:none"><i :class="passiveFA(node.passive.stat)"></i></div>
+                    </template>
+                    <div class="build-skill-level">{{ getNodeLevel(node.key) }}/{{ node.maxLevel }}</div>
                   </div>
                 </div>
               </div>
             </div>
+            <div v-else class="build-stats-empty">
+              <i class="fa-solid fa-wand-sparkles"></i>
+              <span>Selecione uma classe</span>
+            </div>
           </div>
-          <div v-else class="build-stats-empty">
-            <i class="fa-solid fa-wand-sparkles"></i>
-            <span>Selecione uma classe</span>
-          </div>
-        </div>
-        </div>
 
-        <!-- Right: stats -->
-        <div class="build-right">
+          <!-- Attributes -->
           <div class="build-section">
             <div class="build-section-title">Atributos</div>
             <div class="build-stats-card">
               <template v-if="Object.keys(bs.heroStats).length">
-                <div
-                  v-for="(val, key) in bs.heroStats"
-                  :key="key"
-                  class="build-stat-row"
-                >
+                <div v-for="(val, key) in bs.heroStats" :key="key" class="build-stat-row">
                   <span class="build-stat-name">{{ SV_STAT_PT_NAME[key] || key }}</span>
                   <span class="build-stat-val">{{ svFmtStat(key, val) }}</span>
                 </div>
@@ -225,41 +188,19 @@
             </div>
           </div>
 
-          <!-- Damage card (when AttackDamage present) -->
+          <!-- Damage -->
           <div v-if="bs.heroStats.AttackDamage" class="build-section">
             <div class="build-section-title">Dano estimado</div>
             <div class="build-damage-card">
-              <div class="build-dmg-row">
-                <span class="build-dmg-label">Normal</span>
-                <span class="build-dmg-val">{{ fmtDmg(dmgNormal) }}</span>
-              </div>
-              <div class="build-dmg-row">
-                <span class="build-dmg-label">Crítico</span>
-                <span class="build-dmg-val crit">{{ fmtDmg(dmgCrit) }}</span>
-              </div>
-              <div class="build-dmg-row">
-                <span class="build-dmg-label">Médio</span>
-                <span class="build-dmg-val avg">{{ fmtDmg(dmgAvg) }}</span>
-              </div>
-              <div class="build-dmg-row">
-                <span class="build-dmg-label">Ataques/seg</span>
-                <span class="build-dmg-val">{{ atkPerSec }}</span>
-              </div>
-              <div class="build-dmg-row">
-                <span class="build-dmg-label">DPS médio</span>
-                <span class="build-dmg-val avg">{{ fmtDmg(dps) }}</span>
-              </div>
+              <div class="build-dmg-row"><span class="build-dmg-label">Normal</span><span class="build-dmg-val">{{ fmtDmg(dmgNormal) }}</span></div>
+              <div class="build-dmg-row"><span class="build-dmg-label">Crítico</span><span class="build-dmg-val crit">{{ fmtDmg(dmgCrit) }}</span></div>
+              <div class="build-dmg-row"><span class="build-dmg-label">Médio</span><span class="build-dmg-val avg">{{ fmtDmg(dmgAvg) }}</span></div>
+              <div class="build-dmg-row"><span class="build-dmg-label">Ataques/seg</span><span class="build-dmg-val">{{ atkPerSec }}</span></div>
+              <div class="build-dmg-row"><span class="build-dmg-label">DPS médio</span><span class="build-dmg-val avg">{{ fmtDmg(dps) }}</span></div>
             </div>
           </div>
 
         </div>
-      </div>
-
-      <!-- Guide: full-width below the main layout -->
-      <BuildGuide v-if="!isSharedView" v-model="guideContent" class="build-guide-outer" />
-      <div v-else-if="guideContent" class="build-guide-outer">
-        <div class="build-guide-title" style="margin-bottom:8px">Guia da Build</div>
-        <div class="build-guide-readonly" v-html="guideContent"></div>
       </div>
     </template>
 
