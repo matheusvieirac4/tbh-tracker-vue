@@ -1,7 +1,36 @@
 <template>
   <div class="stage-view">
 
+    <!-- ── Tela de instrução (sem dados ainda) ───────────────────────── -->
+    <div v-if="!stage.connected" class="onboarding">
+      <div class="onboarding-card">
+        <div class="onboarding-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h2>Rastreamento em Tempo Real</h2>
+        <p class="onboarding-lead">
+          Acompanhe seus stages, DPS, baús e histórico de runs diretamente no site —
+          atualizado automaticamente enquanto você joga.
+        </p>
+        <ul class="onboarding-features">
+          <li><i class="fa-solid fa-check"></i> Stage atual com progresso de mobs e DPS ao vivo</li>
+          <li><i class="fa-solid fa-check"></i> Histórico de runs com heróis, dano e resultado</li>
+          <li><i class="fa-solid fa-check"></i> Baús detectados automaticamente no Farm Tracker</li>
+        </ul>
+        <p class="onboarding-note">
+          Para funcionar, é necessário rodar o <strong>TBHTracker.exe</strong> em segundo plano
+          enquanto joga. O arquivo já vem configurado com sua conta — basta baixar e abrir.
+        </p>
+        <button class="btn-download" @click="downloadExe" :disabled="downloading">
+          <i class="fa-solid" :class="downloading ? 'fa-spinner fa-spin' : 'fa-download'"></i>
+          {{ downloading ? 'Preparando...' : 'Baixar TBHTracker.exe' }}
+        </button>
+        <p class="onboarding-hint">
+          Já baixou? Abra o TBHTracker.exe, entre no jogo e esta tela será substituída automaticamente.
+        </p>
+      </div>
+    </div>
+
     <!-- ── Stage Atual ────────────────────────────────────────────────── -->
+    <template v-else>
     <section class="current-section">
       <div class="section-header">
         <h2>Stage Atual</h2>
@@ -109,6 +138,7 @@
       </div>
     </section>
 
+    </template>
   </div>
 </template>
 
@@ -116,9 +146,44 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useStageStore } from '@/stores/stage.js'
 import { useAuthStore }  from '@/stores/auth.js'
+import { useFirebase }   from '@/composables/useFirebase.js'
 
 const stage = useStageStore()
 const auth  = useAuthStore()
+const { db } = useFirebase()
+
+const downloading = ref(false)
+
+async function downloadExe() {
+  const user = auth.currentUser
+  if (!user || downloading.value) return
+  downloading.value = true
+  try {
+    const dbUrl = db.app.options.databaseURL || ''
+    const res   = await fetch('/TBHTracker.exe')
+    if (!res.ok) throw new Error('Arquivo não encontrado no servidor')
+    const exeBuf = await res.arrayBuffer()
+
+    // Anexa config JSON no final do exe (fora do payload comprimido)
+    const apiKey  = import.meta.env.VITE_FIREBASE_API_KEY || ''
+    const cfg     = JSON.stringify({ uid: user.uid, db_url: dbUrl, api_key: apiKey })
+    const enc     = new TextEncoder()
+    const start   = enc.encode('\x00TBHCFGSTART\x00')
+    const end     = enc.encode('\x00TBHCFGEND\x00')
+    const cfgBytes = enc.encode(cfg)
+
+    const blob = new Blob([exeBuf, start, cfgBytes, end], { type: 'application/octet-stream' })
+    const a    = document.createElement('a')
+    a.href     = URL.createObjectURL(blob)
+    a.download = 'TBHTracker.exe'
+    a.click()
+    URL.revokeObjectURL(a.href)
+  } catch (e) {
+    alert('Erro ao baixar: ' + e.message)
+  } finally {
+    downloading.value = false
+  }
+}
 
 const spinning    = ref(false)
 const currentPage = ref(1)
@@ -209,6 +274,93 @@ function fmtDuration(ms) {
   display: flex;
   flex-direction: column;
   gap: 2rem;
+}
+
+/* ── onboarding ── */
+.onboarding {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+.onboarding-card {
+  background: var(--color-surface, #1e293b);
+  border: 1px solid var(--color-border, #334155);
+  border-radius: 14px;
+  padding: 2.5rem 2rem;
+  max-width: 520px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+.onboarding-icon {
+  font-size: 2.5rem;
+  color: #3b82f6;
+}
+.onboarding-card h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text, #e2e8f0);
+}
+.onboarding-lead {
+  color: var(--color-text-muted, #94a3b8);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+.onboarding-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+  width: 100%;
+}
+.onboarding-features li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--color-text, #e2e8f0);
+}
+.onboarding-features li i { color: #22c55e; }
+.onboarding-note {
+  background: var(--color-bg, #0f172a);
+  border: 1px solid var(--color-border, #334155);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted, #94a3b8);
+  line-height: 1.6;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.onboarding-note strong { color: var(--color-text, #e2e8f0); }
+.btn-download {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.75rem 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background 0.2s;
+}
+.btn-download:hover { background: #2563eb; }
+.onboarding-hint {
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #64748b);
+  margin: 0;
 }
 
 /* ── cabeçalhos ── */

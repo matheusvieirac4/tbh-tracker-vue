@@ -14,6 +14,7 @@ import struct
 import sys
 import time
 import argparse
+import threading
 from collections import deque
 try:
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
@@ -114,7 +115,12 @@ EAGGR_GOLDEARN = 2
 # TypeInfoTable
 TYPEINFO_TABLE_ENTRY_SIZE = 8
 
-CALIB_SEED_PATH = os.path.join(os.path.dirname(__file__), "calib_seed.json")
+def _resource_path(rel: str) -> str:
+    """Resolve caminho tanto em dev quanto dentro do bundle PyInstaller."""
+    base = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base, rel)
+
+CALIB_SEED_PATH = _resource_path("calib_seed.json")
 
 SAVE_PATH = os.path.expandvars(
     r"%USERPROFILE%\AppData\LocalLow\TesseractStudio\TaskbarHero\SaveFile_Live.es3"
@@ -757,30 +763,67 @@ class StageReader:
         self._last_key = None
 
 
-# ── Firebase ─────────────────────────────────────────────────────────────────
+# ── Firebase (REST API — sem service account) ─────────────────────────────────
+import urllib.request as _urlreq
+
 class FirebaseClient:
-    def __init__(self, uid: str, db_url: str, service_account_path: str):
-        import firebase_admin
-        from firebase_admin import credentials, db as rtdb
-        cred = credentials.Certificate(service_account_path)
-        firebase_admin.initialize_app(cred, {"databaseURL": db_url})
-        self._stage_ref    = rtdb.reference(f"users/{uid}/stage")
-        self._history_ref  = rtdb.reference(f"users/{uid}/stage_history")
-        self._box_drop_ref = rtdb.reference(f"users/{uid}/last_box_drop")
+    def __init__(self, uid: str, db_url: str, api_key: str = ''):
+        self._uid     = uid
+        self._db_url  = db_url.rstrip('/')
+        self._token   = ''
+        self._token_exp = 0
+        if api_key:
+            self._api_key = api_key
+            self._signin()
+        else:
+            self._api_key = ''
+
+    def _signin(self):
+        """Login anônimo para obter token de acesso."""
+        try:
+            url  = f"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={self._api_key}"
+            body = json.dumps({"returnSecureToken": True}).encode()
+            req  = _urlreq.Request(url, data=body, headers={"Content-Type": "application/json"})
+            with _urlreq.urlopen(req, timeout=10) as r:
+                resp = json.loads(r.read())
+            self._token     = resp.get("idToken", "")
+            expires_in      = int(resp.get("expiresIn", 3600))
+            self._token_exp = time.time() + expires_in - 60
+            print("[firebase] autenticado")
+        except Exception as e:
+            print(f"[firebase] signin erro: {e}")
+
+    def _ensure_token(self):
+        if self._api_key and time.time() > self._token_exp:
+            self._signin()
+
+    def _put(self, path: str, data: dict):
+        self._ensure_token()
+        url  = f"{self._db_url}/{path}.json"
+        if self._token:
+            url += f"?auth={self._token}"
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        req  = _urlreq.Request(url, data=body, method="PUT",
+                               headers={"Content-Type": "application/json"})
+        with _urlreq.urlopen(req, timeout=10) as r:
+            r.read()
 
     def set_current(self, data: dict):
         try:
-            self._stage_ref.set(data)
+            self._put(f"users/{self._uid}/stage", data)
         except Exception as e:
             print(f"[firebase] set_current error: {e}")
 
     def push_history(self, record: dict):
-        key = str(record['startTs'])
-        self._history_ref.child(key).set(record)
+        try:
+            self._put(f"users/{self._uid}/stage_history/{record['startTs']}", record)
+        except Exception as e:
+            print(f"[firebase] push_history error: {e}")
 
     def set_box_drop(self, stage_label: str, dropped_at: int):
         try:
-            self._box_drop_ref.set({'stageLabel': stage_label, 'droppedAt': dropped_at})
+            self._put(f"users/{self._uid}/last_box_drop",
+                      {"stageLabel": stage_label, "droppedAt": dropped_at})
         except Exception as e:
             print(f"[firebase] set_box_drop error: {e}")
 
@@ -797,7 +840,7 @@ class ConsoleClient:
 
 
 # ── Main loop ─────────────────────────────────────────────────────────────────
-def run_loop(client, hz: float = 0.5):
+def run_loop(client, hz: float = 0.5, stop_event: threading.Event | None = None):
     interval = 1.0 / hz
     reader   = StageReader()
     last_key = None
@@ -808,7 +851,7 @@ def run_loop(client, hz: float = 0.5):
 
     print(f"[companion] iniciando. tick={interval:.1f}s. Aguardando {PROCESS_NAME}...")
 
-    while True:
+    while not (stop_event and stop_event.is_set()):
         try:
             data = reader.tick()
 
@@ -961,23 +1004,93 @@ def _close_stage(client, reader: "StageReader", stage_key, start_ts, end_ts,
             print(f"[close] box_drop ERRO: {e}")
 
 
-# ── CLI ───────────────────────────────────────────────────────────────────────
+SA_PATH = os.path.join(os.path.dirname(__file__), "service-account.json")
+
+_CFG_START = b'\x00TBHCFGSTART\x00'
+_CFG_END   = b'\x00TBHCFGEND\x00'
+
+
+def _read_appended_config() -> dict:
+    """Lê config JSON anexada no final do próprio exe (fora do payload comprimido)."""
+    try:
+        exe = sys.executable if getattr(sys, 'frozen', False) else None
+        if not exe:
+            return {}
+        with open(exe, 'rb') as f:
+            data = f.read()
+        start = data.rfind(_CFG_START)
+        if start == -1:
+            return {}
+        end = data.find(_CFG_END, start)
+        if end == -1:
+            return {}
+        payload = data[start + len(_CFG_START):end]
+        return json.loads(payload.decode('utf-8'))
+    except Exception:
+        return {}
+
+
+def _make_tray_icon():
+    """Cria ícone 64x64 programaticamente com Pillow."""
+    from PIL import Image, ImageDraw
+    img  = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    draw.ellipse([4, 4, 60, 60], fill="#3b82f6")
+    draw.text((18, 18), "TBH", fill="white")
+    return img
+
+
 def main():
-    ap = argparse.ArgumentParser(description="TBH Stage Companion")
-    ap.add_argument("--uid",     default="",   help="Firebase UID do usuário")
-    ap.add_argument("--db-url",  default="https://tbh-tracker-dev-default-rtdb.firebaseio.com")
-    ap.add_argument("--sa",      default=os.path.join(os.path.dirname(__file__), "service-account.json"))
-    ap.add_argument("--hz",      type=float, default=0.5, help="Ticks/s (default 0.5 = 2s)")
+    ap = argparse.ArgumentParser(description="TBH Tracker")
+    ap.add_argument("--hz",      type=float, default=0.5)
     ap.add_argument("--console", action="store_true")
     args = ap.parse_args()
 
-    if args.console or not args.uid:
-        client = ConsoleClient()
-    else:
-        client = FirebaseClient(args.uid, args.db_url, args.sa)
+    cfg     = _read_appended_config()
+    uid     = cfg.get('uid', '')
+    db_url  = cfg.get('db_url', '')
+    api_key = cfg.get('api_key', '')
 
-    run_loop(client, args.hz)
+    if args.console or not uid:
+        client = ConsoleClient()
+        run_loop(client, args.hz)
+        return
+
+    client   = FirebaseClient(uid, db_url, api_key)
+    stop_evt = threading.Event()
+
+    def _loop():
+        run_loop(client, args.hz, stop_event=stop_evt)
+
+    thread = threading.Thread(target=_loop, daemon=True)
+    thread.start()
+
+    try:
+        import pystray
+        icon_img = _make_tray_icon()
+
+        def on_quit(icon, item):
+            stop_evt.set()
+            icon.stop()
+
+        menu = pystray.Menu(
+            pystray.MenuItem("TBH Tracker", None, enabled=False),
+            pystray.Menu.SEPARATOR,
+            pystray.MenuItem("Encerrar", on_quit),
+        )
+        tray = pystray.Icon("TBHTracker", icon_img, "TBH Tracker", menu)
+        tray.run()
+    except ImportError:
+        # sem pystray: roda só o loop no principal
+        thread.join()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        import traceback
+        log_path = os.path.join(os.path.expanduser("~"), "TBHTracker_error.log")
+        with open(log_path, "w") as f:
+            f.write(traceback.format_exc())
+        raise
