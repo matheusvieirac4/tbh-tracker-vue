@@ -1,11 +1,36 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { COOLDOWN_MS } from '@/data/stages.js'
+import { COOLDOWN_MS, STAGE_TO_BOX } from '@/data/stages.js'
 import { playReadySound } from '@/composables/useSound.js'
+import { useFirebase } from '@/composables/useFirebase.js'
+import { ref as dbRef, onValue } from 'firebase/database'
 
 export const useTrackersStore = defineStore('trackers', () => {
+  const { db } = useFirebase()
   const trackers = ref([])
-  let tickInterval = null
+  let tickInterval  = null
+  let _unsubBoxDrop = null
+  let _lastDropTs   = null
+
+  function listenBoxDrops(uid) {
+    _unsubBoxDrop?.()
+    _lastDropTs = null
+    _unsubBoxDrop = onValue(dbRef(db, `users/${uid}/last_box_drop`), snap => {
+      if (!snap.exists()) return
+      const { stageLabel, droppedAt } = snap.val()
+      if (!stageLabel || !droppedAt || droppedAt === _lastDropTs) return
+      _lastDropTs = droppedAt
+      const boxLevel = STAGE_TO_BOX[stageLabel]
+      if (!boxLevel) return
+      autoRegisterDrop(boxLevel, stageLabel, droppedAt)
+    })
+  }
+
+  function stopListenBoxDrops() {
+    _unsubBoxDrop?.()
+    _unsubBoxDrop = null
+    _lastDropTs   = null
+  }
 
   function load() {
     try { trackers.value = JSON.parse(localStorage.getItem('tbh_trackers') || '[]') }
@@ -57,6 +82,20 @@ export const useTrackersStore = defineStore('trackers', () => {
     save()
   }
 
+  function autoRegisterDrop(boxLevel, stageLabel, droppedAt) {
+    let t = trackers.value.find(t => t.box === boxLevel)
+    if (!t) {
+      trackers.value.push({ id: Date.now(), box: boxLevel, stage: stageLabel, droppedAt: null })
+      save()
+      t = trackers.value.find(t => t.box === boxLevel)
+    }
+    if (t) {
+      t.droppedAt = droppedAt
+      t.stage = stageLabel
+      save()
+    }
+  }
+
   function getRemainingMs(t) {
     if (!t.droppedAt) return 0
     const remaining = COOLDOWN_MS - (Date.now() - t.droppedAt)
@@ -80,5 +119,5 @@ export const useTrackersStore = defineStore('trackers', () => {
     tickInterval = null
   }
 
-  return { trackers, load, save, add, remove, clearAll, registerDrop, resetCooldown, move, getRemainingMs, startTick, stopTick }
+  return { trackers, load, save, add, remove, clearAll, registerDrop, resetCooldown, move, getRemainingMs, startTick, stopTick, autoRegisterDrop, listenBoxDrops, stopListenBoxDrops }
 })

@@ -29,6 +29,7 @@ const tabs = [
   { route: '/wiki',      label: 'Wiki',      icon: 'fa-solid fa-book' },
   { route: '/farming',   label: 'Farming',   icon: 'fa-solid fa-map' },
   { route: '/scanner',   label: 'Scanner',   icon: 'fa-solid fa-camera' },
+  { route: '/stage',     label: 'Stage',     icon: 'fa-solid fa-location-crosshairs' },
   { route: '/perfil',    label: 'Perfil',    icon: 'fa-solid fa-user' },
 ]
 </script>

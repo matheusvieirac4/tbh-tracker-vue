@@ -10,6 +10,7 @@ const routes = [
   { path: '/farming',   component: () => import('@/views/FarmingOptimizer.vue'),  name: 'farming' },
   { path: '/scanner',   component: () => import('@/views/Scanner.vue'),           name: 'scanner' },
   { path: '/mecanicas', component: () => import('@/views/Mecanicas.vue'),         name: 'mecanicas' },
+  { path: '/stage',     component: () => import('@/views/StageView.vue'),         name: 'stage' },
   { path: '/perfil',    component: () => import('@/views/Profile.vue'),           name: 'perfil' },
   { path: '/share/:id', component: () => import('@/views/SharedBuild.vue'),       name: 'share' },
 ]
