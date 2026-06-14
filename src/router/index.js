@@ -11,6 +11,7 @@ const routes = [
   { path: '/scanner',   component: () => import('@/views/Scanner.vue'),           name: 'scanner' },
   { path: '/cubo',      component: () => import('@/views/CubeTracker.vue'),       name: 'cubo' },
   { path: '/mecanicas', component: () => import('@/views/Mecanicas.vue'),         name: 'mecanicas' },
+  { path: '/stage',     component: () => import('@/views/StageView.vue'),         name: 'stage' },
   { path: '/perfil',    component: () => import('@/views/Profile.vue'),           name: 'perfil' },
   { path: '/bis',       component: () => import('@/views/BisView.vue'),           name: 'bis' },
   { path: '/share/:id', component: () => import('@/views/SharedBuild.vue'),       name: 'share' },

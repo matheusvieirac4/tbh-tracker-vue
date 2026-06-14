@@ -22,17 +22,30 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import NavTabs   from '@/components/NavTabs.vue'
 import AppFooter from '@/components/AppFooter.vue'
-import { useLiveStore } from '@/stores/live.js'
+import { useLiveStore }     from '@/stores/live.js'
+import { useAuthStore }     from '@/stores/auth.js'
+import { useTrackersStore } from '@/stores/trackers.js'
 
-const route = useRoute()
-const live  = useLiveStore()
+const route    = useRoute()
+const live     = useLiveStore()
+const auth     = useAuthStore()
+const trackers = useTrackersStore()
 
 onMounted(() => live.init())
+
+watch(() => auth.currentUser, user => {
+  if (user) {
+    trackers.load()
+    trackers.listenBoxDrops(user.uid)
+  } else {
+    trackers.stopListenBoxDrops()
+  }
+}, { immediate: true })
 
 const PAGE_HEADINGS = {
   '/farm':    { kicker: 'Drop Timers',          title: 'Tracker de Drop' },

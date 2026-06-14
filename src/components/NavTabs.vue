@@ -35,5 +35,6 @@ const mainTabs = [
   { route: '/scanner', label: 'Scanner', icon: 'ph ph-camera' },
   { route: '/cubo',    label: 'Cubo',    icon: 'ph ph-flask' },
   { route: '/bis',     label: 'BIS',     icon: 'ph ph-trophy' },
+  { route: '/stage',   label: 'Stage',   icon: 'ph ph-crosshair' },
 ]
 </script>

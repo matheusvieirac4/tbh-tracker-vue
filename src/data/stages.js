@@ -38,6 +38,11 @@ export const WIKI_ITEM_URLS = {
   Lv80:'stage-boss-box-lv80',
 }
 
+export const STAGE_TO_BOX = {}
+for (const [box, stages] of Object.entries(STAGES_BY_BOX)) {
+  for (const s of stages) STAGE_TO_BOX[s] = box
+}
+
 export function getDifficultyFromStage(stage) {
   if (stage.startsWith('Normal'))    return 'Normal'
   if (stage.startsWith('Nightmare')) return 'Nightmare'

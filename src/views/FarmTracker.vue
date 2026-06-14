@@ -116,7 +116,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useTrackersStore }     from '@/stores/trackers.js'
 import { useAutoTrackerStore }  from '@/stores/autoTracker.js'
 import TrackerCard  from '@/components/TrackerCard.vue'
@@ -134,10 +134,18 @@ const activeWikiBox = ref(null)
 const toast         = ref('')
 let toastTimer      = null
 
-onMounted(() => {
-  store.load()
-  store.startTick()
+// Toast quando o store registra um drop automático
+let _prevDropTs = store.trackers.map(t => t.droppedAt)
+watch(() => store.trackers.map(t => t.droppedAt).join(','), () => {
+  store.trackers.forEach(t => {
+    if (t.droppedAt && !_prevDropTs.includes(t.droppedAt)) {
+      showToast(`Baú ${t.box} registrado — ${t.stage}`)
+    }
+  })
+  _prevDropTs = store.trackers.map(t => t.droppedAt)
 })
+
+onMounted(() => store.startTick())
 onUnmounted(() => store.stopTick())
 
 // Quantos trackers cada box tem

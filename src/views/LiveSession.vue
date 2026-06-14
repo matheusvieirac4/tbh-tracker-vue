@@ -391,8 +391,7 @@ onUnmounted(() => {
   clearInterval(clockTimer)
 })
 
-// Inicia/para listener Firebase assim que auth resolver — immediate garante
-// que dispara mesmo se currentUser já estava definido antes do watch ser registrado
+// Inicia/para listener Firebase assim que auth resolver
 watch(() => auth.currentUser, user => {
   if (user) {
     live.startListening()
