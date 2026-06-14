@@ -91,21 +91,28 @@ export function buildProfileFromPlayer(player) {
   }
 }
 
-// Build compact bag snapshot for Firebase push
+// Build compact bag snapshot for Firebase push (inventory + all stash pages)
 export function buildBagSnapshot(player, wikiItems = []) {
   const itemByUid = {}
   ;(player.itemSaveDatas || []).forEach(i => { itemByUid[String(i.UniqueId)] = i })
   const wikiByKey = {}
-  wikiItems.forEach(i => { wikiByKey[i.key] = i })
+  wikiItems.forEach(i => { wikiByKey[String(i.key)] = i })
+
+  // Collect slots from inventory + all stash pages
+  const allSlots = [
+    ...(player.inventorySaveDatas || []),
+    ...(player.stashSaveDatas     || []),
+  ]
+
   const seen = new Set()
   const result = []
-  ;(player.inventorySaveDatas || []).forEach(slot => {
+  allSlots.forEach(slot => {
     const uid = String(slot.ItemUniqueId || slot.ItemUniqueID || 0)
     if (!uid || uid === '0' || seen.has(uid)) return
     seen.add(uid)
     const saved = itemByUid[uid]
     if (!saved?.ItemKey) return
-    const witem = wikiByKey[saved.ItemKey]
+    const witem = wikiByKey[String(saved.ItemKey)]
     result.push({
       k:  saved.ItemKey,
       g:  witem?.grade    || '',

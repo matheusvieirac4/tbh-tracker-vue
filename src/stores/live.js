@@ -231,6 +231,9 @@ export const useLiveStore = defineStore('live', () => {
     }
 
     profile.value = buildProfileFromPlayer(player)
+    if (!_wikiItems.length) {
+      try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
+    }
     bag.value     = buildBagSnapshot(player, _wikiItems)
     if (!_runeMeta.length) {
       try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
@@ -302,7 +305,7 @@ export const useLiveStore = defineStore('live', () => {
       _wikiItems.forEach(i => { wikiByKey[i.key] = i })
 
       // Try to get prices from /api/prices (bulk mode returns empty, so we skip valuation for now)
-      invCount.value = (player.inventorySaveDatas || []).length
+      invCount.value = (player.inventorySaveDatas || []).length + (player.stashSaveDatas || []).length
       invPriced.value = 0
       invCents.value = null   // full pricing will be Phase 6 (Scanner integration)
     } catch {}
