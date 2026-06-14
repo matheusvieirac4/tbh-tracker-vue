@@ -91,22 +91,11 @@ export function buildProfileFromPlayer(player) {
   }
 }
 
-// Build compact bag snapshot for Firebase push (inventory + all stash pages)
-export function buildBagSnapshot(player, wikiItems = []) {
-  const itemByUid = {}
-  ;(player.itemSaveDatas || []).forEach(i => { itemByUid[String(i.UniqueId)] = i })
-  const wikiByKey = {}
-  wikiItems.forEach(i => { wikiByKey[String(i.key)] = i })
-
-  // Collect slots from inventory + all stash pages
-  const allSlots = [
-    ...(player.inventorySaveDatas || []),
-    ...(player.stashSaveDatas     || []),
-  ]
-
+// Build compact bag snapshot from a list of slots
+function _slotsToSnapshot(slots, itemByUid, wikiByKey) {
   const seen = new Set()
   const result = []
-  allSlots.forEach(slot => {
+  slots.forEach(slot => {
     const uid = String(slot.ItemUniqueId || slot.ItemUniqueID || 0)
     if (!uid || uid === '0' || seen.has(uid)) return
     seen.add(uid)
@@ -123,6 +112,26 @@ export function buildBagSnapshot(player, wikiItems = []) {
     })
   })
   return result
+}
+
+function _buildLookups(player, wikiItems) {
+  const itemByUid = {}
+  ;(player.itemSaveDatas || []).forEach(i => { itemByUid[String(i.UniqueId)] = i })
+  const wikiByKey = {}
+  wikiItems.forEach(i => { wikiByKey[String(i.key)] = i })
+  return { itemByUid, wikiByKey }
+}
+
+// Player inventory only (equipped bag slots)
+export function buildBagSnapshot(player, wikiItems = []) {
+  const { itemByUid, wikiByKey } = _buildLookups(player, wikiItems)
+  return _slotsToSnapshot(player.inventorySaveDatas || [], itemByUid, wikiByKey)
+}
+
+// Stash (baús) only
+export function buildStashSnapshot(player, wikiItems = []) {
+  const { itemByUid, wikiByKey } = _buildLookups(player, wikiItems)
+  return _slotsToSnapshot(player.stashSaveDatas || [], itemByUid, wikiByKey)
 }
 
 // Build rune snapshot from player save

@@ -67,8 +67,8 @@
       <div class="prof-actions">
         <template v-if="live.bag.length">
           <button class="live-btn ghost sm" @click="openInvModal">
-            <i class="fa-solid fa-backpack"></i> Ver inventário
-            <span class="live-bag-count">({{ live.bag.length }})</span>
+            <i class="fa-solid fa-treasure-chest"></i> Ver baús
+            <span class="live-bag-count">({{ live.stash.length }})</span>
           </button>
           <button class="live-btn ghost sm" @click="openRuneModal">
             <i class="fa-solid fa-khanda"></i> Ver runas
@@ -83,7 +83,7 @@
       <div v-if="showInvModal" class="sv-modal-overlay" @click.self="showInvModal = false">
         <div class="sv-modal">
           <div class="sv-modal-header">
-            <div class="sv-modal-title"><i class="fa-solid fa-backpack"></i> Inventário</div>
+            <div class="sv-modal-title"><i class="fa-solid fa-treasure-chest"></i> Baús</div>
             <button class="sv-modal-close" @click="showInvModal = false"><i class="fa-solid fa-xmark"></i></button>
           </div>
 
@@ -95,7 +95,7 @@
             </div>
             <div class="sv-inv-sum-item">
               <span class="sv-inv-sum-label">Total</span>
-              <span class="sv-inv-sum-val">{{ live.bag.length }} itens</span>
+              <span class="sv-inv-sum-val">{{ live.stash.length }} itens</span>
             </div>
           </div>
 
@@ -404,7 +404,7 @@ const GRADES = [
 const GRADE_ORDER = ['COSMIC','DIVINE','CELESTIAL','BEYOND','ARCANA','IMMORTAL','LEGENDARY','RARE','UNCOMMON','COMMON','']
 
 const filteredBag = computed(() => {
-  let list = live.bag || []
+  let list = live.stash || []
   if (invGrade.value) list = list.filter(i => i.g === invGrade.value)
   if (invSearch.value.trim()) {
     const q = invSearch.value.trim().toLowerCase()
@@ -414,7 +414,7 @@ const filteredBag = computed(() => {
 })
 
 const invMostValuable = computed(() => {
-  const list = live.bag || []
+  const list = live.stash || []
   if (!list.length) return null
   for (const grade of GRADE_ORDER) {
     const found = list.find(i => i.g === grade)

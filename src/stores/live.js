@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { decryptES3, parsePlayerSave, ES3_DEFAULT_PASSWORD } from '@/utils/es3.js'
-import { buildProfileFromPlayer, buildBagSnapshot, buildRuneSnapshot } from '@/utils/saveMeta.js'
+import { buildProfileFromPlayer, buildBagSnapshot, buildStashSnapshot, buildRuneSnapshot } from '@/utils/saveMeta.js'
 import { useFirebase } from '@/composables/useFirebase.js'
 import { ref as dbRef, set, onValue, off } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
@@ -80,7 +80,8 @@ export const useLiveStore = defineStore('live', () => {
 
   // Profile (from save or cloud)
   const profile   = ref(null)   // { meta, stats, party }
-  const bag       = ref([])     // [{k,g,ic,n,pt,tr}]
+  const bag       = ref([])     // [{k,g,ic,n,pt,tr}] — player inventory slots
+  const stash     = ref([])     // [{k,g,ic,n,pt,tr}] — stash (baús) slots
   const runes     = ref([])     // [{k,n,ic,lv,max}]
 
   // "viewing from cloud" (remote viewer)
@@ -234,7 +235,8 @@ export const useLiveStore = defineStore('live', () => {
     if (!_wikiItems.length) {
       try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
     }
-    bag.value     = buildBagSnapshot(player, _wikiItems)
+    bag.value   = buildBagSnapshot(player, _wikiItems)
+    stash.value = buildStashSnapshot(player, _wikiItems)
     if (!_runeMeta.length) {
       try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
     }
@@ -305,7 +307,7 @@ export const useLiveStore = defineStore('live', () => {
       _wikiItems.forEach(i => { wikiByKey[i.key] = i })
 
       // Try to get prices from /api/prices (bulk mode returns empty, so we skip valuation for now)
-      invCount.value = (player.inventorySaveDatas || []).length + (player.stashSaveDatas || []).length
+      invCount.value = (player.inventorySaveDatas || []).length
       invPriced.value = 0
       invCents.value = null   // full pricing will be Phase 6 (Scanner integration)
     } catch {}
@@ -323,7 +325,8 @@ export const useLiveStore = defineStore('live', () => {
       if (!_wikiItems.length) {
         try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
       }
-      bag.value = buildBagSnapshot(player, _wikiItems)
+      bag.value   = buildBagSnapshot(player, _wikiItems)
+      stash.value = buildStashSnapshot(player, _wikiItems)
       if (!_runeMeta.length) {
         try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
       }
@@ -432,7 +435,7 @@ export const useLiveStore = defineStore('live', () => {
     connected, statusKind, statusText, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
     session, history, invCents, invCount, invPriced,
-    profile, bag, runes, sessionDuration,
+    profile, bag, stash, runes, sessionDuration,
     init, connect, disconnect, resetSession, loadFile,
     startListening, stopListening,
     liveFmtBig, liveFmtDur,
