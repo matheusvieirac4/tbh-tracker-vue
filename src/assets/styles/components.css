@@ -55,6 +55,7 @@
   }
 
   .box-list-item i { font-size: 14px; opacity: 0.7; flex-shrink: 0; }
+  .box-list-icon { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; flex-shrink: 0; filter: drop-shadow(0 0 4px rgba(79,229,181,0.2)); }
 
   /* Wiki panel */
   .wiki-panel {
@@ -125,7 +126,16 @@
   .wiki-drop-pct.pct-high { color: #34d399; }
   .wiki-drop-pct.pct-mid  { color: #fbbf24; }
   .wiki-drop-pct.pct-low  { color: var(--text-muted); }
-  .wiki-drop-grade { font-size: 10px; padding: 1px 5px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: middle; }
+  .wiki-drop-grade { font-size: 10px; padding: 1px 5px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+  .wiki-drop-item-cell { display: flex; align-items: center; gap: 8px; }
+  .wiki-drop-item-icon-wrap { width: 30px; height: 30px; flex-shrink: 0; background: var(--bg3); border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+  .wiki-drop-item-icon { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+  .wiki-drop-item-icon-fb { font-size: 12px; color: var(--border); }
+  .wiki-drop-item-info { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+  .wiki-drop-item-name { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wiki-market-btn { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; padding: 3px 7px; border-radius: 4px; background: var(--bg3); color: var(--text-muted); border: 1px solid var(--border); text-decoration: none; white-space: nowrap; flex-shrink: 0; transition: .15s; margin-left: auto; }
+  .wiki-market-btn:hover { color: var(--primary); border-color: var(--primary); }
+  .wiki-market-btn .sv-steam-icon { width: 10px; height: 10px; fill: currentColor; }
 
   .wiki-loading i { font-size: 22px; display: block; margin-bottom: 10px; animation: spin 1s linear infinite; }
 

@@ -73,7 +73,7 @@
           :class="{ active: activeWikiBox === key }"
           @click="openWiki(key)"
         >
-          <span class="box-list-lv">{{ key.replace('Lv', '') }}</span>
+          <img src="/icons/Item_920011.png" class="box-list-icon" alt="" />
           <span class="box-list-name">{{ label.replace('Stage Boss Box ', '') }}</span>
         </div>
       </div>
