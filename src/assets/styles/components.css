@@ -802,8 +802,21 @@
 .sv-hero-row-level { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); min-width: 50px; }
 .sv-hero-row-skills { display: flex; gap: 5px; flex-wrap: wrap; }
 .sv-hero-row-skill { font-size: 11px; background: var(--bg3); border-radius: 5px; padding: 2px 7px; color: var(--text-muted); }
+/* ===== SHARED MODAL ===== */
+.sv-modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); z-index:1000; display:flex; align-items:center; justify-content:center; padding:16px; }
+.sv-modal { background:var(--bg1,#131620); border:1px solid var(--border); border-radius:14px; width:100%; max-width:760px; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 64px rgba(0,0,0,.6); }
+.sv-modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.sv-modal-title { font-size:16px; font-weight:800; color:var(--text); display:flex; align-items:center; gap:8px; }
+.sv-modal-close { background:none; border:none; color:var(--text-muted); font-size:18px; cursor:pointer; padding:4px 8px; border-radius:6px; transition:.15s; }
+.sv-modal-close:hover { color:var(--text); background:var(--bg3); }
+
+/* ===== INVENTORY MODAL ===== */
+.sv-inv-summary { display:flex; gap:12px; flex-wrap:wrap; padding:14px 20px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.sv-inv-sum-item { display:flex; flex-direction:column; gap:2px; }
+.sv-inv-sum-label { font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--text-muted); }
+.sv-inv-sum-val { font-size:13px; font-weight:700; color:var(--text); }
 /* inventory */
-.sv-inv-filters { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.sv-inv-filters { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; padding: 14px 20px 0; }
 .sv-pagination { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border); }
 .sv-page-btn { background:var(--bg2); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:12px; font-weight:600; padding:5px 12px; cursor:pointer; transition:.15s; }
 .sv-page-btn:hover:not(:disabled) { border-color:var(--primary); color:var(--primary); }
@@ -828,6 +841,16 @@
 .sv-inv-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; gap: 6px; }
 .sv-inv-steam-btn { font-size: 11px; padding: 3px 8px; border-radius: 5px; background: var(--bg3); color: var(--text-muted); border: 1px solid var(--border); text-decoration: none; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; }
 .sv-inv-steam-btn:hover { color: var(--primary); border-color: var(--primary); }
+/* inventory modal grid */
+.sv-inv-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; overflow-y:auto; padding:14px 20px 20px; flex:1; }
+.sv-inv-empty { text-align:center; padding:32px; color:var(--text-muted); font-size:13px; grid-column:1/-1; }
+.sv-inv-card-icon-wrap { width:36px; height:36px; border-radius:5px; background:var(--bg3); flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.sv-inv-card-icon-fb { color:var(--border); font-size:14px; }
+.sv-grade-badge { font-size:11px; padding:1px 6px; border-radius:4px; display:inline-block; margin-top:2px; font-weight:600; }
+.sv-market-btn { display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:4px 8px; border-radius:5px; background:var(--bg3); color:var(--text-muted); border:1px solid var(--border); text-decoration:none; white-space:nowrap; flex-shrink:0; transition:.15s; margin-left:auto; }
+.sv-market-btn:hover { color:var(--primary); border-color:var(--primary); }
+.sv-steam-icon { width:12px; height:12px; flex-shrink:0; fill:currentColor; }
+.sv-rune-icon-fb { font-size:20px; color:var(--border); width:32px; text-align:center; flex-shrink:0; }
 /* grade badge colors — synced with game palette */
 .sv-badge-COMMON    { background: #6b6b9922; color: #9a9ac0; }
 .sv-badge-UNCOMMON  { background: #40c07022; color: #40c070; }
@@ -841,6 +864,7 @@
 .sv-badge-COSMIC    { background: #ffffff12; color: #ffffff; }
 
 /* ===== RUNES ===== */
+.sv-rune-modal-body { overflow-y:auto; flex:1; padding:14px 20px 20px; display:flex; flex-direction:column; }
 .sv-rune-summary { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
 .sv-rune-stat { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-size:12px; color:var(--text-muted); display:flex; flex-direction:column; gap:2px; }
 .sv-rune-stat b { font-size:18px; font-family:var(--font-mono); color:var(--text); }

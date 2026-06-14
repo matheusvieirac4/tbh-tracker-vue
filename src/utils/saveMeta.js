@@ -108,10 +108,28 @@ export function buildBagSnapshot(player, wikiItems = []) {
     const witem = wikiByKey[saved.ItemKey]
     result.push({
       k:  saved.ItemKey,
-      g:  witem?.grade || '',
-      ic: witem?.icon  || '',
-      n:  witem?.name  || ('Item ' + saved.ItemKey),
+      g:  witem?.grade    || '',
+      ic: witem?.icon     || '',
+      n:  witem?.name     || ('Item ' + saved.ItemKey),
+      pt: witem?.namePtBr || '',
+      tr: witem?.tradable ?? false,
     })
   })
   return result
+}
+
+// Build rune snapshot from player save
+export function buildRuneSnapshot(player, runeMeta = []) {
+  const metaMap = Object.fromEntries(runeMeta.map(r => [r.key, r]))
+  const saveMap = Object.fromEntries((player.RuneSaveData || []).map(r => [r.RuneKey, r.Level]))
+  return runeMeta.map(meta => {
+    const level = saveMap[meta.key] || 0
+    return {
+      k:    meta.key,
+      n:    meta.name,
+      ic:   meta.icon || '',
+      lv:   level,
+      max:  meta.maxLevel || 1,
+    }
+  })
 }

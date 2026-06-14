@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { decryptES3, parsePlayerSave, ES3_DEFAULT_PASSWORD } from '@/utils/es3.js'
-import { buildProfileFromPlayer, buildBagSnapshot } from '@/utils/saveMeta.js'
+import { buildProfileFromPlayer, buildBagSnapshot, buildRuneSnapshot } from '@/utils/saveMeta.js'
 import { useFirebase } from '@/composables/useFirebase.js'
 import { ref as dbRef, set, onValue, off } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
@@ -80,7 +80,8 @@ export const useLiveStore = defineStore('live', () => {
 
   // Profile (from save or cloud)
   const profile   = ref(null)   // { meta, stats, party }
-  const bag       = ref([])     // [{k,g,ic,n}]
+  const bag       = ref([])     // [{k,g,ic,n,pt,tr}]
+  const runes     = ref([])     // [{k,n,ic,lv,max}]
 
   // "viewing from cloud" (remote viewer)
   const isViewing = ref(false)
@@ -93,6 +94,7 @@ export const useLiveStore = defineStore('live', () => {
   let _timer      = null
   let _fbRef      = null
   let _wikiItems  = []    // lazy loaded
+  let _runeMeta   = []    // lazy loaded
 
   // ── Persistence ───────────────────────────────────────────────────────────
   function saveSession() {
@@ -230,6 +232,10 @@ export const useLiveStore = defineStore('live', () => {
 
     profile.value = buildProfileFromPlayer(player)
     bag.value     = buildBagSnapshot(player, _wikiItems)
+    if (!_runeMeta.length) {
+      try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
+    }
+    runes.value = buildRuneSnapshot(player, _runeMeta)
     _fbPush()
   }
 
@@ -315,6 +321,10 @@ export const useLiveStore = defineStore('live', () => {
         try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
       }
       bag.value = buildBagSnapshot(player, _wikiItems)
+      if (!_runeMeta.length) {
+        try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
+      }
+      runes.value = buildRuneSnapshot(player, _runeMeta)
 
       connected.value   = true
       statusKind.value  = 'wait'
@@ -419,7 +429,7 @@ export const useLiveStore = defineStore('live', () => {
     connected, statusKind, statusText, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
     session, history, invCents, invCount, invPriced,
-    profile, bag, sessionDuration,
+    profile, bag, runes, sessionDuration,
     init, connect, disconnect, resetSession, loadFile,
     startListening, stopListening,
     liveFmtBig, liveFmtDur,
