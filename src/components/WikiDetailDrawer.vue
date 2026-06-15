@@ -113,8 +113,8 @@
           <!-- HERO detail -->
           <div v-else-if="e?.type === 'hero'" class="wd-body">
             <div class="wd-hero-row">
-              <div class="wd-hero-avatar">
-                <i class="ph ph-user"></i>
+              <div class="wd-hero-avatar" :style="heroAvatarStyle">
+                <i :class="`ph ${CLASS_ICON[hero.ClassType] || 'ph-user'}`"></i>
               </div>
               <div class="wd-title-block">
                 <div class="wd-name">{{ hero['HeroNameKey_i18n']?.['pt-BR'] || hero['HeroNameKey_i18n']?.['en-US'] }}</div>
@@ -160,7 +160,7 @@
           <div v-else-if="e?.type === 'monster'" class="wd-body">
             <div class="wd-hero-row">
               <div class="wd-monster-avatar" :style="{ background: ELEM_COLOR[monster.element] + '22', borderColor: ELEM_COLOR[monster.element] + '66' }">
-                <i class="ph ph-skull" :style="{ color: ELEM_COLOR[monster.element] }"></i>
+                <i :class="`ph ${monster.boss ? 'ph-crown' : ELEM_ICON[monster.element]}`" :style="{ color: ELEM_COLOR[monster.element] }"></i>
               </div>
               <div class="wd-title-block">
                 <div class="wd-name">{{ monster.namePtBr }}</div>
@@ -190,8 +190,8 @@
           <!-- RUNE detail -->
           <div v-else-if="e?.type === 'rune'" class="wd-body">
             <div class="wd-hero-row">
-              <div class="wd-rune-avatar">
-                <i class="ph ph-sparkle"></i>
+              <div class="wd-rune-avatar" :style="runeAvatarStyle">
+                <i :class="`ph ${runeIcon}`"></i>
               </div>
               <div class="wd-title-block">
                 <div class="wd-name">{{ rune.name }}</div>
@@ -271,6 +271,40 @@ const ELEM_PT = {
 }
 const ELEM_COLOR = {
   Physical:'#9a9ac8', Fire:'#f04020', Cold:'#40a0ff', Lightning:'#f0d020', Chaos:'#c060ff',
+}
+const ELEM_ICON = {
+  Physical:'ph-sword', Fire:'ph-flame', Cold:'ph-snowflake', Lightning:'ph-lightning', Chaos:'ph-spiral',
+}
+const CLASS_ICON = {
+  Knight:'ph-shield', Ranger:'ph-bow', Wizard:'ph-magic-wand', Sorcerer:'ph-magic-wand',
+  Berserker:'ph-sword', Slayer:'ph-axe', Monk:'ph-hand-fist', Hunter:'ph-crosshair', Trickster:'ph-knife',
+}
+const CLASS_COLOR = {
+  Knight:'#5090ff', Ranger:'#40c070', Wizard:'#c060ff', Sorcerer:'#c060ff',
+  Berserker:'#e04040', Slayer:'#e04040', Monk:'#f0a500', Hunter:'#40d0ff', Trickster:'#ff6030',
+}
+const RUNE_ICON_MAP = {
+  AllHeroAttackDamage:'ph-sword', AllHeroAttackDamagePercent:'ph-sword',
+  AllHeroAttackSpeed:'ph-lightning', AllHeroArmor:'ph-shield', AllHeroArmorPercent:'ph-shield',
+  AllHeroMoveSpeed:'ph-sneaker', IncreaseGoldAmount:'ph-coins', AdditionalGold:'ph-coins',
+  AdditionalGoldStageBoss:'ph-coins', AdditionalGoldNormalMonster:'ph-coins', AdditionalGoldActBoss:'ph-coins',
+  IncreaseExpAmount:'ph-star', AdditionalExp:'ph-star', AdditionalExpStageBoss:'ph-star',
+  AdditionalExpNormalMonster:'ph-star', AdditionalExpActBoss:'ph-star',
+  DropChanceNormalChest:'ph-treasure-chest', DropChanceStageBossChest:'ph-treasure-chest',
+  MaxInventorySlot:'ph-briefcase', UnlockOfflineReward:'ph-moon',
+  OfflineRewardGoldPercent:'ph-moon', OfflineRewardExpPercent:'ph-moon',
+  MaxAmountNormalChest:'ph-box', MaxAmountStageBossChest:'ph-box', MaxAmountActBossChest:'ph-box',
+  UnlockStashPageCount:'ph-archive-box', UnlockArrangeSlotCount:'ph-layout',
+  UnlockSkillSlotCount:'ph-lightning', OpenOneTypeChestAllAtOnce:'ph-open-ai-logo',
+  OpenAllTypeChestAllAtOnce:'ph-open-ai-logo', WaveCountReduction:'ph-fast-forward',
+  UnlockAutoOpenNormalChest:'ph-robot', ReduceAutoOpenNormalChestTime:'ph-timer',
+  UnlockAutoOpenStageBossChest:'ph-robot', ReduceAutoOpenStageBossChestTime:'ph-timer',
+  UnlockAutoOpenActBossChest:'ph-robot', ReduceAutoOpenActBossChestTime:'ph-timer',
+  CubeExpPercent:'ph-cube', CubeAlchemyGoldPercent:'ph-flask',
+}
+const RUNE_CATEGORY_COLOR = {
+  Gold:'#f0a500', Exp:'#40c070', Drop:'#40d0ff', Inventory:'#9a9ac8',
+  Auto:'#c060ff', Cube:'#4fe5b5', Skill:'#ff6030', Combat:'#e04040',
 }
 
 const STAT_NAMES_PT = {
@@ -404,6 +438,28 @@ const runeNext = computed(() => {
   return r.next
     .map(k => wiki.runes.find(x => x.key === k))
     .filter(Boolean)
+})
+
+// Hero avatar style (colored by class)
+const heroAvatarStyle = computed(() => {
+  const cls = hero.value?.ClassType
+  const color = CLASS_COLOR[cls] || '#9a9ac8'
+  return { background: color + '18', borderColor: color + '55', color }
+})
+
+// Rune icon + avatar style
+const runeIcon = computed(() => RUNE_ICON_MAP[rune.value?.icon] || 'ph-sparkle')
+const runeAvatarStyle = computed(() => {
+  const icon = rune.value?.icon || ''
+  let color = '#4fe5b5'
+  if (icon.includes('Gold')) color = '#f0a500'
+  else if (icon.includes('Exp')) color = '#40c070'
+  else if (icon.includes('Drop') || icon.includes('Chest')) color = '#40d0ff'
+  else if (icon.includes('Cube')) color = '#4fe5b5'
+  else if (icon.includes('Alchemy') || icon.includes('Flask')) color = '#c060ff'
+  else if (icon.includes('Skill') || icon.includes('Attack')) color = '#e04040'
+  else if (icon.includes('Armor') || icon.includes('Inventory') || icon.includes('Stash')) color = '#9a9ac8'
+  return { background: color + '18', borderColor: color + '55', color }
 })
 
 // Tab label

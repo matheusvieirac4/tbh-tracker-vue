@@ -150,8 +150,8 @@
               class="wiki-hero-card"
               @click="wiki.selectHero(hero)"
             >
-              <div class="whc-avatar">
-                <i class="ph ph-user"></i>
+              <div class="whc-avatar" :style="heroAvatarStyle(hero.ClassType)">
+                <i :class="`ph ${CLASS_ICON[hero.ClassType] || 'ph-user'}`"></i>
               </div>
               <div class="whc-info">
                 <div class="whc-name">{{ hero['HeroNameKey_i18n']?.['pt-BR'] || hero['HeroNameKey_i18n']?.['en-US'] }}</div>
@@ -197,7 +197,7 @@
                 class="wiki-monster-card wiki-monster-boss"
                 @click="wiki.selectMonster(mon)"
               >
-                <div class="wmc-elem-dot" :style="{ background: ELEM_COLOR[mon.element] }"></div>
+                <div class="wmc-elem-icon" :style="{ color: ELEM_COLOR[mon.element] }"><i class="ph ph-crown"></i></div>
                 <div class="wmc-info">
                   <div class="wmc-name">{{ mon.namePtBr }}</div>
                   <div class="wmc-sub">
@@ -222,7 +222,7 @@
               class="wiki-monster-card"
               @click="wiki.selectMonster(mon)"
             >
-              <div class="wmc-elem-dot" :style="{ background: ELEM_COLOR[mon.element] }"></div>
+              <div class="wmc-elem-icon" :style="{ color: ELEM_COLOR[mon.element] }"><i :class="`ph ${ELEM_ICON[mon.element]}`"></i></div>
               <div class="wmc-info">
                 <div class="wmc-name">{{ mon.namePtBr }}</div>
                 <div class="wmc-sub" :style="{ color: ELEM_COLOR[mon.element] }">{{ ELEM_PT[mon.element] }}</div>
@@ -253,7 +253,7 @@
               class="wiki-rune-card"
               @click="wiki.selectRune(rune)"
             >
-              <div class="wrc-icon"><i class="ph ph-sparkle"></i></div>
+              <div class="wrc-icon" :style="runeIconStyle(rune.icon)"><i :class="`ph ${RUNE_ICON_MAP[rune.icon] || 'ph-sparkle'}`"></i></div>
               <div class="wrc-info">
                 <div class="wrc-name">{{ rune.name }}</div>
                 <div class="wrc-sub">{{ rune.nameEn }}</div>
@@ -340,7 +340,52 @@ const MAT_TYPE_PT = {
 }
 const ELEM_PT    = { Physical:'Físico', Fire:'Fogo', Cold:'Gelo', Lightning:'Raio', Chaos:'Caos' }
 const ELEM_COLOR = { Physical:'#9a9ac8', Fire:'#f04020', Cold:'#40a0ff', Lightning:'#f0d020', Chaos:'#c060ff' }
+const ELEM_ICON  = { Physical:'ph-sword', Fire:'ph-flame', Cold:'ph-snowflake', Lightning:'ph-lightning', Chaos:'ph-spiral' }
 const ELEMENTS   = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos']
+
+const CLASS_ICON = {
+  Knight:'ph-shield', Ranger:'ph-bow', Wizard:'ph-magic-wand', Sorcerer:'ph-magic-wand',
+  Berserker:'ph-sword', Slayer:'ph-axe', Monk:'ph-hand-fist', Hunter:'ph-crosshair', Trickster:'ph-knife',
+}
+const CLASS_COLOR = {
+  Knight:'#5090ff', Ranger:'#40c070', Wizard:'#c060ff', Sorcerer:'#c060ff',
+  Berserker:'#e04040', Slayer:'#e04040', Monk:'#f0a500', Hunter:'#40d0ff', Trickster:'#ff6030',
+}
+const RUNE_ICON_MAP = {
+  AllHeroAttackDamage:'ph-sword', AllHeroAttackDamagePercent:'ph-sword',
+  AllHeroAttackSpeed:'ph-lightning', AllHeroArmor:'ph-shield', AllHeroArmorPercent:'ph-shield',
+  AllHeroMoveSpeed:'ph-sneaker', IncreaseGoldAmount:'ph-coins', AdditionalGold:'ph-coins',
+  AdditionalGoldStageBoss:'ph-coins', AdditionalGoldNormalMonster:'ph-coins', AdditionalGoldActBoss:'ph-coins',
+  IncreaseExpAmount:'ph-star', AdditionalExp:'ph-star', AdditionalExpStageBoss:'ph-star',
+  AdditionalExpNormalMonster:'ph-star', AdditionalExpActBoss:'ph-star',
+  DropChanceNormalChest:'ph-treasure-chest', DropChanceStageBossChest:'ph-treasure-chest',
+  MaxInventorySlot:'ph-briefcase', UnlockOfflineReward:'ph-moon',
+  OfflineRewardGoldPercent:'ph-moon', OfflineRewardExpPercent:'ph-moon',
+  MaxAmountNormalChest:'ph-box', MaxAmountStageBossChest:'ph-box', MaxAmountActBossChest:'ph-box',
+  UnlockStashPageCount:'ph-archive-box', UnlockArrangeSlotCount:'ph-layout',
+  UnlockSkillSlotCount:'ph-lightning', WaveCountReduction:'ph-fast-forward',
+  UnlockAutoOpenNormalChest:'ph-robot', ReduceAutoOpenNormalChestTime:'ph-timer',
+  UnlockAutoOpenStageBossChest:'ph-robot', ReduceAutoOpenStageBossChestTime:'ph-timer',
+  UnlockAutoOpenActBossChest:'ph-robot', ReduceAutoOpenActBossChestTime:'ph-timer',
+  CubeExpPercent:'ph-cube', CubeAlchemyGoldPercent:'ph-flask',
+}
+
+function heroAvatarStyle(cls) {
+  const color = CLASS_COLOR[cls] || '#9a9ac8'
+  return { background: color + '18', borderColor: color + '55', color }
+}
+
+function runeIconStyle(icon) {
+  let color = '#4fe5b5'
+  if (!icon) return { background: color + '18', borderColor: color + '55', color }
+  if (icon.includes('Gold')) color = '#f0a500'
+  else if (icon.includes('Exp')) color = '#40c070'
+  else if (icon.includes('Drop') || icon.includes('Chest') || icon.includes('Inventory')) color = '#40d0ff'
+  else if (icon.includes('Cube')) color = '#4fe5b5'
+  else if (icon.includes('Alchemy') || icon.includes('Flask')) color = '#c060ff'
+  else if (icon.includes('Attack') || icon.includes('Armor') || icon.includes('Move') || icon.includes('AllHero')) color = '#e04040'
+  return { background: color + '18', borderColor: color + '55', color }
+}
 
 const STAT_SHORT = {
   AttackDamage:'ATQ', AttackSpeed:'Vel.Atq', CriticalChance:'Crit%',
