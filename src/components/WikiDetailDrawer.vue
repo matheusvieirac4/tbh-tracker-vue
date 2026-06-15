@@ -113,8 +113,8 @@
           <!-- HERO detail -->
           <div v-else-if="e?.type === 'hero'" class="wd-body">
             <div class="wd-hero-row">
-              <div class="wd-hero-avatar" :style="heroAvatarStyle">
-                <i :class="`ph ${CLASS_ICON[hero.ClassType] || 'ph-user'}`"></i>
+              <div class="wd-hero-avatar">
+                <img :src="`/icons/heroes/Hero_${hero.HeroKey}.png`" class="wd-hero-portrait" @error="e => e.target.style.display='none'" />
               </div>
               <div class="wd-title-block">
                 <div class="wd-name">{{ hero['HeroNameKey_i18n']?.['pt-BR'] || hero['HeroNameKey_i18n']?.['en-US'] }}</div>
@@ -160,7 +160,8 @@
           <div v-else-if="e?.type === 'monster'" class="wd-body">
             <div class="wd-hero-row">
               <div class="wd-monster-avatar" :style="{ background: ELEM_COLOR[monster.element] + '22', borderColor: ELEM_COLOR[monster.element] + '66' }">
-                <i :class="`ph ${monster.boss ? 'ph-crown' : ELEM_ICON[monster.element]}`" :style="{ color: ELEM_COLOR[monster.element] }"></i>
+                <img :src="`/icons/monsters/${monster.key}.png`" class="wd-monster-portrait" @error="e => { e.target.style.display='none'; e.target.nextElementSibling.style.display='flex' }" />
+                <i :class="`ph ${monster.boss ? 'ph-crown' : ELEM_ICON[monster.element]}`" :style="{ color: ELEM_COLOR[monster.element], display: 'none' }"></i>
               </div>
               <div class="wd-title-block">
                 <div class="wd-name">{{ monster.namePtBr }}</div>
@@ -191,7 +192,8 @@
           <div v-else-if="e?.type === 'rune'" class="wd-body">
             <div class="wd-hero-row">
               <div class="wd-rune-avatar" :style="runeAvatarStyle">
-                <i :class="`ph ${runeIcon}`"></i>
+                <img :src="`/icons/runes/${rune.icon}.png`" class="wd-rune-portrait" @error="e => { e.target.style.display='none'; e.target.nextElementSibling.style.display='flex' }" />
+                <i :class="`ph ${runeIcon}`" style="display:none"></i>
               </div>
               <div class="wd-title-block">
                 <div class="wd-name">{{ rune.name }}</div>

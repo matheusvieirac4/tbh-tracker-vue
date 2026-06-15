@@ -150,8 +150,8 @@
               class="wiki-hero-card"
               @click="wiki.selectHero(hero)"
             >
-              <div class="whc-avatar" :style="heroAvatarStyle(hero.ClassType)">
-                <i :class="`ph ${CLASS_ICON[hero.ClassType] || 'ph-user'}`"></i>
+              <div class="whc-avatar">
+                <img :src="`/icons/heroes/Hero_${hero.HeroKey}.png`" class="whc-portrait" @error="e => e.target.style.display='none'" />
               </div>
               <div class="whc-info">
                 <div class="whc-name">{{ hero['HeroNameKey_i18n']?.['pt-BR'] || hero['HeroNameKey_i18n']?.['en-US'] }}</div>
@@ -197,7 +197,7 @@
                 class="wiki-monster-card wiki-monster-boss"
                 @click="wiki.selectMonster(mon)"
               >
-                <div class="wmc-elem-icon" :style="{ color: ELEM_COLOR[mon.element] }"><i class="ph ph-crown"></i></div>
+                <div class="wmc-portrait-wrap"><img :src="`/icons/monsters/${mon.key}.png`" class="wmc-portrait" @error="e => e.target.style.display='none'" /></div>
                 <div class="wmc-info">
                   <div class="wmc-name">{{ mon.namePtBr }}</div>
                   <div class="wmc-sub">
@@ -222,7 +222,7 @@
               class="wiki-monster-card"
               @click="wiki.selectMonster(mon)"
             >
-              <div class="wmc-elem-icon" :style="{ color: ELEM_COLOR[mon.element] }"><i :class="`ph ${ELEM_ICON[mon.element]}`"></i></div>
+              <div class="wmc-portrait-wrap"><img :src="`/icons/monsters/${mon.key}.png`" class="wmc-portrait" @error="e => e.target.style.display='none'" /></div>
               <div class="wmc-info">
                 <div class="wmc-name">{{ mon.namePtBr }}</div>
                 <div class="wmc-sub" :style="{ color: ELEM_COLOR[mon.element] }">{{ ELEM_PT[mon.element] }}</div>
@@ -253,7 +253,9 @@
               class="wiki-rune-card"
               @click="wiki.selectRune(rune)"
             >
-              <div class="wrc-icon" :style="runeIconStyle(rune.icon)"><i :class="`ph ${RUNE_ICON_MAP[rune.icon] || 'ph-sparkle'}`"></i></div>
+              <div class="wrc-icon" :style="runeIconStyle(rune.icon)">
+                <img :src="`/icons/runes/${rune.icon}.png`" class="wrc-img" @error="e => e.target.replaceWith(Object.assign(document.createElement('i'), {className: 'ph ph-sparkle'}))" />
+              </div>
               <div class="wrc-info">
                 <div class="wrc-name">{{ rune.name }}</div>
                 <div class="wrc-sub">{{ rune.nameEn }}</div>
