@@ -2,7 +2,7 @@
   <div class="modal-overlay" @click.self="$emit('close')">
     <div class="modal-box build-import-modal">
       <button class="build-modal-close" @click="$emit('close')">
-        <i class="fa-solid fa-xmark"></i>
+        <i class="ph ph-x"></i>
       </button>
 
       <!-- Título -->
@@ -11,11 +11,11 @@
       <!-- Botão de sessão live (se conectado) -->
       <div v-if="live.connected && live.profile" class="build-import-live-banner">
         <div class="build-import-live-info">
-          <i class="fa-solid fa-circle live-dot"></i>
+          <i class="ph ph-circle live-dot"></i>
           <span>Sessão live conectada — use seu save atual</span>
         </div>
         <button class="build-btn-share build-import-live-btn" @click="useLiveSession">
-          <i class="fa-solid fa-bolt"></i> Usar save da sessão
+          <i class="ph ph-lightning"></i> Usar save da sessão
         </button>
       </div>
 
@@ -33,14 +33,14 @@
         @drop.prevent="onDrop"
         @click="fileInput.click()"
       >
-        <i class="fa-solid fa-cloud-arrow-up build-import-drop-icon"></i>
+        <i class="ph ph-cloud-arrow-up build-import-drop-icon"></i>
         <div class="build-import-drop-title">Solte seu <strong>SaveFile_Live.es3</strong> aqui</div>
         <div class="build-import-drop-sub">ou clique para escolher um arquivo</div>
         <input ref="fileInput" type="file" accept=".es3" style="display:none" @change="onFileChange" />
       </div>
 
       <div class="build-import-hint">
-        <i class="fa-solid fa-lock" style="font-size:11px"></i>
+        <i class="ph ph-lock" style="font-size:11px"></i>
         Seu save é descriptografado localmente no navegador. O arquivo nunca é enviado.
       </div>
 
@@ -61,12 +61,12 @@
 
       <!-- Erro de parse -->
       <div v-if="parseError" class="build-save-error" style="margin-top:10px">
-        <i class="fa-solid fa-circle-exclamation"></i> {{ parseError }}
+        <i class="ph ph-warning-circle"></i> {{ parseError }}
       </div>
 
       <!-- Loading -->
       <div v-if="parsing" class="build-import-parsing">
-        <i class="fa-solid fa-circle-notch fa-spin"></i> Desencriptando save...
+        <i class="ph ph-circle-notch ph-spin"></i> Desencriptando save...
       </div>
 
       <!-- Seleção de herói após parse -->
@@ -92,7 +92,7 @@
           :disabled="!selectedHero"
           @click="doImport"
         >
-          <i class="fa-solid fa-file-import"></i> Importar herói
+          <i class="ph ph-file-arrow-up"></i> Importar herói
         </button>
       </div>
     </div>

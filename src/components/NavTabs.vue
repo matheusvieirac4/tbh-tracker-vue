@@ -23,12 +23,12 @@
 
 <script setup>
 const tabs = [
-  { route: '/farm',      label: 'Farm',      icon: 'fa-solid fa-box' },
-  { route: '/session',   label: 'Sessão',    icon: 'fa-solid fa-chart-line' },
-  { route: '/build',     label: 'Builds',    icon: 'fa-solid fa-shield-halved' },
-  { route: '/wiki',      label: 'Wiki',      icon: 'fa-solid fa-book' },
-  { route: '/farming',   label: 'Farming',   icon: 'fa-solid fa-map' },
-  { route: '/scanner',   label: 'Scanner',   icon: 'fa-solid fa-camera' },
-  { route: '/perfil',    label: 'Perfil',    icon: 'fa-solid fa-user' },
+  { route: '/farm',      label: 'Farm',      icon: 'ph ph-cube' },
+  { route: '/session',   label: 'Sessão',    icon: 'ph ph-chart-line' },
+  { route: '/build',     label: 'Builds',    icon: 'ph ph-shield-checkered' },
+  { route: '/wiki',      label: 'Wiki',      icon: 'ph ph-book-open' },
+  { route: '/farming',   label: 'Farming',   icon: 'ph ph-map-trifold' },
+  { route: '/scanner',   label: 'Scanner',   icon: 'ph ph-camera' },
+  { route: '/perfil',    label: 'Perfil',    icon: 'ph ph-user' },
 ]
 </script>

@@ -2,33 +2,33 @@
   <div class="wiki-panel" :class="{ visible: activeBox }">
     <div class="wiki-panel-header">
       <span class="wiki-panel-title">
-        <i class="fa-solid fa-box" style="margin-right:8px;color:var(--primary)"></i>
+        <i class="ph ph-cube" style="margin-right:8px;color:var(--primary)"></i>
         <span>{{ activeBox ? BOX_LABELS[activeBox] : '' }}</span>
       </span>
       <button class="wiki-panel-close" @click="$emit('close')">
-        <i class="fa-solid fa-xmark"></i>
+        <i class="ph ph-x"></i>
       </button>
     </div>
 
     <div class="wiki-panel-body">
       <!-- Loading -->
       <div v-if="loading" class="wiki-loading">
-        <i class="fa-solid fa-spinner fa-spin"></i> Carregando dados...
+        <i class="ph ph-circle-notch ph-spin"></i> Carregando dados...
       </div>
 
       <!-- Erro -->
       <div v-else-if="error" class="wiki-loading">
-        <i class="fa-solid fa-circle-exclamation" style="color:var(--accent)"></i>
+        <i class="ph ph-warning-circle" style="color:var(--accent)"></i>
         Falha ao carregar dados.
         <a :href="`https://taskbarhero.wiki/items/${WIKI_ITEM_URLS[activeBox] || ''}`" target="_blank" rel="noopener" style="color:var(--primary);margin-left:6px">
-          Abrir na wiki <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px"></i>
+          Abrir na wiki <i class="ph ph-arrow-square-out" style="font-size:10px"></i>
         </a>
       </div>
 
       <!-- Dados -->
       <div v-else-if="boxData" class="wiki-box-body">
         <div v-if="stagesText" class="wiki-box-stages">
-          <i class="fa-solid fa-map-pin" style="font-size:10px;margin-right:4px"></i>Estágios: {{ stagesText }}
+          <i class="ph ph-map-pin" style="font-size:10px;margin-right:4px"></i>Estágios: {{ stagesText }}
         </div>
         <table class="wiki-drop-table">
           <thead><tr><th>Item / Grupo</th><th>Chance</th></tr></thead>
@@ -37,7 +37,7 @@
               <td class="wiki-drop-item-cell">
                 <div class="wiki-drop-item-icon-wrap">
                   <img v-if="entry.icon" :src="`/icons/${entry.icon}`" class="wiki-drop-item-icon" onerror="this.style.opacity='.15'" />
-                  <i v-else class="fa-solid fa-sword wiki-drop-item-icon-fb"></i>
+                  <i v-else class="ph ph-sword wiki-drop-item-icon-fb"></i>
                 </div>
                 <div class="wiki-drop-item-info">
                   <span v-if="entry.grade" class="wiki-drop-grade" :class="BOX_GRADE_CSS[entry.grade]">
@@ -62,7 +62,7 @@
         </table>
         <div style="margin-top:10px;text-align:right">
           <a :href="`https://taskbarhero.wiki/items/${WIKI_ITEM_URLS[activeBox] || ''}`" target="_blank" rel="noopener" style="font-size:11px;color:var(--primary)">
-            Ver na wiki completa <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px"></i>
+            Ver na wiki completa <i class="ph ph-arrow-square-out" style="font-size:10px"></i>
           </a>
         </div>
       </div>

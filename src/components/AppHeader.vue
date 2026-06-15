@@ -1,7 +1,7 @@
 <template>
   <div class="header">
     <div class="header-icon">
-      <i class="fa-solid fa-swords"></i>
+      <i class="ph ph-sword"></i>
     </div>
     <div class="header-text">
       <div class="header-title">TBH Farm Tracker</div>
@@ -15,7 +15,7 @@
         <option value="soft">Soft</option>
       </select>
       <button class="btn-sound-toggle" :class="{ muted: !soundEnabled }" @click="toggleSound" title="Som">
-        <i :class="soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark'"></i>
+        <i :class="soundEnabled ? 'ph ph-speaker-high' : 'ph ph-speaker-x'"></i>
       </button>
     </div>
   </div>

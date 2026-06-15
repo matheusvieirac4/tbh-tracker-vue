@@ -19,6 +19,16 @@
     --cooldown: #f0a500;
     --radius: 10px;
 
+    /* spacing scale (base 4px) */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 10px;
+    --sp-4: 14px;
+    --sp-5: 16px;
+    --sp-6: 20px;
+    --sp-7: 24px;
+    --sp-8: 32px;
+
     /* tipografia */
     --font-main: 'Rajdhani', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;

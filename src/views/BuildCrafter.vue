@@ -2,7 +2,7 @@
   <div class="tab-panel active build-crafter">
     <!-- Loading overlay -->
     <div v-if="!bs.dataLoaded" class="build-loading">
-      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <i class="ph ph-circle-notch ph-spin"></i>
       <span>Carregando dados da build...</span>
     </div>
 
@@ -10,26 +10,26 @@
       <!-- Shared build banner (read-only mode) -->
       <div v-if="isSharedView" class="build-shared-banner">
         <div class="build-shared-info">
-          <i class="fa-solid fa-eye"></i>
+          <i class="ph ph-eye"></i>
           <span>Você está visualizando uma build compartilhada</span>
         </div>
         <button class="build-btn-share" @click="showCreateModal = true">
-          <i class="fa-solid fa-wand-sparkles"></i> Criar minha build
+          <i class="ph ph-magic-wand"></i> Criar minha build
         </button>
       </div>
 
       <!-- Top bar (edit mode only) -->
       <div v-else class="build-topbar">
         <button class="build-btn-back" @click="$router.push('/build')">
-          <i class="fa-solid fa-arrow-left"></i> Builds
+          <i class="ph ph-arrow-left"></i> Builds
         </button>
         <button class="build-btn-share" @click="openSaveModal" :disabled="shareLoading">
-          <i v-if="shareLoading" class="fa-solid fa-circle-notch fa-spin"></i>
-          <i v-else class="fa-solid fa-share-nodes"></i>
+          <i v-if="shareLoading" class="ph ph-circle-notch ph-spin"></i>
+          <i v-else class="ph ph-share-network"></i>
           {{ shareLoading ? 'Salvando...' : 'Salvar e compartilhar' }}
         </button>
         <button class="build-btn-clear" @click="confirmClear">
-          <i class="fa-solid fa-trash-can"></i> Limpar
+          <i class="ph ph-trash"></i> Limpar
         </button>
         <span v-if="shareToast" class="build-toast">Link copiado!</span>
       </div>
@@ -90,7 +90,7 @@
                 <div class="build-slot-header" @click="!isSharedView && openItemPicker(slotId)">
                   <div class="build-slot-icon-wrap">
                     <img v-if="bs.activeSlots[slotId] && itemIconForSlot(slotId)" :src="`/icons/${itemIconForSlot(slotId)}`" class="build-slot-item-img" onerror="this.style.opacity=0" />
-                    <i v-else :class="`fa-solid ${icon} build-slot-fa-icon`"></i>
+                    <i v-else :class="`ph ph-${icon}`" class="build-slot-fa-icon"></i>
                   </div>
                   <div class="build-slot-info">
                     <span class="build-slot-label">{{ label }}</span>
@@ -98,8 +98,8 @@
                     <span v-else class="build-slot-empty">vazio</span>
                   </div>
                   <div class="build-slot-actions">
-                    <button v-if="bs.activeSlots[slotId] && !isSharedView" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)"><i class="fa-solid fa-xmark"></i></button>
-                    <i class="fa-solid fa-chevron-right build-slot-arrow"></i>
+                    <button v-if="bs.activeSlots[slotId] && !isSharedView" class="build-slot-clear" @click.stop="bs.setSlot(slotId, null)"><i class="ph ph-x"></i></button>
+                    <i class="ph ph-caret-right build-slot-arrow"></i>
                   </div>
                 </div>
                 <div v-if="bs.activeSlots[slotId]" class="build-enchant-row">
@@ -115,7 +115,7 @@
                         <template v-if="bs.activeEnchants[`${slotId}:${socketType}:${n-1}`]">
                           <img :src="`/icons/${enchantIcon(bs.activeEnchants[`${slotId}:${socketType}:${n-1}`].key)}`" class="socket-ench-img" onerror="this.style.display='none'" />
                         </template>
-                        <i v-else :class="`fa-solid ${SOCKET_ICON[socketType]}`"></i>
+                        <i v-else :class="`ph ${SOCKET_ICON[socketType]}`"></i>
                       </div>
                     </template>
                   </template>
@@ -142,7 +142,7 @@
             <div v-if="skillTiers.length" class="build-skill-tree">
               <div v-for="(tier, ti) in skillTiers" :key="ti" class="build-skill-tier">
                 <div class="build-skill-tier-lock" :class="{ unlocked: isTierUnlocked(ti) }">
-                  <i v-if="!isTierUnlocked(ti)" class="fa-solid fa-lock"></i>
+                  <i v-if="!isTierUnlocked(ti)" class="ph ph-lock"></i>
                 </div>
                 <div class="build-skill-tier-nodes">
                   <div
@@ -166,7 +166,7 @@
               </div>
             </div>
             <div v-else class="build-stats-empty">
-              <i class="fa-solid fa-wand-sparkles"></i>
+              <i class="ph ph-magic-wand"></i>
               <span>Selecione uma classe</span>
             </div>
           </div>
@@ -182,7 +182,7 @@
                 </div>
               </template>
               <div v-else class="build-stats-empty">
-                <i class="fa-solid fa-chart-simple"></i>
+                <i class="ph ph-chart-bar"></i>
                 <span>Equipe itens para ver os atributos</span>
               </div>
             </div>
@@ -224,11 +224,11 @@
       <div class="build-modal">
         <div class="build-modal-header">
           <span>Selecionar item — {{ pickerSlotLabel }}</span>
-          <button class="build-modal-close" @click="itemPickerOpen = false"><i class="fa-solid fa-xmark"></i></button>
+          <button class="build-modal-close" @click="itemPickerOpen = false"><i class="ph ph-x"></i></button>
         </div>
         <div class="build-modal-body">
           <div class="build-modal-search">
-            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="ph ph-magnifying-glass"></i>
             <input v-model="itemSearch" placeholder="Buscar item..." class="build-search-input" autofocus />
           </div>
           <div class="build-grade-filters">
@@ -279,11 +279,11 @@
             <span>Selecionar {{ SOCKET_PT[enchPickerType] }}</span>
             <span class="build-modal-sub">{{ pickerSlotLabel }}</span>
           </div>
-          <button class="build-modal-close" @click="enchantPickerOpen = false"><i class="fa-solid fa-xmark"></i></button>
+          <button class="build-modal-close" @click="enchantPickerOpen = false"><i class="ph ph-x"></i></button>
         </div>
         <div class="build-modal-body">
           <div class="build-modal-search">
-            <i class="fa-solid fa-magnifying-glass"></i>
+            <i class="ph ph-magnifying-glass"></i>
             <input v-model="enchSearch" placeholder="Buscar por nome..." class="build-search-input" autofocus />
           </div>
 
@@ -293,7 +293,7 @@
             <template v-if="optionPickerEnchant">
               <div class="build-ench-optpicker">
                 <button class="build-ench-back" @click="optionPickerEnchant = null">
-                  <i class="fa-solid fa-arrow-left"></i> Voltar
+                  <i class="ph ph-arrow-left"></i> Voltar
                 </button>
                 <div class="build-ins-scroll-header">
                   <img :src="`/icons/${optionPickerEnchant.icon}`" class="build-item-icon" onerror="this.style.opacity=0" />
@@ -320,7 +320,7 @@
                   :class="{ selected: !currentEnchant }"
                   @click="clearEnchant"
                 >
-                  <i class="fa-solid fa-xmark build-ench-empty-icon"></i>
+                  <i class="ph ph-x build-ench-empty-icon"></i>
                   <span>Espaço vazio</span>
                 </div>
                 <div
@@ -337,7 +337,7 @@
                     <span v-for="(opt, i) in enchOptionsForSlot(enc)" :key="i">{{ fmtEnchOption(opt) }}</span>
                   </div>
                   <span v-if="enchOptionsForSlot(enc).length > 1" class="build-ench-multiopt-tag">
-                    <i class="fa-solid fa-list-ul"></i> Escolher stat
+                    <i class="ph ph-list-bullets"></i> Escolher stat
                   </span>
                 </div>
                 <div v-if="!filteredEnchants.length" class="build-item-empty" style="grid-column:1/-1">Nenhum encontrado</div>
@@ -349,7 +349,7 @@
           <template v-else>
             <div class="build-item-list">
               <div class="build-item-row build-ench-clear" @click="clearEnchant">
-                <i class="fa-solid fa-ban" style="color:var(--text-muted)"></i>
+                <i class="ph ph-prohibit" style="color:var(--text-muted)"></i>
                 <span style="color:var(--text-muted)">Remover inscrição</span>
               </div>
               <template v-for="enc in filteredEnchants" :key="enc.key">
@@ -379,7 +379,7 @@
     <!-- ── Confirm Modal ── -->
     <div v-if="confirmOpen" class="modal-overlay" @click.self="confirmOpen = false">
       <div class="modal-box">
-        <div class="modal-icon-wrap"><i class="fa-solid fa-triangle-exclamation modal-icon-warn"></i></div>
+        <div class="modal-icon-wrap"><i class="ph ph-warning modal-icon-warn"></i></div>
         <div class="modal-title">{{ confirmMsg }}</div>
         <div class="modal-actions">
           <button class="build-btn-clear" @click="confirmOpen = false">Cancelar</button>
@@ -392,19 +392,19 @@
     <div v-if="showShareChoiceModal" class="modal-overlay" @click.self="showShareChoiceModal = false">
       <div class="modal-box build-share-choice-modal">
         <button class="build-modal-close" style="position:absolute;top:12px;right:14px" @click="showShareChoiceModal = false">
-          <i class="fa-solid fa-xmark"></i>
+          <i class="ph ph-x"></i>
         </button>
-        <div class="build-create-icon"><i class="fa-solid fa-share-nodes"></i></div>
+        <div class="build-create-icon"><i class="ph ph-share-network"></i></div>
         <div class="build-create-title">Compartilhar Build</div>
         <div class="build-create-sub">Como você quer salvar?</div>
         <div class="build-share-choice-options">
           <button class="build-share-choice-btn" @click="chooseAnonymous">
-            <div class="build-share-choice-icon"><i class="fa-solid fa-user-secret"></i></div>
+            <div class="build-share-choice-icon"><i class="ph ph-user-circle-dashed"></i></div>
             <div class="build-share-choice-label">Compartilhar anonimamente</div>
             <div class="build-share-choice-desc">Gera um link sem criar conta. O link não fica associado ao seu perfil.</div>
           </button>
           <button class="build-share-choice-btn featured" @click="chooseCreateAccount">
-            <div class="build-share-choice-icon"><i class="fa-solid fa-user-plus"></i></div>
+            <div class="build-share-choice-icon"><i class="ph ph-user-plus"></i></div>
             <div class="build-share-choice-label">Criar conta e compartilhar</div>
             <div class="build-share-choice-desc">Salve builds no seu perfil, edite depois e acompanhe suas criações.</div>
           </button>
@@ -416,9 +416,9 @@
     <div v-if="showSaveModal" class="modal-overlay" @click.self="showSaveModal = false">
       <div class="modal-box build-create-modal">
         <button class="build-modal-close" style="position:absolute;top:12px;right:14px" @click="showSaveModal = false">
-          <i class="fa-solid fa-xmark"></i>
+          <i class="ph ph-x"></i>
         </button>
-        <div class="build-create-icon"><i class="fa-solid fa-share-nodes"></i></div>
+        <div class="build-create-icon"><i class="ph ph-share-network"></i></div>
         <div class="build-create-title">Salvar e compartilhar</div>
         <div class="build-create-sub">Dê um nome para identificar sua build.</div>
         <input
@@ -431,14 +431,14 @@
         <div v-if="saveError" class="build-save-error">{{ saveError }}</div>
         <div class="build-create-actions" style="margin-top:16px">
           <button class="build-btn-share" style="width:100%;justify-content:center" :disabled="shareLoading" @click="doSaveAndShare">
-            <i v-if="shareLoading" class="fa-solid fa-circle-notch fa-spin"></i>
-            <i v-else class="fa-solid fa-share-nodes"></i>
+            <i v-if="shareLoading" class="ph ph-circle-notch ph-spin"></i>
+            <i v-else class="ph ph-share-network"></i>
             {{ shareLoading ? 'Salvando...' : 'Gerar link' }}
           </button>
         </div>
         <!-- Result: show copied link -->
         <div v-if="savedShareUrl" class="build-save-result">
-          <i class="fa-solid fa-check"></i> Link copiado!
+          <i class="ph ph-check"></i> Link copiado!
           <a :href="savedShareUrl" target="_blank" class="build-save-url">{{ savedShareUrl }}</a>
         </div>
       </div>
@@ -448,19 +448,19 @@
     <div v-if="showCreateModal" class="modal-overlay" @click.self="showCreateModal = false">
       <div class="modal-box build-create-modal">
         <button class="build-modal-close" style="position:absolute;top:12px;right:14px" @click="showCreateModal = false">
-          <i class="fa-solid fa-xmark"></i>
+          <i class="ph ph-x"></i>
         </button>
-        <div class="build-create-icon"><i class="fa-solid fa-wand-sparkles"></i></div>
+        <div class="build-create-icon"><i class="ph ph-magic-wand"></i></div>
         <div class="build-create-title">Monte sua própria build</div>
         <div class="build-create-sub">
           Crie uma conta gratuita para montar, salvar e compartilhar suas builds do TBH.
         </div>
         <div class="build-create-actions">
           <button class="build-btn-share" style="width:100%;justify-content:center" @click="goToAuth('signup')">
-            <i class="fa-solid fa-user-plus"></i> Criar conta
+            <i class="ph ph-user-plus"></i> Criar conta
           </button>
           <button class="build-btn-clear" style="width:100%;justify-content:center" @click="goToAuth('login')">
-            <i class="fa-solid fa-right-to-bracket"></i> Já tenho conta
+            <i class="ph ph-sign-in"></i> Já tenho conta
           </button>
         </div>
       </div>
@@ -796,32 +796,32 @@ function nodeTooltip(node) {
 }
 
 const PASSIVE_FA = {
-  AttackDamage:           'fa-solid fa-sword',
-  AttackSpeed:            'fa-solid fa-bolt',
-  CriticalChance:         'fa-solid fa-crosshairs',
-  CriticalDamage:         'fa-solid fa-explosion',
-  MaxHP:                  'fa-solid fa-heart',
-  HPRecovery:             'fa-solid fa-heart-pulse',
-  Defense:                'fa-solid fa-shield',
-  MagicResistance:        'fa-solid fa-shield-halved',
-  MoveSpeed:              'fa-solid fa-person-running',
-  SkillCooldown:          'fa-solid fa-clock-rotate-left',
-  SkillDamage:            'fa-solid fa-wand-sparkles',
-  FireDamagePercent:      'fa-solid fa-fire',
-  IceDamagePercent:       'fa-solid fa-snowflake',
-  LightningDamagePercent: 'fa-solid fa-bolt',
-  DarkDamagePercent:      'fa-solid fa-moon',
-  HolyDamagePercent:      'fa-solid fa-sun',
-  PoisonDamagePercent:    'fa-solid fa-skull-crossbones',
-  Dodge:                  'fa-solid fa-wind',
-  PenetrationPercent:     'fa-solid fa-arrow-through-heart',
-  LifeSteal:              'fa-solid fa-droplet',
-  GoldGain:               'fa-solid fa-coins',
-  ExpGain:                'fa-solid fa-star',
+  AttackDamage:           'ph ph-sword',
+  AttackSpeed:            'ph ph-lightning',
+  CriticalChance:         'ph ph-crosshair',
+  CriticalDamage:         'ph ph-fire-simple',
+  MaxHP:                  'ph ph-heart',
+  HPRecovery:             'ph ph-heartbeat',
+  Defense:                'ph ph-shield',
+  MagicResistance:        'ph ph-shield-checkered',
+  MoveSpeed:              'ph ph-person-simple-run',
+  SkillCooldown:          'ph ph-clock-counter-clockwise',
+  SkillDamage:            'ph ph-magic-wand',
+  FireDamagePercent:      'ph ph-fire',
+  IceDamagePercent:       'ph ph-snowflake',
+  LightningDamagePercent: 'ph ph-lightning',
+  DarkDamagePercent:      'ph ph-moon',
+  HolyDamagePercent:      'ph ph-sun',
+  PoisonDamagePercent:    'ph ph-skull',
+  Dodge:                  'ph ph-wind',
+  PenetrationPercent:     'ph ph-target',
+  LifeSteal:              'ph ph-drop',
+  GoldGain:               'ph ph-coins',
+  ExpGain:                'ph ph-star',
 }
 
 function passiveFA(stat) {
-  return PASSIVE_FA[stat] || 'fa-solid fa-circle-dot'
+  return PASSIVE_FA[stat] || 'ph ph-dot-outline'
 }
 
 function onPassiveImgError(event) {

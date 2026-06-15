@@ -3,13 +3,13 @@
 
     <!-- ── LOADING ── -->
     <div v-if="auth.isLoading" class="prof-loading">
-      <i class="fa-solid fa-spinner fa-spin"></i> Carregando...
+      <i class="ph ph-circle-notch ph-spin"></i> Carregando...
     </div>
 
     <!-- ── DESLOGADO ── -->
     <div v-else-if="!auth.currentUser" class="prof-auth-wrap">
       <div class="prof-auth-box">
-        <div class="prof-auth-icon"><i class="fa-solid fa-user-circle"></i></div>
+        <div class="prof-auth-icon"><i class="ph ph-user-circle"></i></div>
 
         <!-- Tabs: Entrar / Criar conta -->
         <div class="prof-auth-tabs">
@@ -38,7 +38,7 @@
             :class="{ 'prof-auth-input-error': passConfirm && pass !== passConfirm }"
             @keydown.enter="doRegister" />
           <div v-if="passConfirm && pass !== passConfirm" class="prof-auth-inline-err">
-            <i class="fa-solid fa-circle-exclamation"></i> As senhas não coincidem
+            <i class="ph ph-warning-circle"></i> As senhas não coincidem
           </div>
           <button class="build-btn-share prof-auth-submit" @click="doRegister">Criar conta</button>
         </div>
@@ -46,7 +46,7 @@
         <div class="prof-auth-or">ou</div>
 
         <button class="prof-google-btn" @click="auth.signInGoogle()">
-          <i class="fa-brands fa-google"></i> Entrar com Google
+          <i class="ph ph-google-logo"></i> Entrar com Google
         </button>
 
         <div v-if="auth.authMsg" class="prof-auth-msg" :class="{ ok: auth.authMsgOk }">
@@ -67,7 +67,7 @@
               @error="e => e.target.style.display = 'none'" />
             <div v-else class="prof-avatar-placeholder">{{ nameInitial }}</div>
             <div v-if="editMode" class="prof-avatar-overlay">
-              <i class="fa-solid fa-camera"></i>
+              <i class="ph ph-camera"></i>
             </div>
           </div>
 
@@ -114,18 +114,18 @@
           <div class="prof-header-actions">
             <template v-if="editMode">
               <button class="build-btn-share" @click="doSaveProfile" :disabled="ps.saving">
-                <i v-if="ps.saving" class="fa-solid fa-circle-notch fa-spin"></i>
-                <i v-else class="fa-solid fa-check"></i>
+                <i v-if="ps.saving" class="ph ph-circle-notch ph-spin"></i>
+                <i v-else class="ph ph-check"></i>
                 {{ ps.saving ? 'Salvando...' : 'Salvar' }}
               </button>
               <button class="build-btn-clear" @click="cancelEdit">Cancelar</button>
             </template>
             <template v-else>
               <button class="prof-edit-btn" @click="startEdit">
-                <i class="fa-solid fa-pen-to-square"></i> Editar perfil
+                <i class="ph ph-pencil-simple"></i> Editar perfil
               </button>
               <button class="prof-signout-btn" @click="auth.signOut()">
-                <i class="fa-solid fa-right-from-bracket"></i> Sair
+                <i class="ph ph-sign-out"></i> Sair
               </button>
             </template>
           </div>
@@ -146,15 +146,15 @@
         <div class="prof-section-header">
           <div class="prof-section-title">Builds criadas</div>
           <router-link to="/build/new" class="build-btn-share sm">
-            <i class="fa-solid fa-plus"></i> Nova build
+            <i class="ph ph-plus"></i> Nova build
           </router-link>
         </div>
 
         <div v-if="buildsLoading" class="prof-loading">
-          <i class="fa-solid fa-spinner fa-spin"></i> Carregando builds...
+          <i class="ph ph-circle-notch ph-spin"></i> Carregando builds...
         </div>
         <div v-else-if="!ps.userBuilds.length" class="prof-empty">
-          <i class="fa-solid fa-hammer" style="font-size:32px;color:var(--text-muted);margin-bottom:12px"></i>
+          <i class="ph ph-hammer" style="font-size:32px;color:var(--text-muted);margin-bottom:12px"></i>
           <div style="color:var(--text-muted)">Nenhuma build compartilhada ainda.</div>
         </div>
         <div v-else class="prof-builds-grid">
@@ -202,10 +202,10 @@ function doRegister() {
 
 // ── Social definitions ────────────────────────────────────────────────────
 const SOCIALS = [
-  { key: 'discord',  label: 'Discord',  icon: 'fa-brands fa-discord',  color: '#5865f2', placeholder: 'Usuário do Discord',    urlFn: v => `https://discord.com/users/${v}` },
-  { key: 'twitch',   label: 'Twitch',   icon: 'fa-brands fa-twitch',   color: '#9146ff', placeholder: 'Canal no Twitch',       urlFn: v => `https://twitch.tv/${v}` },
-  { key: 'twitter',  label: 'Twitter/X',icon: 'fa-brands fa-x-twitter',color: '#e7e9ea', placeholder: '@usuário no X',         urlFn: v => `https://x.com/${v.replace('@','')}` },
-  { key: 'youtube',  label: 'YouTube',  icon: 'fa-brands fa-youtube',  color: '#ff0000', placeholder: 'Canal no YouTube',      urlFn: v => v.startsWith('http') ? v : `https://youtube.com/@${v}` },
+  { key: 'discord',  label: 'Discord',  icon: 'ph ph-discord-logo',  color: '#5865f2', placeholder: 'Usuário do Discord',    urlFn: v => `https://discord.com/users/${v}` },
+  { key: 'twitch',   label: 'Twitch',   icon: 'ph ph-twitch-logo',   color: '#9146ff', placeholder: 'Canal no Twitch',       urlFn: v => `https://twitch.tv/${v}` },
+  { key: 'twitter',  label: 'Twitter/X',icon: 'ph ph-x-logo',        color: '#e7e9ea', placeholder: '@usuário no X',         urlFn: v => `https://x.com/${v.replace('@','')}` },
+  { key: 'youtube',  label: 'YouTube',  icon: 'ph ph-youtube-logo',  color: '#ff0000', placeholder: 'Canal no YouTube',      urlFn: v => v.startsWith('http') ? v : `https://youtube.com/@${v}` },
 ]
 
 // ── Profile display ───────────────────────────────────────────────────────

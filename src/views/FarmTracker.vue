@@ -32,13 +32,13 @@
             </select>
 
             <button class="btn-add" @click="addTracker" :disabled="!selectedBox || !selectedStage">
-              <i class="fa-solid fa-plus"></i> Adicionar
+              <i class="ph ph-plus"></i> Adicionar
             </button>
           </div>
 
           <div class="add-tracker-actions">
             <button class="btn-clear-all" @click="clearAll" v-if="store.trackers.length">
-              <i class="fa-solid fa-trash"></i> Limpar tudo
+              <i class="ph ph-trash"></i> Limpar tudo
             </button>
           </div>
         </div>
@@ -46,7 +46,7 @@
         <!-- Lista de trackers -->
         <div id="trackers-list">
           <div v-if="!store.trackers.length" class="empty-state">
-            <i class="fa-duotone fa-solid fa-map-location-dot"></i>
+            <i class="ph ph-map-pin"></i>
             <p>Nenhum stage rastreado ainda</p>
             <span>Adicione um stage acima para começar</span>
           </div>

@@ -4,7 +4,7 @@
     <!-- Profile header (from save or cloud) -->
     <div v-if="live.profile" class="prof-header">
       <div class="prof-id">
-        <div class="prof-avatar"><i class="fa-duotone fa-solid fa-user-astronaut"></i></div>
+        <div class="prof-avatar"><i class="ph ph-user"></i></div>
         <div class="prof-id-text">
           <input
             class="prof-name"
@@ -33,12 +33,12 @@
     <div v-if="live.profile?.stats" class="prof-power">
       <div class="prof-kicker">Power</div>
       <div class="prof-power-grid">
-        <div class="prof-stat"><div class="prof-stat-label"><i class="fa-duotone fa-solid fa-mountain-sun"></i> Maior estágio</div><div class="prof-stat-val">{{ profDecodeStage(live.profile.stats.maxStageKey) }}</div></div>
-        <div class="prof-stat"><div class="prof-stat-label"><i class="fa-duotone fa-solid fa-burst"></i> Dano total</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.totalDamage) }}</div></div>
-        <div class="prof-stat"><div class="prof-stat-label"><i class="fa-duotone fa-solid fa-star"></i> XP total</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.xpGained) }}</div></div>
-        <div class="prof-stat"><div class="prof-stat-label"><i class="fa-duotone fa-solid fa-coins"></i> Ouro atual</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.gold) }}</div></div>
-        <div class="prof-stat exp"><div class="prof-stat-label"><i class="fa-duotone fa-solid fa-skull"></i> Mobs mortos</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.mobsKilled) }}</div></div>
-        <div class="prof-stat exp"><div class="prof-stat-label"><i class="fa-duotone fa-solid fa-flag-checkered"></i> Runs / clears</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.runs) }}</div></div>
+        <div class="prof-stat"><div class="prof-stat-label"><i class="ph ph-mountains"></i> Maior estágio</div><div class="prof-stat-val">{{ profDecodeStage(live.profile.stats.maxStageKey) }}</div></div>
+        <div class="prof-stat"><div class="prof-stat-label"><i class="ph ph-target"></i> Dano total</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.totalDamage) }}</div></div>
+        <div class="prof-stat"><div class="prof-stat-label"><i class="ph ph-star"></i> XP total</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.xpGained) }}</div></div>
+        <div class="prof-stat"><div class="prof-stat-label"><i class="ph ph-coins"></i> Ouro atual</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.gold) }}</div></div>
+        <div class="prof-stat exp"><div class="prof-stat-label"><i class="ph ph-skull"></i> Mobs mortos</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.mobsKilled) }}</div></div>
+        <div class="prof-stat exp"><div class="prof-stat-label"><i class="ph ph-flag-checkered"></i> Runs / clears</div><div class="prof-stat-val">{{ live.liveFmtBig(live.profile.stats.runs) }}</div></div>
         <div class="prof-exp-note" style="grid-column:1/-1">* valor experimental — agregado ainda não 100% confirmado contra a tela do jogo.</div>
       </div>
     </div>
@@ -51,7 +51,7 @@
           <div class="prof-class-top">
             <div class="prof-class-badge">
               <img v-if="PROF_CLASS_GIF[p.cls]" :src="`/assets/${PROF_CLASS_GIF[p.cls]}`" :alt="p.cls" />
-              <i v-else class="fa-duotone fa-solid fa-user-shield"></i>
+              <i v-else class="ph ph-shield-check"></i>
             </div>
             <div>
               <div class="prof-class-name">{{ p.name }}</div>
@@ -67,14 +67,14 @@
       <div class="prof-actions">
         <template v-if="live.bag.length">
           <button class="live-btn ghost sm" @click="openInvModal">
-            <i class="fa-solid fa-treasure-chest"></i> Ver baús
+            <i class="ph ph-vault"></i> Ver baús
             <span class="live-bag-count">({{ live.stash.length }})</span>
           </button>
           <button class="live-btn ghost sm" @click="openRuneModal">
-            <i class="fa-solid fa-khanda"></i> Ver runas
+            <i class="ph ph-sword"></i> Ver runas
           </button>
         </template>
-        <span v-else class="prof-actions-hint"><i class="fa-solid fa-circle-info"></i> Conecte seu save local para acessar o inventário e runas</span>
+        <span v-else class="prof-actions-hint"><i class="ph ph-info"></i> Conecte seu save local para acessar o inventário e runas</span>
       </div>
     </div>
 
@@ -83,8 +83,8 @@
       <div v-if="showInvModal" class="sv-modal-overlay" @click.self="showInvModal = false">
         <div class="sv-modal">
           <div class="sv-modal-header">
-            <div class="sv-modal-title"><i class="fa-solid fa-treasure-chest"></i> Baús</div>
-            <button class="sv-modal-close" @click="showInvModal = false"><i class="fa-solid fa-xmark"></i></button>
+            <div class="sv-modal-title"><i class="ph ph-vault"></i> Baús</div>
+            <button class="sv-modal-close" @click="showInvModal = false"><i class="ph ph-x"></i></button>
           </div>
 
           <!-- Summary -->
@@ -114,7 +114,7 @@
             <div v-for="item in filteredBag" :key="item.k + item.n" class="sv-inv-card">
               <div class="sv-inv-card-icon-wrap">
                 <img v-if="item.ic" :src="`/icons/${item.ic}`" class="sv-inv-card-icon" onerror="this.style.opacity='.2'" />
-                <i v-else class="fa-solid fa-sword sv-inv-card-icon-fb"></i>
+                <i v-else class="ph ph-sword sv-inv-card-icon-fb"></i>
               </div>
               <div class="sv-inv-card-info">
                 <div class="sv-inv-card-name" :title="item.n">{{ item.pt || item.n }}</div>
@@ -137,8 +137,8 @@
       <div v-if="showRuneModal" class="sv-modal-overlay" @click.self="showRuneModal = false">
         <div class="sv-modal">
           <div class="sv-modal-header">
-            <div class="sv-modal-title"><i class="fa-solid fa-khanda"></i> Runas</div>
-            <button class="sv-modal-close" @click="showRuneModal = false"><i class="fa-solid fa-xmark"></i></button>
+            <div class="sv-modal-title"><i class="ph ph-diamond"></i> Runas</div>
+            <button class="sv-modal-close" @click="showRuneModal = false"><i class="ph ph-x"></i></button>
           </div>
 
           <div class="sv-rune-modal-body">
@@ -163,7 +163,7 @@
               <div v-for="rune in filteredRunes" :key="rune.k" class="sv-rune-card"
                 :class="{ maxed: rune.lv >= rune.max && rune.max > 0, 'in-progress': rune.lv > 0 && rune.lv < rune.max, locked: rune.lv === 0 }">
                 <img v-if="rune.ic" :src="`/rune_icons/${rune.ic}.png`" class="sv-rune-icon" onerror="this.style.opacity='.2'" />
-                <i v-else class="fa-solid fa-gem sv-rune-icon-fb"></i>
+                <i v-else class="ph ph-diamond sv-rune-icon-fb"></i>
                 <div class="sv-rune-info">
                   <div class="sv-rune-name" :title="rune.n">{{ rune.n }}</div>
                   <div class="sv-rune-progress">
@@ -182,7 +182,7 @@
 
     <!-- Unsupported notice (mobile / Firefox / Safari) -->
     <div v-if="!live.fssSupported" class="live-unsupported">
-      <i class="fa-solid fa-circle-info"></i>
+      <i class="ph ph-info"></i>
       <div>
         <b>Este aparelho é só pra visualizar.</b>
         A conexão do save ao vivo só funciona no <b>Chrome ou Edge do computador</b> (onde o jogo roda). Aqui você só precisa <b>entrar com sua conta</b> acima para <b>ver ao vivo</b> o que o seu PC está publicando — não é preciso enviar nenhum arquivo.
@@ -192,11 +192,11 @@
     <!-- Connect bar -->
     <div class="live-connect-bar">
       <button v-if="live.fssSupported" class="live-btn primary" @click="live.connect()">
-        <i class="fa-solid fa-link"></i>
+        <i class="ph ph-link"></i>
         {{ live.connected ? 'Conectado' : 'Conectar save ao vivo' }}
       </button>
       <label class="live-btn ghost" title="Carregar um arquivo .es3 manualmente (sem tempo real)">
-        <i class="fa-solid fa-upload"></i> Enviar .es3
+        <i class="ph ph-upload-simple"></i> Enviar .es3
         <input type="file" accept=".es3" style="display:none" @change="onFileInput" />
       </label>
       <div class="live-status">
@@ -204,7 +204,7 @@
         {{ live.statusText }}
       </div>
       <button v-if="live.connected" class="live-btn ghost" style="margin-left:auto" @click="live.disconnect()">
-        <i class="fa-solid fa-plug-circle-xmark"></i> Desconectar
+        <i class="ph ph-plugs-connected"></i> Desconectar
       </button>
     </div>
 
@@ -212,12 +212,12 @@
     <div v-if="live.connected" class="live-dash">
       <div class="live-cards">
         <div class="live-card xp">
-          <div class="live-card-label"><i class="fa-duotone fa-solid fa-star"></i> XP / hora</div>
+          <div class="live-card-label"><i class="ph ph-star"></i> XP / hora</div>
           <div class="live-card-val">{{ live.xpH != null ? live.liveFmtBig(live.xpH) : '—' }}</div>
           <div class="live-card-sub">{{ live.xpTs ? 'última: ' + new Date(live.xpTs).toLocaleTimeString('pt-BR') : 'aguardando mudança…' }}</div>
         </div>
         <div class="live-card gold">
-          <div class="live-card-label"><i class="fa-duotone fa-solid fa-coins"></i> Ouro / hora</div>
+          <div class="live-card-label"><i class="ph ph-coins"></i> Ouro / hora</div>
           <div class="live-card-val">{{ live.goldH != null ? live.liveFmtBig(live.goldH) : '—' }}</div>
           <div class="live-card-sub">{{ live.goldTs ? 'última: ' + new Date(live.goldTs).toLocaleTimeString('pt-BR') : 'aguardando mudança…' }}</div>
         </div>
@@ -232,20 +232,20 @@
           <div><span>Atualizações</span><b>{{ live.session.ticks }}</b></div>
         </div>
         <button class="live-btn ghost sm" @click="live.resetSession()">
-          <i class="fa-solid fa-rotate-left"></i> Zerar sessão
+          <i class="ph ph-arrow-counter-clockwise"></i> Zerar sessão
         </button>
       </div>
 
       <div class="live-extra">
         <div class="live-inv">
-          <div class="live-kicker"><i class="fa-brands fa-steam"></i> Valor do inventário</div>
+          <div class="live-kicker"><i class="ph ph-steam-logo"></i> Valor do inventário</div>
           <div class="live-inv-val">
             {{ live.invCents != null ? (live.invCents > 0 ? 'R$ ' + fmtBrl(live.invCents) : '—') : '—' }}
           </div>
           <div class="live-inv-sub">{{ live.invCount != null ? `${live.invPriced}/${live.invCount} itens precificados` : '' }}</div>
         </div>
         <div class="live-map">
-          <div class="live-kicker"><i class="fa-duotone fa-solid fa-map-location-dot"></i> Estágio atual</div>
+          <div class="live-kicker"><i class="ph ph-map-pin"></i> Estágio atual</div>
           <div class="live-map-val">{{ live.stage }}</div>
           <div class="live-inv-sub">{{ live.goldNow ? 'Ouro total: ' + live.goldNow.toLocaleString('pt-BR') : '' }}</div>
         </div>
@@ -254,13 +254,13 @@
       <!-- Bag (inventory icons) -->
       <div class="live-bag">
         <div class="live-kicker">
-          <i class="fa-solid fa-backpack"></i> Inventário
+          <i class="ph ph-backpack"></i> Inventário
           <span v-if="live.bag.length" class="live-bag-count">({{ live.bag.length }})</span>
         </div>
         <div class="live-bag-grid">
           <div v-if="!live.bag.length" class="live-bag-reconnect">
-            <span><i class="fa-solid fa-circle-info"></i> Conecte o save para ver o inventário</span>
-            <button class="live-btn ghost sm" @click="live.connect()"><i class="fa-solid fa-link"></i> Reconectar save</button>
+            <span><i class="ph ph-info"></i> Conecte o save para ver o inventário</span>
+            <button class="live-btn ghost sm" @click="live.connect()"><i class="ph ph-link"></i> Reconectar save</button>
           </div>
           <div
             v-for="item in live.bag"
@@ -270,7 +270,7 @@
             :data-tip="`${item.n}${item.g ? ' · ' + (SV_GRADE_PT[item.g] || item.g) : ''}`"
           >
             <img v-if="item.ic" :src="`/icons/${item.ic}`" :alt="item.n" @error="onBagImgError($event)" />
-            <div v-else class="live-bag-ic"><i class="fa-solid fa-sword"></i></div>
+            <div v-else class="live-bag-ic"><i class="ph ph-sword"></i></div>
           </div>
         </div>
       </div>
@@ -291,26 +291,26 @@
 
     <!-- How-it-works (shown when not connected) -->
     <div v-if="!live.connected" class="live-intro">
-      <h2><i class="fa-duotone fa-solid fa-wave-pulse"></i> Como funciona o acompanhamento ao vivo</h2>
+      <h2><i class="ph ph-pulse"></i> Como funciona o acompanhamento ao vivo</h2>
       <p>Veja seu <b>XP/hora</b>, <b>Ouro/hora</b> e os ganhos da sessão em tempo real — e acompanhe do celular onde você estiver. É <b>somente leitura</b> do save: não altera nada no jogo, sem risco de ban.</p>
       <div class="live-how">
         <div class="live-how-step">
-          <div class="live-how-ic"><i class="fa-solid fa-desktop"></i></div>
+          <div class="live-how-ic"><i class="ph ph-desktop"></i></div>
           <div class="live-how-txt">
             <b>1. No computador <span class="live-how-tag">onde o jogo roda</span></b>
             <span>Entre com sua conta, clique em <b>"Conectar save ao vivo"</b> e selecione o arquivo <code>SaveFile_Live.es3</code> — só na primeira vez. Depois é só <b>deixar o jogo aberto</b> e <b>esta aba do Chrome aberta</b>.</span>
-            <span class="live-how-note"><i class="fa-brands fa-chrome"></i> Precisa ser <b>Chrome ou Edge no computador</b>.</span>
+            <span class="live-how-note"><i class="ph ph-browser"></i> Precisa ser <b>Chrome ou Edge no computador</b>.</span>
           </div>
         </div>
         <div class="live-how-step">
-          <div class="live-how-ic"><i class="fa-solid fa-mobile-screen-button"></i></div>
+          <div class="live-how-ic"><i class="ph ph-device-mobile"></i></div>
           <div class="live-how-txt">
             <b>2. No celular <span class="live-how-tag">ou qualquer aparelho</span></b>
             <span>Abra este site, entre com <b>a mesma conta</b> e pronto — o perfil e o farm aparecem ao vivo. <b>Não precisa enviar save nenhum</b> aqui.</span>
           </div>
         </div>
       </div>
-      <p class="live-intro-warn"><i class="fa-solid fa-circle-info"></i> Enquanto o PC estiver com o jogo + a aba do Chrome abertos, o celular atualiza sozinho.</p>
+      <p class="live-intro-warn"><i class="ph ph-info"></i> Enquanto o PC estiver com o jogo + a aba do Chrome abertos, o celular atualiza sozinho.</p>
     </div>
 
   </div>
@@ -374,7 +374,7 @@ function fmtBrl(cents) {
 }
 
 function onBagImgError(e) {
-  e.target.parentElement.innerHTML = '<i class="fa-solid fa-sword live-bag-ic"></i>'
+  e.target.parentElement.innerHTML = '<i class="ph ph-sword live-bag-ic"></i>'
 }
 
 async function onFileInput(e) {

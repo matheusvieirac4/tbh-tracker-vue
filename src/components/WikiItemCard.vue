@@ -11,7 +11,7 @@
           @error="imgError = true"
         />
         <div class="wcard-icon-placeholder" v-if="!iconUrl || imgError">
-          <i class="fa-solid fa-image"></i>
+          <i class="ph ph-image"></i>
         </div>
       </div>
       <div class="wcard-header">

@@ -4,10 +4,10 @@
     <!-- Setas de ordenação -->
     <div class="order-btns">
       <button class="btn-order" @click="$emit('move', tracker.id, -1)" title="Mover para cima">
-        <i class="fa-solid fa-chevron-up"></i>
+        <i class="ph ph-caret-up"></i>
       </button>
       <button class="btn-order" @click="$emit('move', tracker.id, 1)" title="Mover para baixo">
-        <i class="fa-solid fa-chevron-down"></i>
+        <i class="ph ph-caret-down"></i>
       </button>
     </div>
 
@@ -18,16 +18,16 @@
         <span class="badge" :class="badgeClass">{{ difficulty }}</span>
         <!-- Pill de estado -->
         <span v-if="isCooldown" class="state-pill pill-cooldown">
-          <i class="fa-solid fa-hourglass-half" style="margin-right:4px;font-size:9px;"></i>{{ timeDisplay }}
+          <i class="ph ph-hourglass-medium" style="margin-right:4px;font-size:9px;"></i>{{ timeDisplay }}
         </span>
         <span v-else-if="tracker.droppedAt" class="state-pill pill-ready">
-          <i class="fa-solid fa-circle-check" style="margin-right:4px;font-size:9px;"></i>Pronto
+          <i class="ph ph-check-circle" style="margin-right:4px;font-size:9px;"></i>Pronto
         </span>
         <span v-else class="state-pill pill-waiting">Aguardando</span>
       </div>
 
       <div class="tracker-stage">
-        <i class="fa-duotone fa-solid fa-location-dot" style="margin-right:5px;opacity:0.6;"></i>{{ tracker.stage }}
+        <i class="ph ph-map-pin" style="margin-right:5px;opacity:0.6;"></i>{{ tracker.stage }}
       </div>
 
       <div class="progress-track">
@@ -43,13 +43,13 @@
 
     <!-- CTA: Coletar drop (ready) -->
     <button v-if="state === 'ready'" class="btn-drop ready" @click="$emit('registerDrop', tracker.id)">
-      <i class="fa-duotone fa-solid fa-box-open"></i>
+      <i class="ph ph-package"></i>
       Coletar drop
     </button>
 
     <!-- CTA: Registrar drop (waiting) -->
     <button v-else-if="state === 'waiting'" class="btn-drop waiting" @click="$emit('registerDrop', tracker.id)">
-      <i class="fa-duotone fa-solid fa-hand-point-up"></i>
+      <i class="ph ph-hand-pointing"></i>
       Registrar drop
     </button>
 
@@ -60,12 +60,12 @@
       @click="$emit('reset', tracker.id)"
       title="Resetar cooldown"
     >
-      <i class="fa-solid fa-rotate-left"></i>
+      <i class="ph ph-arrow-counter-clockwise"></i>
     </button>
 
     <!-- Remover -->
     <button class="btn-remove" @click="$emit('remove', tracker.id)" title="Remover">
-      <i class="fa-solid fa-xmark"></i>
+      <i class="ph ph-x"></i>
     </button>
   </div>
 </template>

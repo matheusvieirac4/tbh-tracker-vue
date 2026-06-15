@@ -1,16 +1,16 @@
 <template>
   <div class="page-content">
     <div v-if="loading" class="build-loading" style="padding:80px 0;justify-content:center">
-      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <i class="ph ph-circle-notch ph-spin"></i>
       <span>Carregando build...</span>
     </div>
 
     <div v-else-if="error" class="shared-error">
-      <i class="fa-solid fa-circle-exclamation"></i>
+      <i class="ph ph-warning-circle"></i>
       <div class="shared-error-title">Build não encontrada</div>
       <div class="shared-error-sub">Este link pode ter expirado ou a build não existe.</div>
       <button class="build-btn-share" @click="$router.push('/build/new')">
-        <i class="fa-solid fa-wand-sparkles"></i> Criar minha build
+        <i class="ph ph-magic-wand"></i> Criar minha build
       </button>
     </div>
 
@@ -18,14 +18,14 @@
       <!-- Header banner -->
       <div class="shared-header">
         <div class="shared-header-info">
-          <i class="fa-solid fa-eye"></i>
+          <i class="ph ph-eye"></i>
           <div>
             <div class="shared-header-name">{{ buildName }}</div>
             <div class="shared-header-sub">Build compartilhada · somente leitura</div>
           </div>
         </div>
         <button class="build-btn-share" @click="$router.push('/build/new')">
-          <i class="fa-solid fa-wand-sparkles"></i> Criar minha build
+          <i class="ph ph-magic-wand"></i> Criar minha build
         </button>
       </div>
 
@@ -62,14 +62,14 @@
                 <div class="build-slot-header" style="cursor:default">
                   <div class="build-slot-icon-wrap">
                     <img v-if="bs.slots[slotId] && itemIconForSlot(slotId)" :src="`/icons/${itemIconForSlot(slotId)}`" class="build-slot-item-img" onerror="this.style.opacity=0" />
-                    <i v-else :class="`fa-solid ${icon} build-slot-fa-icon`"></i>
+                    <i v-else :class="`ph ph-${icon}`" class="build-slot-fa-icon"></i>
                   </div>
                   <div class="build-slot-info">
                     <span class="build-slot-label">{{ label }}</span>
                     <span v-if="bs.slots[slotId]" class="build-slot-item-name" :style="{ color: gradeColor(slotId) }">{{ itemNameForSlot(slotId) }}</span>
                     <span v-else class="build-slot-empty">vazio</span>
                   </div>
-                  <i class="fa-solid fa-chevron-right build-slot-arrow" style="opacity:0.2"></i>
+                  <i class="ph ph-caret-right build-slot-arrow" style="opacity:0.2"></i>
                 </div>
                 <!-- Sockets read-only -->
                 <div v-if="bs.slots[slotId]" class="build-enchant-row">
@@ -84,7 +84,7 @@
                         <template v-if="bs.enchants[`${slotId}:${socketType}:${n-1}`]">
                           <img :src="`/icons/${enchantIcon(bs.enchants[`${slotId}:${socketType}:${n-1}`].key)}`" class="socket-ench-img" onerror="this.style.display='none'" />
                         </template>
-                        <i v-else :class="`fa-solid ${SOCKET_ICON[socketType]}`"></i>
+                        <i v-else :class="`ph ${SOCKET_ICON[socketType]}`"></i>
                       </div>
                     </template>
                   </template>
@@ -107,7 +107,7 @@
                 </div>
               </template>
               <div v-else class="build-stats-empty">
-                <i class="fa-solid fa-chart-simple"></i>
+                <i class="ph ph-chart-bar"></i>
                 <span>Nenhum item equipado</span>
               </div>
             </div>

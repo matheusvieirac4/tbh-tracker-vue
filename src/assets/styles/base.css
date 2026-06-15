@@ -129,8 +129,8 @@
     background: var(--bg2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px 20px;
-    margin-bottom: 20px;
+    padding: var(--sp-5) var(--sp-6);
+    margin-bottom: var(--sp-6);
   }
 
   .add-panel-title {
@@ -280,7 +280,7 @@
   .order-btns {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--sp-1);
     flex-shrink: 0;
   }
 
@@ -564,8 +564,8 @@
   .empty-state p { font-size: 15px; }
   .empty-state span { font-size: 13px; font-family: var(--font-mono); }
 
-  /* Cooldown indicator ring on button */
-  .btn-drop .fa-circle-notch { animation: spin 1.2s linear infinite; }
+  /* Phosphor spin helper */
+  .ph-spin { animation: spin 1.2s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* Responsive */

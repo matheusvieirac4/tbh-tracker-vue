@@ -3,11 +3,11 @@
 
     <!-- Loading / error -->
     <div v-if="fo.loading" class="wiki-loading-state">
-      <i class="fa-solid fa-circle-notch"></i>
+      <i class="ph ph-circle-notch ph-spin"></i>
       Carregando farm_stages.json...
     </div>
     <div v-else-if="fo.loadError" class="wiki-loading-state">
-      <i class="fa-solid fa-triangle-exclamation" style="color:var(--accent);animation:none"></i>
+      <i class="ph ph-warning" style="color:var(--accent)"></i>
       Falha ao carregar farm_stages.json
     </div>
 
@@ -48,7 +48,7 @@
                 @click="fo.applyRuneBonus('exp')"
                 title="Aplicar bônus das runas"
               >
-                <i class="fa-duotone fa-solid fa-khanda"></i>
+                <i class="ph ph-sword"></i>
                 {{ fo.runeHintExp.applied ? `inclui +${fo.runeHintExp.pct}% das runas` : `runas: +${fo.runeHintExp.pct}% · aplicar` }}
               </span>
             </label>
@@ -70,7 +70,7 @@
                 @click="fo.applyRuneBonus('gold')"
                 title="Aplicar bônus das runas"
               >
-                <i class="fa-duotone fa-solid fa-khanda"></i>
+                <i class="ph ph-sword"></i>
                 {{ fo.runeHintGold.applied ? `inclui +${fo.runeHintGold.pct}% das runas` : `runas: +${fo.runeHintGold.pct}% · aplicar` }}
               </span>
             </label>
@@ -81,12 +81,12 @@
                   class="fo-toggle-btn"
                   :class="{ active: fo.mode === 'exp' }"
                   @click="fo.mode = 'exp'; fo.saveState()"
-                ><i class="fa-solid fa-star"></i> EXP</button>
+                ><i class="ph ph-star"></i> EXP</button>
                 <button
                   class="fo-toggle-btn"
                   :class="{ active: fo.mode === 'gold' }"
                   @click="fo.mode = 'gold'; fo.saveState()"
-                ><i class="fa-solid fa-coins"></i> Ouro</button>
+                ><i class="ph ph-coins"></i> Ouro</button>
               </div>
             </div>
           </div>
@@ -227,7 +227,7 @@
         <div class="fo-output-col">
           <!-- Awaiting calibration -->
           <div v-if="!fo.hasCalib" class="fo-awaiting">
-            <i class="fa-solid fa-stopwatch fa-2x"></i>
+            <i class="ph ph-timer" style="font-size:2em"></i>
             <p>Adicione os tempos do Piso e Teto para ver o ranking personalizado</p>
           </div>
 
@@ -265,7 +265,7 @@
 
             <!-- Rune flat bonus badge -->
             <div v-if="fo.runeFlatBadge" class="fo-rune-gold-badge">
-              <i class="fa-duotone fa-solid fa-khanda" style="font-size:13px"></i>
+              <i class="ph ph-sword" style="font-size:13px"></i>
               <span>Bônus de runas incluído: {{ fo.runeFlatBadge }}</span>
             </div>
           </template>

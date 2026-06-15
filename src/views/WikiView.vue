@@ -4,13 +4,13 @@
 
       <!-- Loading state -->
       <div v-if="wiki.loading" class="wiki-loading-state">
-        <i class="fa-solid fa-circle-notch"></i>
+        <i class="ph ph-circle-notch ph-spin"></i>
         Loading wiki data...
       </div>
 
       <!-- Error state -->
       <div v-else-if="wiki.loadError" class="wiki-loading-state">
-        <i class="fa-solid fa-triangle-exclamation" style="color:var(--accent);animation:none"></i>
+        <i class="ph ph-warning" style="color:var(--accent)"></i>
         Failed to load wiki_data.json
       </div>
 

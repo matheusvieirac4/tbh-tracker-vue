@@ -8,10 +8,10 @@
       </div>
       <div class="bl-header-actions">
         <button class="build-btn-clear" @click="showImport = true">
-          <i class="fa-solid fa-file-import"></i> Importar do save
+          <i class="ph ph-file-arrow-up"></i> Importar do save
         </button>
         <button class="build-btn-share" @click="showNewBuild = true">
-          <i class="fa-solid fa-plus"></i> Nova build
+          <i class="ph ph-plus"></i> Nova build
         </button>
       </div>
     </div>
@@ -19,21 +19,21 @@
     <!-- Modal: escolher tipo de build -->
     <div v-if="showNewBuild" class="modal-overlay" @click.self="showNewBuild = false">
       <div class="modal-box build-type-modal">
-        <button class="build-modal-close" @click="showNewBuild = false"><i class="fa-solid fa-xmark"></i></button>
-        <div class="build-create-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <button class="build-modal-close" @click="showNewBuild = false"><i class="ph ph-x"></i></button>
+        <div class="build-create-icon"><i class="ph ph-shield-checkered"></i></div>
         <div class="build-create-title">Nova Build</div>
         <div class="build-create-sub">Escolha o estilo da build que deseja criar.</div>
         <div class="build-type-cards">
           <button class="build-type-card" @click="createBuild('solo')">
             <div class="build-type-card-icon">
-              <i class="fa-solid fa-user"></i>
+              <i class="ph ph-user"></i>
             </div>
             <div class="build-type-card-title">1 Herói</div>
             <div class="build-type-card-sub">Build focada em um único personagem, com gear e encantamentos específicos.</div>
           </button>
           <button class="build-type-card" @click="createBuild('party')">
             <div class="build-type-card-icon">
-              <i class="fa-solid fa-users"></i>
+              <i class="ph ph-users"></i>
             </div>
             <div class="build-type-card-title">Party (3 Heróis)</div>
             <div class="build-type-card-sub">Configure o gear completo de todos os 3 heróis da sua party.</div>
@@ -65,16 +65,16 @@
 
     <!-- Loading -->
     <div v-if="loading" class="bl-loading">
-      <i class="fa-solid fa-circle-notch fa-spin"></i>
+      <i class="ph ph-circle-notch ph-spin"></i>
       <span>Carregando builds...</span>
     </div>
 
     <!-- Empty -->
     <div v-else-if="filtered.length === 0" class="bl-empty">
-      <i class="fa-solid fa-ghost"></i>
+      <i class="ph ph-ghost"></i>
       <div>Nenhuma build encontrada.</div>
       <button class="build-btn-share" style="margin-top:12px" @click="showNewBuild = true">
-        <i class="fa-solid fa-plus"></i> Criar a primeira
+        <i class="ph ph-plus"></i> Criar a primeira
       </button>
     </div>
 
@@ -104,7 +104,7 @@
         <div class="bl-card-body">
           <div class="bl-card-name">
             {{ b.name }}
-            <span v-if="b.mode === 'party'" class="bl-party-badge"><i class="fa-solid fa-users"></i> Party</span>
+            <span v-if="b.mode === 'party'" class="bl-party-badge"><i class="ph ph-users"></i> Party</span>
           </div>
           <div class="bl-card-meta">
             <span class="bl-class-tag">{{ b.mode === 'party' ? '3 heróis' : (BUILD_CLASS_PT[b.heroName] || b.heroName) }}</span>
@@ -120,7 +120,7 @@
             />
           </div>
         </div>
-        <i class="fa-solid fa-chevron-right bl-card-arrow"></i>
+        <i class="ph ph-caret-right bl-card-arrow"></i>
       </div>
     </div>
   </div>

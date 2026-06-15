@@ -15,24 +15,24 @@
         <button class="guide-tb-btn" :class="{ active: editor.isActive('heading', { level: 2 }) }" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()">H2</button>
         <button class="guide-tb-btn" :class="{ active: editor.isActive('heading', { level: 3 }) }" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()">H3</button>
         <div class="guide-tb-sep"></div>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('bulletList') }"  @click="editor.chain().focus().toggleBulletList().run()"><i class="fa-solid fa-list-ul"></i></button>
-        <button class="guide-tb-btn" :class="{ active: editor.isActive('orderedList') }" @click="editor.chain().focus().toggleOrderedList().run()"><i class="fa-solid fa-list-ol"></i></button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('bulletList') }"  @click="editor.chain().focus().toggleBulletList().run()"><i class="ph ph-list-bullets"></i></button>
+        <button class="guide-tb-btn" :class="{ active: editor.isActive('orderedList') }" @click="editor.chain().focus().toggleOrderedList().run()"><i class="ph ph-list-numbers"></i></button>
         <div class="guide-tb-sep"></div>
-        <button class="guide-tb-btn" @click="editor.chain().focus().undo().run()" :disabled="!editor.can().undo()"><i class="fa-solid fa-rotate-left"></i></button>
-        <button class="guide-tb-btn" @click="editor.chain().focus().redo().run()" :disabled="!editor.can().redo()"><i class="fa-solid fa-rotate-right"></i></button>
+        <button class="guide-tb-btn" @click="editor.chain().focus().undo().run()" :disabled="!editor.can().undo()"><i class="ph ph-arrow-counter-clockwise"></i></button>
+        <button class="guide-tb-btn" @click="editor.chain().focus().redo().run()" :disabled="!editor.can().redo()"><i class="ph ph-arrow-clockwise"></i></button>
       </div>
 
       <EditorContent class="build-guide-content" :editor="editor" />
 
       <div class="build-guide-footer">
-        <span class="build-guide-hint"><i class="fa-solid fa-at"></i> Digite @ para mencionar uma skill, item ou encantamento</span>
+        <span class="build-guide-hint"><i class="ph ph-at"></i> Digite @ para mencionar uma skill, item ou encantamento</span>
         <span class="build-guide-count" :class="{ warn: charCount > 3800 }">{{ charCount }}/4000</span>
       </div>
     </div>
 
     <!-- YouTube section -->
     <div class="build-guide-yt-section">
-      <div class="build-guide-yt-label"><i class="fa-brands fa-youtube"></i> Vídeo da Build</div>
+      <div class="build-guide-yt-label"><i class="ph ph-youtube-logo" style="color:#ff0000"></i> Vídeo da Build</div>
       <div class="build-guide-yt-input-row">
         <input
           v-model="ytInput"
@@ -41,7 +41,7 @@
           @input="onYtInput"
         />
         <button v-if="ytInput" class="build-guide-yt-clear" @click="clearYt" title="Remover vídeo">
-          <i class="fa-solid fa-xmark"></i>
+          <i class="ph ph-x"></i>
         </button>
       </div>
       <div v-if="ytEmbedId" class="build-guide-yt-embed">
@@ -53,7 +53,7 @@
         ></iframe>
       </div>
       <div v-else-if="ytInput && !ytEmbedId" class="build-guide-yt-invalid">
-        <i class="fa-solid fa-circle-exclamation"></i> Link inválido
+        <i class="ph ph-warning-circle"></i> Link inválido
       </div>
     </div>
 
@@ -72,7 +72,7 @@
           @mousedown.prevent="commitMention(item)"
         >
           <img v-if="item.img" :src="item.img" class="guide-mention-img" onerror="this.style.display='none'" />
-          <i v-else :class="item.icon || 'fa-solid fa-circle-dot'" class="guide-mention-icon"></i>
+          <i v-else :class="item.icon || 'ph ph-dot-outline'" class="guide-mention-icon"></i>
           <div>
             <div class="guide-mention-name">{{ item.label }}</div>
             <div class="guide-mention-sub">{{ item.sub }}</div>
@@ -149,7 +149,7 @@ function buildMentionItems(query) {
     const label = BUILD_CLASS_PT[name] || name
     if (!q || label.toLowerCase().includes(q))
       results.push({ id: `hero_${key}`, label, sub: 'Herói',
-        img: `/assets/${BUILD_CLASS_GIF[name]}`, icon: 'fa-solid fa-user' })
+        img: `/assets/${BUILD_CLASS_GIF[name]}`, icon: 'ph ph-user' })
   })
 
   // Skills (active + passive) from current hero
@@ -160,12 +160,12 @@ function buildMentionItems(query) {
         const label = node.activeSkill.namePtBr || node.activeSkill.key
         if (!q || label.toLowerCase().includes(q))
           results.push({ id: `skill_${node.key}`, label, sub: 'Skill ativa',
-            img: `/skills/${node.activeSkill.icon}.png`, icon: 'fa-solid fa-bolt' })
+            img: `/skills/${node.activeSkill.icon}.png`, icon: 'ph ph-lightning' })
       } else {
         const label = node.passive.namePtBr || node.key
         if (!q || label.toLowerCase().includes(q))
           results.push({ id: `passive_${node.key}`, label, sub: 'Passiva',
-            img: `/passives/Passive_${node.passive.stat}.png`, icon: 'fa-solid fa-circle-dot' })
+            img: `/passives/Passive_${node.passive.stat}.png`, icon: 'ph ph-dot-outline' })
       }
     })
   })
@@ -178,7 +178,7 @@ function buildMentionItems(query) {
     const label = item.namePtBr || item.name || String(itemKey)
     if (!q || label.toLowerCase().includes(q))
       results.push({ id: `item_${itemKey}`, label, sub: 'Item equipado',
-        img: item.icon ? `/icons/${item.icon}` : null, icon: 'fa-solid fa-shield-halved' })
+        img: item.icon ? `/icons/${item.icon}` : null, icon: 'ph ph-shield-checkered' })
   })
 
   // Enchants: decorations, engravings, inscriptions
@@ -188,7 +188,7 @@ function buildMentionItems(query) {
     if (q && !enc.name.toLowerCase().includes(q)) return
     results.push({ id: `enc_${enc.key}`, label: enc.name,
       sub: subLabels[enc.category] || 'Encantamento',
-      img: enc.icon ? `/icons/${enc.icon}` : null, icon: 'fa-solid fa-gem' })
+      img: enc.icon ? `/icons/${enc.icon}` : null, icon: 'ph ph-diamond' })
   })
 
   return results.slice(0, 10)

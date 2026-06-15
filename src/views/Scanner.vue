@@ -6,7 +6,7 @@
 
     <!-- Loading OpenCV -->
     <div v-if="!sc.cvReady" class="wiki-loading-state">
-      <i class="fa-solid fa-circle-notch"></i>
+      <i class="ph ph-circle-notch ph-spin"></i>
       Carregando engine de visão computacional...
     </div>
 
@@ -26,14 +26,14 @@
             @click="fileInput.click()"
           >
             <input ref="fileInput" type="file" accept="image/*" style="display:none" @change="onFileInput" />
-            <i class="fa-duotone fa-solid fa-image upload-icon"></i>
+            <i class="ph ph-image upload-icon"></i>
             <div class="upload-title">Arraste um screenshot do inventário</div>
             <div class="upload-hint">ou clique para selecionar · Ctrl+V para colar</div>
           </div>
 
           <!-- Último scan banner (sem imagem carregada, mas com itens salvos) -->
           <div v-if="!uploadImg && sc.scanItems.length" class="last-scan-banner">
-            <i class="fa-solid fa-clock-rotate-left"></i>
+            <i class="ph ph-clock-counter-clockwise"></i>
             <div class="last-scan-info">
               <span class="last-scan-title">Último scan realizado</span>
               <span class="last-scan-meta">
@@ -44,7 +44,7 @@
               </span>
             </div>
             <button class="btn-clear-scan" @click.stop="confirmClear()">
-              <i class="fa-solid fa-trash-can"></i> Limpar
+              <i class="ph ph-trash"></i> Limpar
             </button>
           </div>
 
@@ -54,26 +54,26 @@
             <div class="upload-preview-bar">
               <span>{{ previewName }}</span>
               <button @click="clearUpload()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px;font-family:var(--font-mono);">
-                <i class="fa-solid fa-xmark"></i> Remover
+                <i class="ph ph-x"></i> Remover
               </button>
             </div>
           </div>
 
           <!-- Scan button -->
           <button class="btn-scan" :disabled="!uploadImg || sc.scanning" @click="doScan()">
-            <i class="fa-duotone fa-solid fa-magnifying-glass"></i>
+            <i class="ph ph-magnifying-glass"></i>
             {{ sc.scanning ? 'Analisando...' : 'Analisar inventário' }}
           </button>
 
           <!-- Status bar -->
           <div v-if="sc.statusVisible" class="scan-status" style="display:flex">
-            <i class="fa-solid fa-circle-notch" style="animation:spin 1s linear infinite"></i>
+            <i class="ph ph-circle-notch ph-spin"></i>
             <span>{{ sc.statusMsg }}</span>
           </div>
 
           <!-- Scan error / empty -->
           <div v-if="scanMsg" class="scan-status" style="display:flex;color:var(--accent)">
-            <i class="fa-solid fa-circle-question"></i>
+            <i class="ph ph-question"></i>
             <span>{{ scanMsg }}</span>
           </div>
 
@@ -86,7 +86,7 @@
                 <div class="scan-summary-sub">$ {{ sc.totalUSD.toFixed(2) }} USD · {{ sc.scanItems.length }} iten(s)</div>
               </div>
               <button class="btn-clear-all" @click="confirmClear()">
-                <i class="fa-solid fa-trash-can"></i> Limpar scan
+                <i class="ph ph-trash"></i> Limpar scan
               </button>
             </div>
 
@@ -102,13 +102,13 @@
               >
                 <span class="scan-rarity-count">{{ r.count }}</span>
                 <span class="scan-rarity-label">{{ r.name }}</span>
-                <i v-if="rarityFilter === r.name" class="fa-solid fa-xmark" style="font-size:9px;margin-left:2px"></i>
+                <i v-if="rarityFilter === r.name" class="ph ph-x" style="font-size:9px;margin-left:2px"></i>
               </div>
             </div>
 
             <!-- Most valuable -->
             <div v-if="topItem" class="scan-top-item">
-              <span class="scan-top-label"><i class="fa-solid fa-trophy"></i> Mais valioso</span>
+              <span class="scan-top-label"><i class="ph ph-trophy"></i> Mais valioso</span>
               <div class="scan-top-info">
                 <img v-if="topItem.file" :src="`/icons/${topItem.file}`" class="scan-top-img" @error="$event.target.style.display='none'" />
                 <a
@@ -128,7 +128,7 @@
               <template v-if="rarityFilter"> · {{ filteredItems.length }} {{ rarityFilter }}</template>
             </span>
             <button v-if="rarityFilter" @click="rarityFilter = null" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:11px;font-family:var(--font-mono)">
-              <i class="fa-solid fa-xmark"></i> limpar filtro
+              <i class="ph ph-x"></i> limpar filtro
             </button>
           </div>
 
@@ -136,7 +136,7 @@
           <div class="item-card" v-for="item in filteredItems" :key="item.id" :data-id="item.id">
             <div class="item-img-wrap">
               <img v-if="item.file" class="item-img" :src="`/icons/${item.file}`" :alt="item.name" @error="$event.target.style.display='none'" />
-              <i v-else class="fa-solid fa-box item-img-fallback"></i>
+              <i v-else class="ph ph-cube item-img-fallback"></i>
             </div>
             <div class="item-info">
               <div class="item-name" :title="item.name">{{ item.name }}</div>
@@ -156,10 +156,10 @@
                 <div v-if="item.priceBRL" class="item-price-brl">Último listado: {{ item.priceBRL }}</div>
                 <div v-if="item.priceUSD" class="item-price-usd">{{ item.priceUSD }}</div>
               </template>
-              <div v-else class="item-price-unlisted"><i class="fa-solid fa-tag"></i> Sem listagem ativa</div>
+              <div v-else class="item-price-unlisted"><i class="ph ph-tag"></i> Sem listagem ativa</div>
             </div>
-            <button class="btn-item-edit"   @click="openEdit(item)" title="Editar"><i class="fa-solid fa-pen"></i></button>
-            <button class="btn-item-remove" @click="sc.removeItem(item.id)" title="Remover"><i class="fa-solid fa-xmark"></i></button>
+            <button class="btn-item-edit"   @click="openEdit(item)" title="Editar"><i class="ph ph-pencil-simple"></i></button>
+            <button class="btn-item-remove" @click="sc.removeItem(item.id)" title="Remover"><i class="ph ph-x"></i></button>
           </div>
 
           <!-- Manual add -->
@@ -179,7 +179,7 @@
               </datalist>
               <input class="manual-qty" v-model.number="manualQty" type="number" min="1" max="9999" />
               <button class="btn-manual-add" @click="doAddManual()">
-                <i class="fa-solid fa-plus"></i> Adicionar
+                <i class="ph ph-plus"></i> Adicionar
               </button>
             </div>
           </div>
@@ -204,12 +204,12 @@
     <!-- Confirm modal -->
     <div v-if="confirmMsg" class="item-edit-overlay" @click.self="confirmMsg = null; confirmCb = null">
       <div class="item-edit-box">
-        <div class="item-edit-title"><i class="fa-solid fa-triangle-exclamation" style="color:var(--accent)"></i> Confirmação</div>
+        <div class="item-edit-title"><i class="ph ph-warning" style="color:var(--accent)"></i> Confirmação</div>
         <p style="font-size:13px;color:var(--text-muted);margin:0">{{ confirmMsg }}</p>
         <div class="item-edit-actions">
           <button class="btn-edit-cancel" @click="confirmMsg = null; confirmCb = null">Cancelar</button>
           <button class="btn-edit-save" style="background:var(--accent)" @click="confirmCb?.(); confirmMsg = null; confirmCb = null">
-            <i class="fa-solid fa-trash-can"></i> Limpar
+            <i class="ph ph-trash"></i> Limpar
           </button>
         </div>
       </div>
@@ -218,7 +218,7 @@
     <!-- Edit modal -->
     <div v-if="editTarget" class="item-edit-overlay" @click.self="editTarget = null">
       <div class="item-edit-box">
-        <div class="item-edit-title"><i class="fa-solid fa-pen"></i> Editar item</div>
+        <div class="item-edit-title"><i class="ph ph-pencil-simple"></i> Editar item</div>
         <div class="item-edit-field">
           <label class="item-edit-label">Nome</label>
           <input class="item-edit-input" v-model="editName" list="items-datalist" autocomplete="off" />
@@ -231,7 +231,7 @@
         </div>
         <div class="item-edit-actions">
           <button class="btn-edit-cancel" @click="editTarget = null">Cancelar</button>
-          <button class="btn-edit-save" @click="saveEdit()"><i class="fa-solid fa-check"></i> Salvar</button>
+          <button class="btn-edit-save" @click="saveEdit()"><i class="ph ph-check"></i> Salvar</button>
         </div>
       </div>
     </div>

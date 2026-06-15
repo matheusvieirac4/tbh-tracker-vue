@@ -5,11 +5,11 @@ export const BUILD_CLASS_GIF = { Knight:'knight.gif', Ranger:'ranger.gif', Sorce
 export const BUILD_CLASS_PT  = { Knight:'Cavaleiro', Ranger:'Explorador', Sorcerer:'Feiticeiro', Priest:'Sacerdote', Hunter:'Caçador', Slayer:'Matador' }
 
 export const BUILD_SLOTS = [
-  ['MAIN_WEAPON','Arma principal','fa-wand-sparkles'], ['SUB_WEAPON','Arma secundária','fa-shield-halved'],
-  ['HELMET','Elmo','fa-helmet-safety'],                ['ARMOR','Armadura','fa-shirt'],
-  ['GLOVES','Luvas','fa-mitten'],                      ['BOOTS','Botas','fa-shoe-prints'],
-  ['AMULET','Amuleto','fa-gem'],                       ['EARING','Brinco','fa-circle-dot'],
-  ['RING','Anel','fa-ring'],                           ['BRACER','Bracelete','fa-link'],
+  ['MAIN_WEAPON','Arma principal','magic-wand'],    ['SUB_WEAPON','Arma secundária','shield-checkered'],
+  ['HELMET','Elmo','hard-hat'],                     ['ARMOR','Armadura','t-shirt'],
+  ['GLOVES','Luvas','hand'],                        ['BOOTS','Botas','sneaker'],
+  ['AMULET','Amuleto','diamond'],                   ['EARING','Brinco','dot-outline'],
+  ['RING','Anel','ring'],                           ['BRACER','Bracelete','link'],
 ]
 
 export const BUILD_SLOT_TYPE = {
@@ -49,7 +49,7 @@ export const BUILD_GRADE_COLOR = {
 }
 
 export const SOCKET_COLOR = { decoration:'#f0a500', engraving:'#4fe5b5', inscription:'#a065d0' }
-export const SOCKET_ICON  = { decoration:'fa-gem', engraving:'fa-feather', inscription:'fa-scroll' }
+export const SOCKET_ICON  = { decoration:'ph-diamond', engraving:'ph-feather', inscription:'ph-scroll' }
 export const SOCKET_PT    = { decoration:'Decoração', engraving:'Gravação', inscription:'Inscrição' }
 
 export const SV_STAT_INT_KEY = {
