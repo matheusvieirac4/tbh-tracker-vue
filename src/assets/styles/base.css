@@ -584,74 +584,68 @@
     gap: 8px;
   }
 
-  /* Tracker card */
+  /* ── Tracker card — "Timer em destaque" layout ── */
   .tracker-card {
     background: var(--bg2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px 16px;
+    padding: 0;
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    transition: border-color 0.3s;
+    align-items: stretch;
     position: relative;
     overflow: hidden;
+    transition: border-color 0.3s;
   }
 
+  /* 3px accent rail */
   .tracker-card::before {
     content: '';
     position: absolute;
     left: 0; top: 0; bottom: 0;
     width: 3px;
     border-radius: 3px 0 0 3px;
-    transition: background 0.3s;
+    transition: background 0.3s, box-shadow 0.3s;
+    z-index: 1;
   }
 
-  .tracker-card.state-ready { border-color: rgba(79, 229, 181, 0.3); }
-  .tracker-card.state-ready::before { background: var(--ready); box-shadow: 0 0 8px var(--ready); }
+  .tracker-card.state-ready { border-color: rgba(79,229,181,0.3); }
+  .tracker-card.state-ready::before {
+    background: var(--ready);
+    box-shadow: 0 0 8px var(--ready);
+    animation: pulse-rail 2s ease-in-out infinite;
+  }
 
-  .tracker-card.state-cooldown { border-color: rgba(240, 165, 0, 0.25); }
+  .tracker-card.state-cooldown { border-color: rgba(240,165,0,0.25); }
   .tracker-card.state-cooldown::before { background: var(--cooldown); }
 
   .tracker-card.state-waiting { border-color: var(--border); }
   .tracker-card.state-waiting::before { background: var(--border); }
 
-  /* Order arrows */
-  .order-btns {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-1);
-    flex-shrink: 0;
+  @keyframes pulse-rail {
+    0%, 100% { box-shadow: 0 0 8px rgba(79,229,181,0.4); }
+    50%       { box-shadow: 0 0 16px rgba(79,229,181,0.8); }
   }
 
-  .btn-order {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    padding: 2px 4px;
-    font-size: 11px;
-    line-height: 1;
-    border-radius: 3px;
-    transition: color 0.2s;
-  }
-  .btn-order:hover { color: var(--primary); }
-
-  /* Info */
-  .tracker-info {
+  /* Left block */
+  .tracker-left {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
+    padding: 16px 18px;
   }
 
-  .tracker-title {
+  .tracker-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .tracker-title-group {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 3px;
-    flex-wrap: nowrap;
-    overflow: hidden;
+    min-width: 0;
   }
 
   .tracker-name {
@@ -662,12 +656,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-width: 0;
-    flex-shrink: 1;
-  }
-
-  .badge {
-    flex-shrink: 0;
+    font-family: var(--font-main);
   }
 
   .badge {
@@ -679,48 +668,44 @@
     border-radius: 3px;
     font-family: var(--font-mono);
     white-space: nowrap;
+    flex-shrink: 0;
   }
 
-  .badge-normal { background: rgba(79, 229, 181, 0.12); color: var(--primary); }
-  .badge-nightmare { background: rgba(140, 100, 255, 0.18); color: #b088ff; }
-  .badge-hell { background: rgba(255, 27, 94, 0.18); color: var(--accent); }
-  .badge-torment { background: rgba(240, 80, 0, 0.18); color: #ff7a30; }
+  .badge-normal    { background: rgba(79,229,181,0.12);  color: var(--primary); }
+  .badge-nightmare { background: rgba(140,100,255,0.18); color: #b088ff; }
+  .badge-hell      { background: rgba(255,27,94,0.18);   color: var(--accent); }
+  .badge-torment   { background: rgba(240,80,0,0.18);    color: #ff7a30; }
+
+  .tracker-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-icon-tracker {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s;
+    color: var(--text-muted);
+  }
+
+  .btn-reset-sm { border: 1px solid var(--border); }
+  .btn-reset-sm:hover { color: var(--cooldown); border-color: var(--cooldown); background: rgba(240,165,0,0.08); }
+  .btn-remove-sm:hover { color: var(--accent); background: rgba(255,27,94,0.1); }
 
   .tracker-stage {
     font-size: 12px;
     color: var(--text-muted);
     font-family: var(--font-mono);
-  }
-
-  /* Timer */
-  .tracker-timer {
-    text-align: center;
-    min-width: 90px;
-    flex-shrink: 0;
-    padding: 0 8px;
-    border-left: 1px solid var(--border);
-    border-right: 1px solid var(--border);
-  }
-
-  .timer-display {
-    font-family: var(--font-mono);
-    font-size: 20px;
-    font-weight: 500;
-    letter-spacing: 1px;
-    line-height: 1;
-  }
-
-  .timer-display.ready { color: var(--ready); text-shadow: 0 0 12px rgba(79, 229, 181, 0.4); }
-  .timer-display.cooldown { color: var(--cooldown); }
-  .timer-display.waiting { color: var(--text-muted); }
-
-  .timer-label {
-    font-size: 10px;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    letter-spacing: 1px;
-    margin-top: 3px;
-    text-transform: uppercase;
+    margin-bottom: 14px;
   }
 
   /* Progress bar */
@@ -728,7 +713,6 @@
     height: 3px;
     background: var(--border);
     border-radius: 2px;
-    margin-top: 8px;
     overflow: hidden;
   }
 
@@ -738,130 +722,114 @@
     transition: width 1s linear, background 0.3s;
   }
 
-  /* --- Estado: pronto — pill de status no título --- */
-  .state-pill {
-    display: inline-flex;
-    align-items: center;
-    font-size: 10px;
-    font-weight: 700;
-    font-family: var(--font-mono);
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    padding: 2px 8px;
-    border-radius: 4px;
+  /* Right panel */
+  .tracker-right {
+    width: 152px;
     flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .pill-ready    { background: rgba(79,229,181,0.18); color: var(--primary); }
-  .pill-cooldown { background: rgba(240,165,0,0.15);  color: var(--cooldown); }
-  .pill-waiting  { background: rgba(79,229,181,0.07);  color: var(--text-muted); }
-
-  /* --- Ocultar timer no ready/waiting (info duplicada) --- */
-  .state-ready .tracker-timer,
-  .state-waiting .tracker-timer { display: none; }
-
-  /* --- Cooldown: integra timer na linha de info --- */
-  .state-cooldown .tracker-timer {
-    border-left: none;
-    border-right: none;
-    border-top: 1px solid var(--border);
-    text-align: left;
-    padding: 6px 0 0;
-    min-width: unset;
-    width: 100%;
-    order: 10;
-    flex-basis: 100%;
-  }
-
-  /* --- Sem botão de ação em cooldown --- */
-  .state-cooldown .btn-drop { display: none; }
-
-  /* --- Action button --- */
-  .btn-drop {
-    flex-shrink: 0;
-    border-radius: 7px;
-    font-family: var(--font-main);
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    padding: 12px 20px;
-    min-height: 44px;            /* alvo de toque ≥44px */
-    cursor: pointer;
-    border: none;
+    border-left: 1px solid var(--border-soft);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    transition: all 0.2s;
-    white-space: nowrap;
+    gap: 6px;
+    padding: 16px 12px;
   }
 
-  .btn-drop.ready {
-    background: var(--primary);
-    color: #06241b;
-    box-shadow: 0 0 16px rgba(79, 229, 181, 0.3);
-    animation: pulse-ready 2s ease-in-out infinite;
-    flex: 1;                     /* full-width no estado pronto */
-  }
+  .state-cooldown .tracker-right { background: var(--tint-cooldown); gap: 5px; }
+  .state-ready    .tracker-right { background: var(--tint-primary); gap: 8px; }
+  .state-waiting  .tracker-right { background: var(--bg3); gap: 8px; }
 
-  .btn-drop.ready:hover {
-    box-shadow: 0 0 24px rgba(79, 229, 181, 0.5);
-    transform: translateY(-1px);
-  }
-
-  .btn-drop.waiting {
-    background: rgba(79, 229, 181, 0.08);
-    color: var(--primary);
-    border: 1px solid rgba(79, 229, 181, 0.2);
-  }
-
-  .btn-drop.waiting:hover {
-    background: rgba(79, 229, 181, 0.15);
-    border-color: var(--primary);
-  }
-
-  @keyframes pulse-ready {
-    0%, 100% { box-shadow: 0 0 16px rgba(79, 229, 181, 0.3); }
-    50% { box-shadow: 0 0 28px rgba(79, 229, 181, 0.6); }
-  }
-
-  /* Remove button */
-  .btn-remove {
-    flex-shrink: 0;
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    width: 28px;
-    height: 28px;
-    border-radius: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* Cooldown panel */
+  .tracker-right-icon {
     font-size: 13px;
-    transition: all 0.2s;
+    color: var(--cooldown);
+    opacity: 0.8;
   }
 
-  .btn-remove:hover { color: var(--accent); background: rgba(255, 27, 94, 0.1); }
+  .tracker-timer-big {
+    font-family: var(--font-mono);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--cooldown);
+    line-height: 1;
+  }
 
-  .btn-reset {
-    flex-shrink: 0;
-    background: none;
-    border: 1px solid var(--border);
+  .tracker-right-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
     color: var(--text-muted);
+  }
+
+  .tracker-right-label.dim { color: var(--text-dim); font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+
+  /* Ready panel */
+  .tracker-ready-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .tracker-ready-row i { font-size: 11px; }
+
+  .btn-coletar {
+    width: 100%;
+    background: var(--primary);
+    color: var(--primary-ink);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-main);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 8px 10px;
     cursor: pointer;
-    width: 28px;
-    height: 28px;
-    border-radius: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    gap: 6px;
+    transition: all 0.2s;
+    box-shadow: 0 0 12px rgba(79,229,181,0.3);
+  }
+
+  .btn-coletar:hover { box-shadow: 0 0 20px rgba(79,229,181,0.5); transform: translateY(-1px); }
+
+  /* Waiting panel */
+  .btn-registrar {
+    width: 100%;
+    background: none;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-main);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     transition: all 0.2s;
   }
 
-  .btn-reset:hover { color: var(--cooldown); border-color: var(--cooldown); background: rgba(240, 165, 0, 0.08); }
+  .btn-registrar:hover { color: var(--text); border-color: var(--text-muted); background: var(--wash-hover); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tracker-card.state-ready::before { animation: none; }
+    .btn-coletar { transition: none; }
+  }
 
   /* Custom tooltip */
   #tbh-tooltip {

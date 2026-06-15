@@ -1,33 +1,25 @@
 <template>
   <div class="tracker-card" :class="`state-${state}`">
 
-    <!-- Setas de ordenação -->
-    <div class="order-btns">
-      <button class="btn-order" @click="$emit('move', tracker.id, -1)" title="Mover para cima">
-        <i class="ph ph-caret-up"></i>
-      </button>
-      <button class="btn-order" @click="$emit('move', tracker.id, 1)" title="Mover para baixo">
-        <i class="ph ph-caret-down"></i>
-      </button>
-    </div>
-
-    <!-- Info -->
-    <div class="tracker-info">
-      <div class="tracker-title">
-        <span class="tracker-name">Stage Boss Box {{ tracker.box }}</span>
-        <span class="badge" :class="badgeClass">{{ difficulty }}</span>
-        <!-- Pill de estado -->
-        <span v-if="isCooldown" class="state-pill pill-cooldown">
-          <i class="ph ph-hourglass-medium" style="margin-right:4px;font-size:9px;"></i>{{ timeDisplay }}
-        </span>
-        <span v-else-if="tracker.droppedAt" class="state-pill pill-ready">
-          <i class="ph ph-check-circle" style="margin-right:4px;font-size:9px;"></i>Pronto
-        </span>
-        <span v-else class="state-pill pill-waiting">Aguardando</span>
+    <!-- Left block -->
+    <div class="tracker-left">
+      <div class="tracker-header-row">
+        <div class="tracker-title-group">
+          <span class="tracker-name">{{ boxLabel }}</span>
+          <span class="badge" :class="badgeClass">{{ difficulty }}</span>
+        </div>
+        <div class="tracker-actions">
+          <button v-if="tracker.droppedAt" class="btn-icon-tracker btn-reset-sm" @click="$emit('reset', tracker.id)" title="Resetar cooldown">
+            <i class="ph ph-arrow-counter-clockwise"></i>
+          </button>
+          <button class="btn-icon-tracker btn-remove-sm" @click="$emit('remove', tracker.id)" title="Remover">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
       </div>
 
       <div class="tracker-stage">
-        <i class="ph ph-map-pin" style="margin-right:5px;opacity:0.6;"></i>{{ tracker.stage }}
+        <i class="ph ph-map-pin" style="opacity:0.6;margin-right:5px;"></i>{{ stageLabel }}
       </div>
 
       <div class="progress-track">
@@ -35,52 +27,49 @@
       </div>
     </div>
 
-    <!-- Timer (visível apenas no cooldown) -->
-    <div class="tracker-timer">
-      <div class="timer-display" :class="timerClass">{{ timeDisplay }}</div>
-      <div class="timer-label">{{ timerLabel }}</div>
+    <!-- Right panel -->
+    <div class="tracker-right">
+
+      <!-- Cooldown -->
+      <template v-if="state === 'cooldown'">
+        <i class="ph ph-hourglass-medium tracker-right-icon"></i>
+        <div class="tracker-timer-big">{{ timeDisplay }}</div>
+        <div class="tracker-right-label">COOLDOWN</div>
+      </template>
+
+      <!-- Ready -->
+      <template v-else-if="state === 'ready'">
+        <div class="tracker-ready-row">
+          <i class="ph ph-check-circle"></i>
+          <span>PRONTO</span>
+        </div>
+        <button class="btn-coletar" @click="$emit('registerDrop', tracker.id)">
+          <i class="ph ph-package"></i> Coletar
+        </button>
+      </template>
+
+      <!-- Waiting -->
+      <template v-else>
+        <div class="tracker-right-label dim">AGUARDANDO</div>
+        <button class="btn-registrar" @click="$emit('registerDrop', tracker.id)">
+          <i class="ph ph-hand-pointing"></i> Registrar
+        </button>
+      </template>
+
     </div>
-
-    <!-- CTA: Coletar drop (ready) -->
-    <button v-if="state === 'ready'" class="btn-drop ready" @click="$emit('registerDrop', tracker.id)">
-      <i class="ph ph-package"></i>
-      Coletar drop
-    </button>
-
-    <!-- CTA: Registrar drop (waiting) -->
-    <button v-else-if="state === 'waiting'" class="btn-drop waiting" @click="$emit('registerDrop', tracker.id)">
-      <i class="ph ph-hand-pointing"></i>
-      Registrar drop
-    </button>
-
-    <!-- Reset cooldown -->
-    <button
-      v-if="tracker.droppedAt"
-      class="btn-reset"
-      @click="$emit('reset', tracker.id)"
-      title="Resetar cooldown"
-    >
-      <i class="ph ph-arrow-counter-clockwise"></i>
-    </button>
-
-    <!-- Remover -->
-    <button class="btn-remove" @click="$emit('remove', tracker.id)" title="Remover">
-      <i class="ph ph-x"></i>
-    </button>
   </div>
 </template>
 
 <script setup>
 import { computed, ref, onMounted, onUnmounted } from 'vue'
-import { COOLDOWN_MS, getDifficultyFromStage, getBadgeClass } from '@/data/stages.js'
+import { COOLDOWN_MS, BOX_LABELS, getDifficultyFromStage, getBadgeClass } from '@/data/stages.js'
 
 const props = defineProps({
   tracker: { type: Object, required: true },
 })
 
-defineEmits(['move', 'registerDrop', 'reset', 'remove'])
+defineEmits(['registerDrop', 'reset', 'remove'])
 
-// Timer reativo local (atualizado a cada segundo)
 const now = ref(Date.now())
 let interval = null
 onMounted(() => { interval = setInterval(() => { now.value = Date.now() }, 1000) })
@@ -95,29 +84,33 @@ const remainingMs = computed(() => {
 const isCooldown = computed(() => remainingMs.value > 0)
 
 const state = computed(() => {
-  if (isCooldown.value)           return 'cooldown'
-  if (props.tracker.droppedAt)    return 'ready'
+  if (isCooldown.value)        return 'cooldown'
+  if (props.tracker.droppedAt) return 'ready'
   return 'waiting'
 })
 
-const difficulty  = computed(() => getDifficultyFromStage(props.tracker.stage))
-const badgeClass  = computed(() => getBadgeClass(difficulty.value))
+const boxLabel  = computed(() => BOX_LABELS[props.tracker.box] ?? `Stage Boss Box ${props.tracker.box}`)
+const difficulty = computed(() => getDifficultyFromStage(props.tracker.stage))
+const badgeClass = computed(() => getBadgeClass(difficulty.value))
+
+const stageLabel = computed(() => {
+  const s = props.tracker.stage
+  return s?.endsWith('-9') ? `${s} — Farm Soulstone` : s
+})
 
 const timeDisplay = computed(() => {
   const ms = remainingMs.value
-  if (ms <= 0) return props.tracker.droppedAt ? 'PRONTO' : '--:--'
+  if (ms <= 0) return '--:--'
   const total = Math.ceil(ms / 1000)
   const m = Math.floor(total / 60).toString().padStart(2, '0')
   const s = (total % 60).toString().padStart(2, '0')
   return `${m}:${s}`
 })
 
-const timerClass  = computed(() => isCooldown.value ? 'cooldown' : (props.tracker.droppedAt ? 'ready' : 'waiting'))
-const timerLabel  = computed(() => isCooldown.value ? 'cooldown' : (props.tracker.droppedAt ? 'disponivel' : 'aguardando'))
-
 const progress = computed(() =>
   isCooldown.value ? ((COOLDOWN_MS - remainingMs.value) / COOLDOWN_MS * 100).toFixed(1) : 100
 )
+
 const progressColor = computed(() =>
   isCooldown.value ? 'rgba(240,165,0,0.7)' : 'rgba(79,229,181,0.7)'
 )

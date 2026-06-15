@@ -55,7 +55,6 @@
             v-for="tracker in store.trackers"
             :key="tracker.id"
             :tracker="tracker"
-            @move="store.move"
             @registerDrop="store.registerDrop"
             @reset="store.resetCooldown"
             @remove="store.remove"

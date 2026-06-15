@@ -13,12 +13,14 @@
     --text-dim:   #7e7fb0;   /* ~4.8:1 ✅ AA */
 
     --border: #33335e;       /* hairline um pouco mais visível */
+    --border-soft: rgba(42,42,80,0.5);
 
     --ready: #4fe5b5;
     --waiting: #ff1b5e;
     --cooldown: #f0a500;
     --primary-ink:   #06241b;
     --tint-primary:  rgba(79,229,181,0.12);
+    --tint-cooldown: rgba(240,165,0,0.15);
     --wash-hover:    rgba(255,255,255,0.05);
     --wash-primary:  rgba(79,229,181,0.05);
     --glow-primary:  0 0 16px rgba(79,229,181,0.30);
