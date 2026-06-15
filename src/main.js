@@ -4,7 +4,7 @@ import router from './router/index.js'
 import App from './App.vue'
 
 // Icons
-import '@phosphor-icons/web/src/regular/style.css'
+import '@phosphor-icons/web/regular'
 
 // Design system styles
 import './assets/styles/variables.css'
