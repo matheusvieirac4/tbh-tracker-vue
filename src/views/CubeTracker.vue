@@ -203,7 +203,7 @@ const cs   = useCubeStore()
 const wiki = useWikiStore()
 onMounted(async () => {
   cs.load()
-  if (!wiki.loaded) await wiki.loadData()
+  if (!wiki.loaded) await wiki.load()
 })
 
 const GRADES = ['COMMON','UNCOMMON','RARE','LEGENDARY','IMMORTAL','ARCANA','BEYOND','CELESTIAL','DIVINE','COSMIC']
@@ -275,11 +275,14 @@ const searchRef    = ref(null)
 const pickerItems = computed(() => {
   const q  = pickerSearch.value.trim().toLowerCase()
   const gr = pickerGrade.value
+  const words = q ? q.split(/\s+/).filter(Boolean) : []
+
   return wikiGearItems.value
     .filter(i => {
-      if (q && !(i.namePtBr || i.name || '').toLowerCase().includes(q)) return false
       if (gr && i.grade !== gr) return false
-      return true
+      if (!words.length) return true
+      const haystack = ((i.namePtBr || '') + ' ' + (i.name || '')).toLowerCase()
+      return words.every(w => haystack.includes(w))
     })
     .map(i => ({ ...i, _xp: cs.calcXp(i.grade, i.level, i.gearType) }))
     .sort((a, b) => {
