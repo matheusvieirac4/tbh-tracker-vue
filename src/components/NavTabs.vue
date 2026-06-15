@@ -1,34 +1,37 @@
 <template>
-  <div class="tab-menu">
-    <nav class="tab-nav">
-      <RouterLink
-        v-for="tab in tabs"
-        :key="tab.route"
-        :to="tab.route"
-        custom
-        v-slot="{ isActive, navigate }"
-      >
-        <button
-          class="tab-btn"
-          :class="{ active: isActive }"
-          @click="navigate"
-        >
-          <i :class="tab.icon"></i>
-          {{ tab.label }}
-        </button>
-      </RouterLink>
-    </nav>
-  </div>
+  <nav class="app-nav">
+    <RouterLink
+      v-for="tab in mainTabs"
+      :key="tab.route"
+      :to="tab.route"
+      custom
+      v-slot="{ isActive, navigate }"
+    >
+      <button class="nav-btn" :class="{ active: isActive }" @click="navigate">
+        <i :class="tab.icon"></i>
+        {{ tab.label }}
+      </button>
+    </RouterLink>
+
+    <div class="nav-spacer"></div>
+    <div class="nav-divider"></div>
+
+    <RouterLink to="/perfil" custom v-slot="{ isActive, navigate }">
+      <button class="nav-btn" :class="{ active: isActive }" @click="navigate">
+        <i class="ph ph-user"></i>
+        Perfil
+      </button>
+    </RouterLink>
+  </nav>
 </template>
 
 <script setup>
-const tabs = [
-  { route: '/farm',      label: 'Farm',      icon: 'ph ph-cube' },
-  { route: '/session',   label: 'Sessão',    icon: 'ph ph-chart-line' },
-  { route: '/build',     label: 'Builds',    icon: 'ph ph-shield-checkered' },
-  { route: '/wiki',      label: 'Wiki',      icon: 'ph ph-book-open' },
-  { route: '/farming',   label: 'Farming',   icon: 'ph ph-map-trifold' },
-  { route: '/scanner',   label: 'Scanner',   icon: 'ph ph-camera' },
-  { route: '/perfil',    label: 'Perfil',    icon: 'ph ph-user' },
+const mainTabs = [
+  { route: '/farm',    label: 'Farm',    icon: 'ph ph-cube' },
+  { route: '/session', label: 'Sessão',  icon: 'ph ph-chart-line' },
+  { route: '/build',   label: 'Builds',  icon: 'ph ph-shield-checkered' },
+  { route: '/wiki',    label: 'Wiki',    icon: 'ph ph-book-open' },
+  { route: '/farming', label: 'Farming', icon: 'ph ph-map-trifold' },
+  { route: '/scanner', label: 'Scanner', icon: 'ph ph-camera' },
 ]
 </script>

@@ -17,7 +17,19 @@
     --ready: #4fe5b5;
     --waiting: #ff1b5e;
     --cooldown: #f0a500;
-    --radius: 10px;
+    --primary-ink:   #06241b;
+    --tint-primary:  rgba(79,229,181,0.12);
+    --wash-hover:    rgba(255,255,255,0.05);
+    --wash-primary:  rgba(79,229,181,0.05);
+    --glow-primary:  0 0 16px rgba(79,229,181,0.30);
+
+    --radius:      10px;
+    --radius-sm:   6px;
+    --radius-xs:   4px;
+    --radius-pill: 999px;
+
+    --ls-wide:   1px;
+    --ls-cta:    1.5px;
 
     /* spacing scale (base 4px) */
     --sp-1: 4px;
