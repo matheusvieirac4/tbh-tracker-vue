@@ -37,6 +37,7 @@ const PAGE_HEADINGS = {
   '/wiki':    { kicker: 'Itens & gear',          title: 'Wiki' },
   '/farming': { kicker: 'Rota & ranking',        title: 'Farming Optimizer' },
   '/scanner': { kicker: 'Visão computacional',   title: 'Scanner' },
+  '/cubo':    { kicker: 'Alchemy & Synthesis',   title: 'Cubo' },
   '/perfil':  { kicker: 'Conta & builds',        title: 'Perfil' },
 }
 

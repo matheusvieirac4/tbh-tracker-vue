@@ -9,6 +9,7 @@ const routes = [
   { path: '/wiki',      component: () => import('@/views/WikiView.vue'),          name: 'wiki' },
   { path: '/farming',   component: () => import('@/views/FarmingOptimizer.vue'),  name: 'farming' },
   { path: '/scanner',   component: () => import('@/views/Scanner.vue'),           name: 'scanner' },
+  { path: '/cubo',      component: () => import('@/views/CubeTracker.vue'),       name: 'cubo' },
   { path: '/mecanicas', component: () => import('@/views/Mecanicas.vue'),         name: 'mecanicas' },
   { path: '/perfil',    component: () => import('@/views/Profile.vue'),           name: 'perfil' },
   { path: '/share/:id', component: () => import('@/views/SharedBuild.vue'),       name: 'share' },
