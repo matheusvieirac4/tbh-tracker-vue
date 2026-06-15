@@ -2951,3 +2951,166 @@
 .picker-qty-btn:hover { border-color: var(--text-muted); color: var(--text); background: var(--wash-hover); }
 .picker-qty-btn.add { border-color: rgba(79,229,181,0.3); color: var(--primary); }
 .picker-qty-btn.add:hover { border-color: var(--primary); background: rgba(79,229,181,0.1); }
+
+/* ===================================================================
+   WIKI -- NOVA VERSAO COMPLETA
+   =================================================================== */
+
+/* Layout */
+.wiki-layout { padding: 0; display: flex; flex-direction: column; min-height: 0; }
+.wiki-state-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 80px 20px; color: var(--text-muted); }
+
+/* Tabs */
+.wiki-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 0; margin-bottom: 20px; flex-shrink: 0; }
+.wiki-tab-btn { display: flex; align-items: center; gap: 7px; padding: 10px 18px; border: none; border-bottom: 2px solid transparent; background: none; color: var(--text-muted); font-family: var(--font-main); font-size: 14px; font-weight: 600; letter-spacing: .6px; cursor: pointer; transition: color .15s, border-color .15s; border-radius: 0; margin-bottom: -1px; }
+.wiki-tab-btn i { font-size: 16px; }
+.wiki-tab-btn:hover { color: var(--text); }
+.wiki-tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+.wiki-tab-panel { display: flex; flex-direction: column; gap: 16px; }
+
+/* Filters */
+.wiki-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wiki-search-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 180px; }
+.wiki-search-ico { position: absolute; left: 10px; color: var(--text-muted); font-size: 16px; pointer-events: none; }
+.wiki-search { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font-mono); font-size: 13px; padding: 9px 32px 9px 34px; outline: none; transition: border-color .2s; }
+.wiki-search:focus { border-color: var(--primary); }
+.wiki-search-clr { position: absolute; right: 8px; background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 2px; display: flex; align-items: center; font-size: 14px; }
+.wiki-search-clr:hover { color: var(--text); }
+.wiki-select { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: var(--font-mono); font-size: 12px; padding: 8px 12px; outline: none; cursor: pointer; }
+.wiki-select:focus { border-color: var(--primary); }
+.wiki-filter-group { display: flex; flex-wrap: wrap; gap: 4px; }
+.wiki-filter-btn { padding: 7px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); font-family: var(--font-mono); font-size: 12px; cursor: pointer; transition: all .15s; }
+.wiki-filter-btn:hover { color: var(--text); border-color: var(--text-dim); }
+.wiki-filter-btn.active { background: rgba(79,229,181,.12); border-color: var(--primary); color: var(--primary); }
+.wiki-reset-btn { display: flex; align-items: center; gap: 5px; padding: 7px 12px; background: none; border: 1px solid rgba(255,27,94,.3); border-radius: var(--radius-sm); color: var(--accent); font-family: var(--font-mono); font-size: 12px; cursor: pointer; transition: all .15s; }
+.wiki-reset-btn:hover { background: rgba(255,27,94,.1); }
+.wiki-results-count { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+
+/* Items grid */
+.wiki-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.wiki-item-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; cursor: pointer; transition: border-color .15s, transform .1s, box-shadow .15s; display: flex; flex-direction: column; gap: 10px; }
+.wiki-item-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+.wiki-item-card.grade-LEGENDARY:hover { border-color: #f0a500; box-shadow: 0 4px 16px rgba(240,165,0,.2); }
+.wiki-item-card.grade-IMMORTAL:hover  { border-color: #e04040; box-shadow: 0 4px 16px rgba(224,64,64,.2); }
+.wiki-item-card.grade-ARCANA:hover    { border-color: #c060ff; box-shadow: 0 4px 16px rgba(192,96,255,.2); }
+.wiki-item-card.grade-BEYOND:hover    { border-color: #ff6030; box-shadow: 0 4px 16px rgba(255,96,48,.2); }
+.wiki-item-card.grade-CELESTIAL:hover { border-color: #40d0ff; box-shadow: 0 4px 16px rgba(64,208,255,.2); }
+.wiki-item-card.grade-DIVINE:hover    { border-color: #ffe060; box-shadow: 0 4px 16px rgba(255,224,96,.2); }
+.wiki-item-card.grade-COSMIC:hover    { border-color: #ffffff; box-shadow: 0 4px 16px rgba(255,255,255,.15); }
+.wic-top { display: flex; align-items: center; gap: 10px; }
+.wic-icon-wrap { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.wic-icon { width: 40px; height: 40px; object-fit: contain; }
+.wic-icon-ph { font-size: 24px; color: var(--text-dim); }
+.wic-info { min-width: 0; flex: 1; }
+.wic-name { font-family: var(--font-main); font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wic-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.wic-stats { display: flex; flex-direction: column; gap: 3px; }
+.wic-stat { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; }
+.wic-stat-name { color: var(--text-muted); }
+.wic-stat-val { color: var(--text); font-weight: 600; }
+.wic-mat-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+.wiki-load-more-wrap { display: flex; justify-content: center; padding: 16px 0; }
+.btn-wiki-load-more { padding: 10px 28px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); font-family: var(--font-mono); font-size: 13px; cursor: pointer; transition: all .15s; }
+.btn-wiki-load-more:hover { border-color: var(--primary); color: var(--primary); background: rgba(79,229,181,.06); }
+
+/* Hero grid */
+.wiki-hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.wiki-hero-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: border-color .15s, transform .1s; display: flex; gap: 14px; }
+.wiki-hero-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.whc-avatar { width: 52px; height: 52px; flex-shrink: 0; border-radius: var(--radius); background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--text-dim); }
+.whc-info { flex: 1; min-width: 0; }
+.whc-name { font-family: var(--font-main); font-size: 16px; font-weight: 700; color: var(--text); }
+.whc-class { font-family: var(--font-mono); font-size: 11px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.whc-weapons { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.whc-weapon-chip { padding: 2px 8px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.whc-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+/* Section dividers */
+.wiki-section-title { font-family: var(--font-main); font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 7px; margin: 8px 0 6px; }
+.wiki-section-title i { font-size: 15px; }
+
+/* Monster grid */
+.wiki-monster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.wiki-monster-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: border-color .15s, background .15s; }
+.wiki-monster-card:hover { background: var(--bg3); border-color: var(--text-dim); }
+.wiki-monster-boss { border-color: rgba(240,165,0,.3); background: rgba(240,165,0,.04); }
+.wiki-monster-boss:hover { border-color: #f0a500; }
+.wmc-elem-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.wmc-info { flex: 1; min-width: 0; }
+.wmc-name { font-family: var(--font-main); font-size: 13px; font-weight: 700; color: var(--text); }
+.wmc-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.wmc-stats { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: var(--font-mono); font-size: 11px; }
+.wmc-hp { color: #e04040; }
+.wmc-atq { color: var(--text-muted); }
+
+/* Rune grid */
+.wiki-rune-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.wiki-rune-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: border-color .15s, background .15s; }
+.wiki-rune-card:hover { background: var(--bg3); border-color: var(--primary); }
+.wrc-icon { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--primary); background: rgba(79,229,181,.08); border-radius: 6px; flex-shrink: 0; }
+.wrc-info { flex: 1; min-width: 0; }
+.wrc-name { font-family: var(--font-main); font-size: 13px; font-weight: 700; color: var(--text); }
+.wrc-sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.wrc-level { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); flex-shrink: 0; }
+
+/* ===================================================================
+   WIKI DETAIL DRAWER
+   =================================================================== */
+
+.wd-backdrop { position: fixed; inset: 0; background: rgba(10,10,20,.6); backdrop-filter: blur(3px); z-index: 300; display: flex; justify-content: flex-end; }
+.wd-panel { background: var(--bg2); border-left: 1px solid var(--border); width: 100%; max-width: 480px; height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.wd-slide-enter-active, .wd-slide-leave-active { transition: opacity .2s ease; }
+.wd-slide-enter-from { opacity: 0; }
+.wd-slide-leave-to { opacity: 0; }
+.wd-slide-enter-from .wd-panel, .wd-slide-leave-to .wd-panel { transform: translateX(100%); }
+.wd-slide-enter-active .wd-panel, .wd-slide-leave-active .wd-panel { transition: transform .28s cubic-bezier(.22,.68,0,1.2); }
+.wd-top-bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: var(--bg); }
+.wd-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid var(--border); border-radius: 6px; color: var(--text-muted); cursor: pointer; font-size: 16px; transition: all .15s; }
+.wd-close:hover { border-color: var(--text); color: var(--text); }
+.wd-top-type { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); }
+.wd-body { flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+.wd-hero-row { display: flex; gap: 16px; align-items: flex-start; }
+.wd-icon-wrap { width: 64px; height: 64px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--bg3); border: 1px solid var(--border); }
+.wd-icon-wrap.grade-LEGENDARY { border-color: rgba(240,165,0,.4); background: rgba(240,165,0,.06); }
+.wd-icon-wrap.grade-IMMORTAL  { border-color: rgba(224,64,64,.4);  background: rgba(224,64,64,.06); }
+.wd-icon-wrap.grade-ARCANA    { border-color: rgba(192,96,255,.4); background: rgba(192,96,255,.06); }
+.wd-icon-wrap.grade-BEYOND    { border-color: rgba(255,96,48,.4);  background: rgba(255,96,48,.06); }
+.wd-icon-wrap.grade-CELESTIAL { border-color: rgba(64,208,255,.4); background: rgba(64,208,255,.06); }
+.wd-icon-wrap.grade-DIVINE    { border-color: rgba(255,224,96,.4); background: rgba(255,224,96,.06); }
+.wd-icon-wrap.grade-COSMIC    { border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.04); }
+.wd-icon { width: 52px; height: 52px; object-fit: contain; }
+.wd-icon-ph { font-size: 28px; color: var(--text-dim); }
+.wd-hero-avatar { width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--radius); background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--text-dim); }
+.wd-monster-avatar { width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--radius); border: 1px solid; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+.wd-rune-avatar { width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--radius); background: rgba(79,229,181,.08); border: 1px solid rgba(79,229,181,.2); display: flex; align-items: center; justify-content: center; font-size: 30px; color: var(--primary); }
+.wd-title-block { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.wd-name { font-family: var(--font-main); font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.2; }
+.wd-name-en { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+.wd-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.wd-badge-grade { font-family: var(--font-mono); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; padding: 2px 8px; border: 1px solid; border-radius: 4px; }
+.wd-badge { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; }
+.wd-badge-gold { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.wd-classes { display: flex; flex-wrap: wrap; gap: 4px; }
+.wd-class-chip { font-family: var(--font-mono); font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(79,229,181,.08); border: 1px solid rgba(79,229,181,.2); color: var(--primary); }
+.wd-section-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-top: 4px; }
+.wd-stat-list { display: flex; flex-direction: column; gap: 6px; }
+.wd-stat-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(51,51,94,.35); }
+.wd-stat-row:last-child { border-bottom: none; }
+.wd-stat-inherent { background: rgba(79,229,181,.03); border-radius: 4px; padding: 5px 6px; }
+.wd-stat-name { flex: 1; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+.wd-stat-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text); }
+.wd-rune-next .wd-stat-name { color: var(--text); }
+.wd-rune-next:hover { background: var(--wash-hover); border-radius: 4px; }
+.wd-tier { font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
+.wd-tier.t1 { background: rgba(154,154,200,.15); color: #9a9ac8; }
+.wd-tier.t2 { background: rgba(64,192,112,.15); color: #40c070; }
+.wd-tier.t3 { background: rgba(80,144,255,.15); color: #5090ff; }
+.wd-tier.t4 { background: rgba(240,165,0,.15); color: #f0a500; }
+.wd-tier.t5 { background: rgba(192,96,255,.15); color: #c060ff; }
+.wd-slots-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.wd-slot-chip { display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+.wd-slot-chip i { font-size: 14px; color: var(--text-dim); }
+.wd-cube-row { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
+.wd-cube-xp-val { font-family: var(--font-mono); font-size: 26px; font-weight: 800; color: var(--primary); }
+.wd-cube-xp-label { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.wd-hero-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; background: var(--bg3); border-radius: var(--radius-sm); padding: 12px 14px; white-space: pre-line; }
