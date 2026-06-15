@@ -8,7 +8,9 @@
         <input class="cube-input" type="number" min="1" :max="cs.CUBE_MAX_LEVEL" v-model.number="cs.cubeLevel" @change="cs.persist()" />
       </div>
       <div class="cube-header-field">
-        <label class="cube-label">CubeExpPercent (%)</label>
+        <label class="cube-label" title="Bônus permanente de conta que aumenta o XP ganho no cubo (campo EAccountStatus no jogo)">
+          Bônus de XP da Conta (%) <i class="ph ph-question" style="font-size:11px;opacity:0.6;"></i>
+        </label>
         <input class="cube-input" type="number" min="0" max="500" v-model.number="cs.cubeExpPercent" @change="cs.persist()" />
       </div>
       <div class="cube-range-banner">
@@ -71,7 +73,12 @@
 
       <template v-else>
         <div class="cube-card">
-          <div class="cube-card-title">Selecionar itens para a sessão</div>
+          <div class="cube-sim-header">
+            <div class="cube-card-title">Selecionar itens para a sessão</div>
+            <button class="cube-select-all-btn" @click="toggleSelectAll">
+              {{ allValidSelected ? 'Desmarcar todos' : 'Selecionar todos' }}
+            </button>
+          </div>
           <div class="cube-sim-list">
             <div v-for="item in cs.items" :key="item.id" class="cube-sim-row" :class="{ blocked: cs.itemStatus(item.level) === 'BLOQUEADO' }">
               <label class="cube-sim-check">
@@ -100,7 +107,7 @@
           </div>
           <div class="cube-result-row">
             <span class="cube-result-label">Itens selecionados</span>
-            <span class="cube-result-val">{{ selectedIds.length }}</span>
+            <span class="cube-result-val">{{ validSelectedIds.length }}</span>
           </div>
           <div class="cube-result-row">
             <span class="cube-result-label">Níveis ganhos</span>
@@ -246,8 +253,30 @@ function xpLabel(item) {
 // ── Simulador ────────────────────────────────────────────
 const selectedIds = ref([])
 
+// IDs que ainda existem em cs.items (filtra stale IDs)
+const validSelectedIds = computed(() =>
+  selectedIds.value.filter(id => cs.items.some(i => i.id === id))
+)
+
+const validItems = computed(() =>
+  cs.items.filter(i => cs.itemStatus(i.level) !== 'BLOQUEADO')
+)
+
+const allValidSelected = computed(() =>
+  validItems.value.length > 0 &&
+  validItems.value.every(i => selectedIds.value.includes(i.id))
+)
+
+function toggleSelectAll() {
+  if (allValidSelected.value) {
+    selectedIds.value = []
+  } else {
+    selectedIds.value = validItems.value.map(i => i.id)
+  }
+}
+
 const totalXp = computed(() =>
-  selectedIds.value.reduce((sum, id) => {
+  validSelectedIds.value.reduce((sum, id) => {
     const item = cs.items.find(i => i.id === id)
     return item ? sum + cs.calcXp(item.grade, item.level, item.gearType) : sum
   }, 0)
@@ -256,7 +285,7 @@ const totalXp = computed(() =>
 const projection = computed(() => cs.levelsFromXp(totalXp.value))
 
 const hasBlockedSelected = computed(() =>
-  selectedIds.value.some(id => {
+  validSelectedIds.value.some(id => {
     const item = cs.items.find(i => i.id === id)
     return item && cs.itemStatus(item.level) === 'BLOQUEADO'
   })
