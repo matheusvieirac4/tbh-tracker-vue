@@ -11,12 +11,72 @@
         <label class="cube-label" title="Bônus permanente de conta que aumenta o XP ganho no cubo (campo EAccountStatus no jogo)">
           Bônus de XP da Conta (%) <i class="ph ph-question" style="font-size:11px;opacity:0.6;"></i>
         </label>
-        <input class="cube-input" type="number" min="0" max="500" v-model.number="cs.cubeExpPercent" @change="cs.persist()" />
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input class="cube-input" type="number" min="0" max="500" v-model.number="cs.cubeExpPercent" @change="cs.persist()" />
+          <span v-if="live.cubeData.expPercent != null" class="cube-sync-badge" title="Sincronizado do save">
+            <i class="ph ph-check-circle"></i> Save
+          </span>
+        </div>
       </div>
       <div class="cube-range-banner">
         <i class="ph ph-info"></i>
         Faixa válida: nv <strong>5</strong> a <strong>{{ cs.validRange.max }}</strong>
         <span class="cube-range-sub">· acima de {{ cs.cubeLevel + 15 }} = BLOQUEADO</span>
+      </div>
+    </div>
+
+    <!-- ── Como usar ── -->
+    <div class="cube-howto">
+      <button class="cube-howto-toggle" @click="showHowto = !showHowto">
+        <i class="ph ph-info"></i>
+        Como usar esta aba
+        <i :class="showHowto ? 'ph ph-caret-up' : 'ph ph-caret-down'" style="margin-left:auto;"></i>
+      </button>
+      <div v-if="showHowto" class="cube-howto-body">
+        <div class="cube-howto-grid">
+          <div class="cube-howto-item">
+            <div class="cube-howto-icon"><i class="ph ph-sliders"></i></div>
+            <div>
+              <div class="cube-howto-title">Configure seu cubo</div>
+              <div class="cube-howto-desc">Informe o nível atual do seu cubo e o bônus de XP da conta (campo <code>CubeExpPercent</code> do save — preenchido automaticamente se você usar o modo ao vivo).</div>
+            </div>
+          </div>
+          <div class="cube-howto-item">
+            <div class="cube-howto-icon"><i class="ph ph-lock"></i></div>
+            <div>
+              <div class="cube-howto-title">Trava de nível</div>
+              <div class="cube-howto-desc">Itens com nível <strong>mais de 15 acima</strong> do cubo não concedem XP. Fique dentro da faixa válida para maximizar o ganho. Itens em risco (nv +10 a +15) ainda dão XP mas estarão bloqueados se o cubo subir.</div>
+            </div>
+          </div>
+          <div class="cube-howto-item">
+            <div class="cube-howto-icon"><i class="ph ph-calculator"></i></div>
+            <div>
+              <div class="cube-howto-title">Calculadora</div>
+              <div class="cube-howto-desc">Adicione os itens que você tem em mãos. O XP de cada item é calculado pela fórmula do jogo: Grade × Nível × Tipo de equip × Bônus da conta. AMULETs e RINGs dão muito mais XP que armas.</div>
+            </div>
+          </div>
+          <div class="cube-howto-item">
+            <div class="cube-howto-icon"><i class="ph ph-play-circle"></i></div>
+            <div>
+              <div class="cube-howto-title">Simulador</div>
+              <div class="cube-howto-desc">Selecione os itens que pretende usar em uma sessão. Veja o XP total estimado e quantos níveis você vai ganhar antes de consumir os itens.</div>
+            </div>
+          </div>
+          <div class="cube-howto-item">
+            <div class="cube-howto-icon"><i class="ph ph-star"></i></div>
+            <div>
+              <div class="cube-howto-title">Recomendação</div>
+              <div class="cube-howto-desc">Lista os melhores itens do jogo para o seu nível de cubo atual, ordenados por XP. Use para saber o que focar ao farmar.</div>
+            </div>
+          </div>
+          <div class="cube-howto-item">
+            <div class="cube-howto-icon"><i class="ph ph-flask"></i></div>
+            <div>
+              <div class="cube-howto-title">Alchemy vs Synthesis</div>
+              <div class="cube-howto-desc">Ambas as operações concedem XP ao cubo com a mesma fórmula. As demais (Crafting, Engraving, Inscription etc.) <strong>não dão XP</strong>.</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -211,18 +271,35 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import { useCubeStore, GRADE_PT, GRADE_COLOR } from '@/stores/cube.js'
 import { useWikiStore } from '@/stores/wiki.js'
+import { useLiveStore } from '@/stores/live.js'
 
 const cs   = useCubeStore()
 const wiki = useWikiStore()
+const live = useLiveStore()
+
 onMounted(async () => {
   cs.load()
   if (!wiki.loaded) await wiki.load()
 })
 
+// Auto-sync from save when live store reads cube data
+watch(() => live.cubeData, (data) => {
+  if (data.expPercent != null) {
+    cs.cubeExpPercent = data.expPercent
+    cs.persist()
+  }
+  if (data.level != null) {
+    cs.cubeLevel = data.level
+    cs.persist()
+  }
+}, { deep: true })
+
 const GRADES = ['COMMON','UNCOMMON','RARE','LEGENDARY','IMMORTAL','ARCANA','BEYOND','CELESTIAL','DIVINE','COSMIC']
+
+const showHowto = ref(false)
 
 const TABS = [
   { id: 'calc', label: 'Calculadora',  icon: 'ph ph-calculator' },

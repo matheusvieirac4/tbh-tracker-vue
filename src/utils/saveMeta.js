@@ -134,6 +134,23 @@ export function buildStashSnapshot(player, wikiItems = []) {
   return _slotsToSnapshot(player.stashSaveDatas || [], itemByUid, wikiByKey)
 }
 
+// Extract cube data (CubeExpPercent = permanent account bonus from EAccountStatus)
+// Tries multiple known field paths — update if game save structure changes
+export function extractCubeData(player) {
+  const candidates = [
+    player.cubeSaveData,
+    player.accountSaveData,
+    player.commonSaveData,
+  ]
+  for (const src of candidates) {
+    if (!src) continue
+    const level      = src.CubeLevel      ?? src.cubeLevel      ?? null
+    const expPercent = src.CubeExpPercent ?? src.cubeExpPercent ?? null
+    if (level != null || expPercent != null) return { level, expPercent }
+  }
+  return { level: null, expPercent: null }
+}
+
 // Build rune snapshot from player save
 export function buildRuneSnapshot(player, runeMeta = []) {
   const metaMap = Object.fromEntries(runeMeta.map(r => [r.key, r]))

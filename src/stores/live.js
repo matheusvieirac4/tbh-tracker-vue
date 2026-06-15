@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { decryptES3, parsePlayerSave, ES3_DEFAULT_PASSWORD } from '@/utils/es3.js'
-import { buildProfileFromPlayer, buildBagSnapshot, buildStashSnapshot, buildRuneSnapshot } from '@/utils/saveMeta.js'
+import { buildProfileFromPlayer, buildBagSnapshot, buildStashSnapshot, buildRuneSnapshot, extractCubeData } from '@/utils/saveMeta.js'
 import { useFirebase } from '@/composables/useFirebase.js'
 import { ref as dbRef, set, onValue, off } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
@@ -77,6 +77,9 @@ export const useLiveStore = defineStore('live', () => {
   const invCents  = ref(null)
   const invCount  = ref(null)
   const invPriced = ref(null)
+
+  // Cube data (from save)
+  const cubeData  = ref({ level: null, expPercent: null })
 
   // Profile (from save or cloud)
   const profile   = ref(null)   // { meta, stats, party }
@@ -231,7 +234,8 @@ export const useLiveStore = defineStore('live', () => {
       _computeInvValue(player)
     }
 
-    profile.value = buildProfileFromPlayer(player)
+    profile.value  = buildProfileFromPlayer(player)
+    cubeData.value = extractCubeData(player)
     if (!_wikiItems.length) {
       try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
     }
@@ -320,7 +324,8 @@ export const useLiveStore = defineStore('live', () => {
       const raw    = await decryptES3(buf, password || ES3_DEFAULT_PASSWORD)
       const player = parsePlayerSave(raw)
       _lastPlayer  = player
-      profile.value = buildProfileFromPlayer(player)
+      profile.value  = buildProfileFromPlayer(player)
+      cubeData.value = extractCubeData(player)
 
       if (!_wikiItems.length) {
         try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
@@ -435,7 +440,7 @@ export const useLiveStore = defineStore('live', () => {
     connected, statusKind, statusText, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
     session, history, invCents, invCount, invPriced,
-    profile, bag, stash, runes, sessionDuration,
+    profile, bag, stash, runes, cubeData, sessionDuration,
     init, connect, disconnect, resetSession, loadFile,
     startListening, stopListening,
     liveFmtBig, liveFmtDur,

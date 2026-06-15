@@ -2817,6 +2817,22 @@
 .cube-header-bar { display: flex; align-items: center; gap: 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--sp-5) var(--sp-6); flex-wrap: wrap; }
 .cube-header-field { display: flex; flex-direction: column; gap: 5px; }
 
+/* Sync badge */
+.cube-sync-badge { font-family: var(--font-mono); font-size: 10px; color: var(--primary); background: rgba(79,229,181,.1); border: 1px solid rgba(79,229,181,.25); border-radius: 4px; padding: 2px 6px; display: flex; align-items: center; gap: 3px; white-space: nowrap; }
+
+/* Como usar */
+.cube-howto { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.cube-howto-toggle { width: 100%; background: var(--bg2); border: none; display: flex; align-items: center; gap: 8px; padding: 12px 16px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); cursor: pointer; letter-spacing: .8px; text-transform: uppercase; transition: color .15s; }
+.cube-howto-toggle:hover { color: var(--text); }
+.cube-howto-body { background: var(--bg2); border-top: 1px solid var(--border); padding: 16px; }
+.cube-howto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.cube-howto-item { display: flex; gap: 12px; align-items: flex-start; }
+.cube-howto-icon { flex-shrink: 0; width: 30px; height: 30px; border-radius: 6px; background: rgba(79,229,181,.1); display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--primary); margin-top: 1px; }
+.cube-howto-title { font-family: var(--font-main); font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; letter-spacing: .3px; }
+.cube-howto-desc { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+.cube-howto-desc strong { color: var(--text); }
+.cube-howto-desc code { background: var(--bg3); border-radius: 3px; padding: 1px 5px; font-size: 10px; color: var(--primary); }
+
 .cube-tabs { display: flex; gap: 4px; flex-wrap: wrap; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; }
 .cube-tab { background: none; border: none; border-radius: 6px; color: var(--text-muted); font-family: var(--font-main); font-size: 13px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; padding: 7px 14px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all .2s; white-space: nowrap; }
 .cube-tab:hover { color: var(--text); background: var(--wash-hover); }
