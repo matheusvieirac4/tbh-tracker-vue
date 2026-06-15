@@ -5,46 +5,58 @@
       <div class="left-col">
 
         <!-- Formulário de adição -->
-        <div class="add-tracker-section">
-          <div class="add-tracker-form">
-            <select id="sel-box" v-model="selectedBox" class="sel-input" @change="onBoxChange">
-              <option value="">Selecione o box...</option>
-              <option
-                v-for="[key, label] in Object.entries(BOX_LABELS)"
-                :key="key"
-                :value="key"
-                :disabled="trackersByBox[key] >= 1"
-              >
-                {{ label }}{{ trackersByBox[key] >= 1 ? '  (em uso)' : '' }}
-              </option>
-            </select>
+        <div class="add-panel">
+          <div class="add-panel-title">Rastrear novo stage</div>
+          <div class="add-row">
+            <div class="select-group">
+              <label for="sel-box">Box</label>
+              <select id="sel-box" v-model="selectedBox" @change="onBoxChange">
+                <option value="">Selecione o box...</option>
+                <option
+                  v-for="[key, label] in Object.entries(BOX_LABELS)"
+                  :key="key"
+                  :value="key"
+                  :disabled="trackersByBox[key] >= 1"
+                >
+                  {{ label }}{{ trackersByBox[key] >= 1 ? '  (em uso)' : '' }}
+                </option>
+              </select>
+            </div>
 
-            <select v-model="selectedStage" class="sel-input" :disabled="!selectedBox">
-              <option value="">{{ selectedBox ? 'Selecione o stage...' : 'Selecione o box primeiro' }}</option>
-              <option
-                v-for="stage in availableStages"
-                :key="stage.value"
-                :value="stage.value"
-                :disabled="stage.disabled"
-              >
-                {{ stage.label }}
-              </option>
-            </select>
+            <div class="select-group">
+              <label for="sel-stage">Stage</label>
+              <select id="sel-stage" v-model="selectedStage" :disabled="!selectedBox">
+                <option value="">{{ selectedBox ? 'Selecione o stage...' : 'Selecione o box primeiro' }}</option>
+                <option
+                  v-for="stage in availableStages"
+                  :key="stage.value"
+                  :value="stage.value"
+                  :disabled="stage.disabled"
+                >
+                  {{ stage.label }}
+                </option>
+              </select>
+            </div>
 
             <button class="btn-add" @click="addTracker" :disabled="!selectedBox || !selectedStage">
               <i class="ph ph-plus"></i> Adicionar
             </button>
           </div>
 
-          <div class="add-tracker-actions">
-            <button class="btn-clear-all" @click="clearAll" v-if="store.trackers.length">
+          <div v-if="store.trackers.length" class="add-panel-footer">
+            <button class="btn-clear-all" @click="clearAll">
               <i class="ph ph-trash"></i> Limpar tudo
             </button>
           </div>
         </div>
 
+        <!-- Contador -->
+        <div v-if="store.trackers.length" class="trackers-count-row">
+          Rastreando · {{ store.trackers.length }}
+        </div>
+
         <!-- Lista de trackers -->
-        <div id="trackers-list">
+        <div class="trackers-list">
           <div v-if="!store.trackers.length" class="empty-state">
             <i class="ph ph-map-pin"></i>
             <p>Nenhum stage rastreado ainda</p>
@@ -60,6 +72,7 @@
             @remove="store.remove"
           />
         </div>
+
       </div>
 
       <!-- Sidebar: lista de boxes -->

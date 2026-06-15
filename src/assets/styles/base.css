@@ -548,6 +548,22 @@
 
   .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
   .btn-add:active { transform: translateY(0); }
+  .btn-add:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .add-panel-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .trackers-count-row {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    margin: 20px 0 10px;
+  }
 
   /* Trackers list */
   .trackers-header {
