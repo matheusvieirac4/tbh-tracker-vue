@@ -31,7 +31,7 @@
     <div class="hdr-live-pill" :class="livePillClass">
       <span class="hdr-live-dot" :class="{ pulsing: live.statusKind === 'on' }"></span>
       <span class="hdr-live-label">{{ liveLabel }}</span>
-      <span v-if="live.statusKind === 'on'" class="hdr-live-suffix">· sync 2s</span>
+      <span v-if="lastChange" class="hdr-live-suffix">· {{ lastChange }}</span>
     </div>
 
     <!-- Sound select -->
@@ -58,11 +58,20 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { soundEnabled, soundType, toggleSound, setSoundType } from '@/composables/useSound.js'
-import { useLiveStore } from '@/stores/live.js'
-import { useAuthStore }  from '@/stores/auth.js'
+import { useLiveStore, liveFmtBig } from '@/stores/live.js'
+import { useAuthStore } from '@/stores/auth.js'
 
 const live = useLiveStore()
 const auth = useAuthStore()
+
+const lastChange = computed(() => {
+  const h = live.history?.[0]
+  if (!h) return null
+  const parts = []
+  if (h.dxp)   parts.push(`+${liveFmtBig(h.dxp)} XP`)
+  if (h.dgold) parts.push(`+${liveFmtBig(h.dgold)} ouro`)
+  return parts.join(' ') || null
+})
 
 const currentSoundType = ref(soundType.value)
 const searchRef = ref(null)
