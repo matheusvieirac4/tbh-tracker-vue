@@ -73,7 +73,7 @@
             <div class="cube-howto-icon"><i class="ph ph-flask"></i></div>
             <div>
               <div class="cube-howto-title">Alchemy vs Synthesis</div>
-              <div class="cube-howto-desc">Ambas as operações concedem XP ao cubo com a mesma fórmula. As demais (Crafting, Engraving, Inscription etc.) <strong>não dão XP</strong>.</div>
+              <div class="cube-howto-desc">Ambas as operações concedem XP ao cubo com a mesma fórmula.</div>
             </div>
           </div>
         </div>
