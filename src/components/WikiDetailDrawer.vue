@@ -160,7 +160,7 @@
           <div v-else-if="e?.type === 'monster'" class="wd-body">
             <div class="wd-hero-row">
               <div class="wd-monster-avatar" :style="{ background: ELEM_COLOR[monster.element] + '22', borderColor: ELEM_COLOR[monster.element] + '66' }">
-                <MonsterSprite :monsterKey="monster.key" :size="64" :fps="8" />
+                <img :src="`/icons/monsters/${monster.key}.png`" class="wd-monster-portrait" @error="e => e.target.style.display='none'" />
               </div>
               <div class="wd-title-block">
                 <div class="wd-name">{{ monster.namePtBr }}</div>
@@ -235,7 +235,6 @@
 <script setup>
 import { computed } from 'vue'
 import { useWikiStore } from '@/stores/wiki.js'
-import MonsterSprite from '@/components/MonsterSprite.vue'
 
 const wiki = useWikiStore()
 
