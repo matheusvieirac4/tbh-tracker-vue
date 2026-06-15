@@ -174,7 +174,7 @@ export const useLiveStore = defineStore('live', () => {
 
   function _start() {
     connected.value   = true
-    statusKind.value  = 'wait'
+    statusKind.value  = 'on'
     statusText.value  = 'Conectado · aguardando gravação do jogo…'
     if (!session.value.startTs) session.value = { ...session.value, startTs: Date.now() }
     _lastMtime = 0
