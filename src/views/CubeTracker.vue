@@ -1,20 +1,20 @@
 <template>
   <div class="cube-page">
 
-    <!-- ── Header config (sempre visível) ── -->
+    <!-- ── Header config ── -->
     <div class="cube-header-bar">
       <div class="cube-header-field">
         <label class="cube-label">Nível do cubo</label>
-        <input class="cube-input" type="number" min="1" max="500" v-model.number="cs.cubeLevel" @change="cs.persist()" />
+        <input class="cube-input" type="number" min="1" :max="cs.CUBE_MAX_LEVEL" v-model.number="cs.cubeLevel" @change="cs.persist()" />
       </div>
       <div class="cube-header-field">
-        <label class="cube-label">Bônus CubeExpPercent (%)</label>
+        <label class="cube-label">CubeExpPercent (%)</label>
         <input class="cube-input" type="number" min="0" max="500" v-model.number="cs.cubeExpPercent" @change="cs.persist()" />
       </div>
       <div class="cube-range-banner">
         <i class="ph ph-info"></i>
-        Faixa válida: nível <strong>{{ cs.validRange.min }}</strong> a <strong>{{ cs.validRange.max }}</strong>
-        <span class="cube-range-sub">· acima de {{ cs.cubeLevel + 14 }} = BLOQUEADO</span>
+        Faixa válida: nv <strong>5</strong> a <strong>{{ cs.validRange.max }}</strong>
+        <span class="cube-range-sub">· acima de {{ cs.cubeLevel + 15 }} = BLOQUEADO</span>
       </div>
     </div>
 
@@ -47,10 +47,9 @@
         <div class="cube-items-list">
           <div v-for="item in filteredItems" :key="item.id" class="cube-item-row" :class="statusClass(item.level)">
             <img v-if="item.icon" :src="`/icons/${item.icon}`" class="cube-item-icon" onerror="this.style.display='none'" />
-            <div class="cube-item-status-dot" :class="statusClass(item.level)"></div>
             <div class="cube-item-main">
               <span class="cube-item-name">{{ item.name }}</span>
-              <span class="cube-item-meta">Nv {{ item.level }} · {{ item.gearType }} · {{ item.itemType }}</span>
+              <span class="cube-item-meta">Nv {{ item.level }} · {{ item.gearType }}</span>
             </div>
             <span class="grade-badge" :style="{ color: GRADE_COLOR[item.grade] }">{{ GRADE_PT[item.grade] }}</span>
             <div class="cube-item-xp" :class="statusClass(item.level)">
@@ -81,11 +80,8 @@
                 <span class="cube-item-name">{{ item.name }}</span>
                 <span class="cube-item-meta">Nv {{ item.level }} · {{ item.gearType }}</span>
               </label>
-              <select class="cube-select sm" v-model="simOps[item.id]">
-                <option v-for="t in ITEM_TYPES" :key="t" :value="t">{{ t }}</option>
-              </select>
               <span class="cube-item-xp" :class="statusClass(item.level)">
-                {{ selectedIds.includes(item.id) ? fmtNum(cs.calcXp(item.grade, item.level, item.gearType, simOps[item.id])) + ' XP' : '—' }}
+                {{ selectedIds.includes(item.id) ? fmtNum(cs.calcXp(item.grade, item.level, item.gearType)) + ' XP' : '—' }}
               </span>
               <span class="cube-status-badge sm" :class="statusClass(item.level)">{{ cs.itemStatus(item.level) }}</span>
             </div>
@@ -94,7 +90,7 @@
 
         <div v-if="hasBlockedSelected" class="cube-warning">
           <i class="ph ph-warning"></i>
-          Itens BLOQUEADOS selecionados não darão XP (nível > {{ cs.cubeLevel + 14 }}).
+          Itens BLOQUEADOS selecionados não darão XP (nível &gt; {{ cs.cubeLevel + 15 }}).
         </div>
 
         <div class="cube-result-card">
@@ -126,7 +122,7 @@
     <div v-if="tab === 'rec'" class="cube-section">
       <div class="cube-range-banner" style="margin-bottom:4px">
         <i class="ph ph-info"></i>
-        Cubo nível <strong>{{ cs.cubeLevel }}</strong> — mostrando os melhores itens disponíveis no jogo para a faixa atual
+        Cubo nível <strong>{{ cs.cubeLevel }}</strong> — melhores itens do jogo para a faixa atual (nv 5 a {{ cs.validRange.max }})
       </div>
 
       <div v-if="!wikiGearItems.length" class="cube-empty">
@@ -135,22 +131,16 @@
       </div>
 
       <template v-else>
-        <div v-for="op in ITEM_TYPES" :key="op" class="cube-rec-section">
-          <div class="cube-card-title" style="margin-bottom:10px">
-            <i class="ph ph-flask"></i> Melhores itens para {{ op }}
-          </div>
-          <div class="cube-items-list">
-            <div v-for="(item, idx) in bestFor(op)" :key="item.key" class="cube-item-row" :class="statusClass(item.level)">
-              <div class="cube-rec-rank">#{{ idx + 1 }}</div>
-              <img v-if="item.icon" :src="`/icons/${item.icon}`" class="cube-item-icon" onerror="this.style.display='none'" />
-              <div class="cube-item-main">
-                <span class="cube-item-name">{{ item.namePtBr || item.name }}</span>
-                <span class="cube-item-meta">Nv {{ item.level }} · {{ item.gearType }}</span>
-              </div>
-              <span class="grade-badge" :style="{ color: GRADE_COLOR[item.grade] }">{{ GRADE_PT[item.grade] }}</span>
-              <div class="cube-item-xp valid">{{ fmtNum(cs.calcXp(item.grade, item.level, item.gearType, op)) }} XP</div>
-              <span class="cube-status-badge" :class="statusClass(item.level)">{{ cs.itemStatus(item.level) }}</span>
+        <div class="cube-items-list">
+          <div v-for="(item, idx) in bestItems" :key="item.key" class="cube-item-row valid">
+            <div class="cube-rec-rank">#{{ idx + 1 }}</div>
+            <img v-if="item.icon" :src="`/icons/${item.icon}`" class="cube-item-icon" onerror="this.style.display='none'" />
+            <div class="cube-item-main">
+              <span class="cube-item-name">{{ item.namePtBr || item.name }}</span>
+              <span class="cube-item-meta">Nv {{ item.level }} · {{ item.gearType }}</span>
             </div>
+            <span class="grade-badge" :style="{ color: GRADE_COLOR[item.grade] }">{{ GRADE_PT[item.grade] }}</span>
+            <div class="cube-item-xp valid">{{ fmtNum(item._xp) }} XP</div>
           </div>
         </div>
       </template>
@@ -174,9 +164,6 @@
               <option value="">Todos grades</option>
               <option v-for="g in GRADES" :key="g" :value="g">{{ GRADE_PT[g] }}</option>
             </select>
-            <select class="cube-select" v-model="pickerOp">
-              <option v-for="t in ITEM_TYPES" :key="t" :value="t">{{ t }}</option>
-            </select>
           </div>
 
           <div class="cube-picker-list">
@@ -195,7 +182,7 @@
               </div>
               <span class="grade-badge" :style="{ color: GRADE_COLOR[item.grade] }">{{ GRADE_PT[item.grade] }}</span>
               <div class="cube-item-xp" :class="statusClass(item.level)">
-                {{ fmtNum(cs.calcXp(item.grade, item.level, item.gearType, pickerOp)) }} XP
+                {{ fmtNum(cs.calcXp(item.grade, item.level, item.gearType)) }} XP
               </div>
               <span class="cube-status-badge sm" :class="statusClass(item.level)">{{ cs.itemStatus(item.level) }}</span>
             </div>
@@ -208,8 +195,8 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive, onMounted, nextTick } from 'vue'
-import { useCubeStore, GRADE_PT, GRADE_COLOR, ITEM_TYPES } from '@/stores/cube.js'
+import { ref, computed, onMounted, nextTick } from 'vue'
+import { useCubeStore, GRADE_PT, GRADE_COLOR } from '@/stores/cube.js'
 import { useWikiStore } from '@/stores/wiki.js'
 
 const cs   = useCubeStore()
@@ -233,8 +220,8 @@ const onlyValid = ref(false)
 
 const sortedItems = computed(() =>
   [...cs.items].sort((a, b) =>
-    cs.calcXp(b.grade, b.level, b.gearType, b.itemType) -
-    cs.calcXp(a.grade, a.level, a.gearType, a.itemType)
+    cs.calcXp(b.grade, b.level, b.gearType) -
+    cs.calcXp(a.grade, a.level, a.gearType)
   )
 )
 
@@ -244,20 +231,16 @@ const filteredItems = computed(() =>
 
 function xpLabel(item) {
   if (cs.itemStatus(item.level) === 'BLOQUEADO') return '0 XP'
-  return fmtNum(cs.calcXp(item.grade, item.level, item.gearType, item.itemType)) + ' XP'
+  return fmtNum(cs.calcXp(item.grade, item.level, item.gearType)) + ' XP'
 }
 
 // ── Simulador ────────────────────────────────────────────
 const selectedIds = ref([])
-const simOps = reactive({})
-
-cs.items.forEach(i => { if (!simOps[i.id]) simOps[i.id] = i.itemType || 'ALCHEMY' })
 
 const totalXp = computed(() =>
   selectedIds.value.reduce((sum, id) => {
     const item = cs.items.find(i => i.id === id)
-    if (!item) return sum
-    return sum + cs.calcXp(item.grade, item.level, item.gearType, simOps[item.id] || item.itemType)
+    return item ? sum + cs.calcXp(item.grade, item.level, item.gearType) : sum
   }, 0)
 )
 
@@ -275,19 +258,18 @@ const wikiGearItems = computed(() =>
   (wiki.items || []).filter(i => i.gearType && i.level != null && i.grade)
 )
 
-function bestFor(op) {
-  return wikiGearItems.value
+const bestItems = computed(() =>
+  wikiGearItems.value
     .filter(i => cs.itemStatus(i.level) !== 'BLOQUEADO')
-    .map(i => ({ ...i, _xp: cs.calcXp(i.grade, i.level, i.gearType, op) }))
+    .map(i => ({ ...i, _xp: cs.calcXp(i.grade, i.level, i.gearType) }))
     .sort((a, b) => b._xp - a._xp)
-    .slice(0, 10)
-}
+    .slice(0, 15)
+)
 
 // ── Item Picker ──────────────────────────────────────────
 const pickerOpen   = ref(false)
 const pickerSearch = ref('')
 const pickerGrade  = ref('')
-const pickerOp     = ref('ALCHEMY')
 const searchRef    = ref(null)
 
 const pickerItems = computed(() => {
@@ -299,9 +281,8 @@ const pickerItems = computed(() => {
       if (gr && i.grade !== gr) return false
       return true
     })
-    .map(i => ({ ...i, _xp: cs.calcXp(i.grade, i.level, i.gearType, pickerOp.value) }))
+    .map(i => ({ ...i, _xp: cs.calcXp(i.grade, i.level, i.gearType) }))
     .sort((a, b) => {
-      // Válidos primeiro, depois por XP desc
       const sa = statusOrder(a.level), sb = statusOrder(b.level)
       if (sa !== sb) return sa - sb
       return b._xp - a._xp
@@ -329,8 +310,7 @@ function closePicker() {
 }
 
 function selectItem(wikiItem) {
-  cs.addItem(wikiItem, pickerOp.value)
-  simOps[cs.items[cs.items.length - 1]?.id] = pickerOp.value
+  cs.addItem(wikiItem)
   closePicker()
 }
 
