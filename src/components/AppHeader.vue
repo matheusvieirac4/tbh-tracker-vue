@@ -58,7 +58,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { soundEnabled, soundType, toggleSound, setSoundType } from '@/composables/useSound.js'
-import { useLiveStore, liveFmtBig } from '@/stores/live.js'
+import { useLiveStore } from '@/stores/live.js'
 import { useAuthStore } from '@/stores/auth.js'
 
 const live = useLiveStore()
@@ -66,11 +66,8 @@ const auth = useAuthStore()
 
 const lastChange = computed(() => {
   const h = live.history?.[0]
-  if (!h) return null
-  const parts = []
-  if (h.dxp)   parts.push(`+${liveFmtBig(h.dxp)} XP`)
-  if (h.dgold) parts.push(`+${liveFmtBig(h.dgold)} ouro`)
-  return parts.join(' ') || null
+  if (!h?.ts) return null
+  return new Date(h.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 })
 
 const currentSoundType = ref(soundType.value)
