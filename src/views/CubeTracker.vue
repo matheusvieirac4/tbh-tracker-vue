@@ -172,8 +172,7 @@
               v-for="item in pickerItems"
               :key="item.key"
               class="cube-picker-item"
-              :class="statusClass(item.level)"
-              @click="selectItem(item)"
+              :class="[statusClass(item.level), { 'in-cart': pickerCart[item.key] > 0 }]"
             >
               <img v-if="item.icon" :src="`/icons/${item.icon}`" class="cube-item-icon" onerror="this.style.display='none'" />
               <div class="cube-item-main">
@@ -185,6 +184,16 @@
                 {{ fmtNum(cs.calcXp(item.grade, item.level, item.gearType)) }} XP
               </div>
               <span class="cube-status-badge sm" :class="statusClass(item.level)">{{ cs.itemStatus(item.level) }}</span>
+
+              <!-- Controle de quantidade -->
+              <div v-if="pickerCart[item.key] > 0" class="picker-qty">
+                <button class="picker-qty-btn" @click.stop="removeFromCart(item)"><i class="ph ph-minus"></i></button>
+                <span class="picker-qty-count">{{ pickerCart[item.key] }}</span>
+                <button class="picker-qty-btn add" @click.stop="addToCart(item)"><i class="ph ph-plus"></i></button>
+              </div>
+              <button v-else class="picker-add-btn" @click.stop="addToCart(item)" :disabled="statusClass(item.level) === 'blocked'">
+                <i class="ph ph-plus"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -271,6 +280,7 @@ const pickerOpen   = ref(false)
 const pickerSearch = ref('')
 const pickerGrade  = ref('')
 const searchRef    = ref(null)
+const pickerCart   = ref({})   // wikiKey → count
 
 const pickerItems = computed(() => {
   const q  = pickerSearch.value.trim().toLowerCase()
@@ -310,11 +320,21 @@ function closePicker() {
   pickerOpen.value = false
   pickerSearch.value = ''
   pickerGrade.value = ''
+  pickerCart.value = {}
 }
 
-function selectItem(wikiItem) {
+function addToCart(wikiItem) {
   cs.addItem(wikiItem)
-  closePicker()
+  pickerCart.value[wikiItem.key] = (pickerCart.value[wikiItem.key] || 0) + 1
+}
+
+function removeFromCart(wikiItem) {
+  const count = pickerCart.value[wikiItem.key] || 0
+  if (count <= 0) return
+  // remove the last added item with this wikiKey
+  const idx = [...cs.items].reverse().findIndex(i => i.wikiKey === wikiItem.key)
+  if (idx !== -1) cs.removeItem(cs.items[cs.items.length - 1 - idx].id)
+  pickerCart.value[wikiItem.key] = count - 1
 }
 
 // ── Helpers ──────────────────────────────────────────────

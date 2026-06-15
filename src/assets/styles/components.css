@@ -2913,8 +2913,22 @@
 .cube-picker-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--font-mono); font-size: 13px; padding: 8px 10px 8px 34px; outline: none; transition: border-color .2s; }
 .cube-picker-input:focus { border-color: var(--primary); }
 .cube-picker-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; }
-.cube-picker-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s; }
+.cube-picker-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid transparent; transition: background .15s, border-color .15s; }
 .cube-picker-item:hover { background: var(--wash-hover); border-color: var(--border); }
-.cube-picker-item.valid:hover  { border-color: var(--primary); }
-.cube-picker-item.risk:hover   { border-color: var(--cooldown); }
+.cube-picker-item.valid:hover  { border-color: rgba(79,229,181,0.25); }
+.cube-picker-item.risk:hover   { border-color: rgba(240,165,0,0.25); }
 .cube-picker-item.blocked      { opacity: .45; pointer-events: none; }
+.cube-picker-item.in-cart      { background: rgba(79,229,181,0.06); border-color: rgba(79,229,181,0.2); }
+
+/* Botão de adicionar item */
+.picker-add-btn { margin-left: auto; flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; transition: all .15s; }
+.picker-add-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(79,229,181,0.1); }
+.picker-add-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* Controle de quantidade */
+.picker-qty { margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
+.picker-qty-count { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--primary); min-width: 20px; text-align: center; }
+.picker-qty-btn { width: 26px; height: 26px; border-radius: 5px; border: 1px solid var(--border); background: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all .15s; }
+.picker-qty-btn:hover { border-color: var(--text-muted); color: var(--text); background: var(--wash-hover); }
+.picker-qty-btn.add { border-color: rgba(79,229,181,0.3); color: var(--primary); }
+.picker-qty-btn.add:hover { border-color: var(--primary); background: rgba(79,229,181,0.1); }
