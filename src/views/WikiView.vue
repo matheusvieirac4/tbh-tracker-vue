@@ -197,7 +197,7 @@
                 class="wiki-monster-card wiki-monster-boss"
                 @click="wiki.selectMonster(mon)"
               >
-                <div class="wmc-portrait-wrap"><img :src="`/icons/monsters/${mon.key}.png`" class="wmc-portrait" @error="e => e.target.style.display='none'" /></div>
+                <div class="wmc-portrait-wrap"><MonsterSprite :monsterKey="mon.key" :size="40" :fps="7" /></div>
                 <div class="wmc-info">
                   <div class="wmc-name">{{ mon.namePtBr }}</div>
                   <div class="wmc-sub">
@@ -222,7 +222,7 @@
               class="wiki-monster-card"
               @click="wiki.selectMonster(mon)"
             >
-              <div class="wmc-portrait-wrap"><img :src="`/icons/monsters/${mon.key}.png`" class="wmc-portrait" @error="e => e.target.style.display='none'" /></div>
+              <div class="wmc-portrait-wrap"><MonsterSprite :monsterKey="mon.key" :size="40" :fps="7" /></div>
               <div class="wmc-info">
                 <div class="wmc-name">{{ mon.namePtBr }}</div>
                 <div class="wmc-sub" :style="{ color: ELEM_COLOR[mon.element] }">{{ ELEM_PT[mon.element] }}</div>
@@ -277,6 +277,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useWikiStore } from '@/stores/wiki.js'
 import WikiDetailDrawer from '@/components/WikiDetailDrawer.vue'
+import MonsterSprite from '@/components/MonsterSprite.vue'
 
 const wiki  = useWikiStore()
 const route = useRoute()

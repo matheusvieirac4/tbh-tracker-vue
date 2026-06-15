@@ -1,0 +1,366 @@
+{
+  "slime": {
+    "w": 288,
+    "h": 288,
+    "n": 6,
+    "fw": 48,
+    "sheet": "BasicSlime_Idle_character.png"
+  },
+  "goblin": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "BasicGoblin_Idle_character.png"
+  },
+  "goblin_thief": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "AssassinGoblin_Idle_character.png"
+  },
+  "goblin_shaman": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "ShamanGoblin_Idle_character.png"
+  },
+  "bat": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "BasicBat_Idle_character.png"
+  },
+  "orc": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "BasicOrc_Idle_character.png"
+  },
+  "orc_warrior": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "ArmoredOrc_Idle_character.png"
+  },
+  "elite_orc": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "EliteOrc_Idle_character.png"
+  },
+  "skeleton": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "Skeleton_Idle_character.png"
+  },
+  "skeleton_archer": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "SkeletonArcher_Idle_character.png"
+  },
+  "skeleton_warrior": {
+    "w": 192,
+    "h": 288,
+    "n": 4,
+    "fw": 48,
+    "sheet": "ArmoredSkeleton_Idle_character.png"
+  },
+  "scorpion": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "Scorpion_Idle_character.png"
+  },
+  "ratfolk_warrior": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "WarriorRatRace_Idle_character.png"
+  },
+  "ratfolk_archer": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "RangerRatRace_Idle_character.png"
+  },
+  "plague_rat": {
+    "w": 288,
+    "h": 192,
+    "n": 5,
+    "fw": 58,
+    "sheet": "ZombieRatRace_Idle_character.png"
+  },
+  "ratfolk_berserker": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "BerserkerRatRace_Idle_character.png"
+  },
+  "cobra": {
+    "w": 288,
+    "h": 288,
+    "n": 8,
+    "fw": 36,
+    "sheet": "Cobra_Idle_character.png"
+  },
+  "venom_insect": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "PoisonInsect_Idle_character.png"
+  },
+  "venom_lord": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "RedExplosionInsect_Idle_character.png"
+  },
+  "giant_fly": {
+    "w": 288,
+    "h": 288,
+    "n": 9,
+    "fw": 32,
+    "sheet": "GiantFly_Idle_character.png"
+  },
+  "kobold_guard": {
+    "w": 288,
+    "h": 192,
+    "n": 5,
+    "fw": 58,
+    "sheet": "SpearKobolt_Idle_character.png"
+  },
+  "kobold_slinger": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "SlingerKobolt_Idle_character.png"
+  },
+  "homunculus": {
+    "w": 288,
+    "h": 288,
+    "n": 8,
+    "fw": 36,
+    "sheet": "Homunculus_Idle_character.png"
+  },
+  "ghoul": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "Ghoul_Idle_character.png"
+  },
+  "fire_elemental": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FireElemental_Idle_character.png"
+  },
+  "mummy": {
+    "w": 192,
+    "h": 192,
+    "n": 3,
+    "fw": 64,
+    "sheet": "SmallMummy_Idle_character.png"
+  },
+  "tick": {
+    "w": 288,
+    "h": 288,
+    "n": 8,
+    "fw": 36,
+    "sheet": "GiantTick_Idle_character.png"
+  },
+  "gremlin": {
+    "w": 384,
+    "h": 384,
+    "n": 16,
+    "fw": 24,
+    "sheet": "Gremlin_Idle_character.png"
+  },
+  "geonid": {
+    "w": 480,
+    "h": 480,
+    "n": 22,
+    "fw": 22,
+    "sheet": "Geonid_Idle_character.png"
+  },
+  "fallen_angel_helm": {
+    "w": 288,
+    "h": 288,
+    "n": 8,
+    "fw": 36,
+    "sheet": "AngelicHelm_Idle_character.png"
+  },
+  "yeti": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "Yeti_Idle_character.png"
+  },
+  "dragon_hatchling": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "DragonHatchling_Idle_character.png"
+  },
+  "snow_mountain_warrior": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FrozenWarrior_Idle_character.png"
+  },
+  "snow_mountain_archer": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FrozenArcher_Idle_character.png"
+  },
+  "snow_mountain_guard": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FrozenSpearman_Idle_character.png"
+  },
+  "snow_mountain_mage": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FrozenWizard_Idle_character.png"
+  },
+  "ghost": {
+    "w": 288,
+    "h": 192,
+    "n": 5,
+    "fw": 58,
+    "sheet": "Ghost_Idle_character.png"
+  },
+  "lava_being": {
+    "w": 288,
+    "h": 288,
+    "n": 8,
+    "fw": 36,
+    "sheet": "MagmaHuman_Idle_character.png"
+  },
+  "blood_priest": {
+    "w": 288,
+    "h": 288,
+    "n": 8,
+    "fw": 36,
+    "sheet": "BloodBender_Idle_character.png"
+  },
+  "demon_soldier": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FireImp_Idle_character.png"
+  },
+  "demon_legion_commander": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FireDemoness_Idle_character.png"
+  },
+  "demon_shocktrooper": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FireDemonTormentor_Idle_character.png"
+  },
+  "burning_piglet": {
+    "w": 288,
+    "h": 288,
+    "n": 8,
+    "fw": 36,
+    "sheet": "FirePiglet_Idle_character.png"
+  },
+  "hell_golem": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "FireGolem_Idle_character.png"
+  },
+  "burning_hell_priest": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "Priest_Idle_character.png"
+  },
+  "frozen_hell_priest": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "Priest_Idle_character.png"
+  },
+  "electric_hell_priest": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "Priest_Idle_character.png"
+  },
+  "chaos_hell_priest": {
+    "w": 288,
+    "h": 192,
+    "n": 6,
+    "fw": 48,
+    "sheet": "Priest_Idle_character.png"
+  },
+  "finger_of_death": {
+    "w": 192,
+    "h": 192,
+    "n": 4,
+    "fw": 48,
+    "sheet": "UndeadHand_Idle_character.png"
+  },
+  "skeleton_king": {
+    "w": 384,
+    "h": 160,
+    "n": 6,
+    "fw": 64,
+    "sheet": "SkeletonKnight_Idle_character.png"
+  },
+  "desert_overlord": {
+    "w": 768,
+    "h": 512,
+    "n": 11,
+    "fw": 70,
+    "sheet": "Sibuna_Idle_Character.png"
+  },
+  "archon_morkar": {
+    "w": 513,
+    "h": 408,
+    "n": 8,
+    "fw": 64,
+    "sheet": "voidcaller_Idle_Character.png"
+  }
+}
