@@ -34,5 +34,6 @@ const mainTabs = [
   { route: '/farming', label: 'Farming', icon: 'ph ph-map-trifold' },
   { route: '/scanner', label: 'Scanner', icon: 'ph ph-camera' },
   { route: '/cubo',    label: 'Cubo',    icon: 'ph ph-flask' },
+  { route: '/bis',     label: 'BIS',     icon: 'ph ph-trophy' },
 ]
 </script>

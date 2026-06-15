@@ -3130,3 +3130,118 @@
 .msprite-sheet { flex-shrink: 0; }
 .wmc-portrait-wrap { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: visible; }
 .wd-monster-avatar .msprite { width: auto !important; }
+
+/* ═══════════════════════════════════════════════════════════ BIS FINDER */
+.bis-wrap { padding: 0 0 3rem; }
+
+.bis-empty {
+  display: flex; flex-direction: column; align-items: center;
+  gap: .75rem; padding: 5rem 1rem; text-align: center;
+}
+.bis-empty-icon { font-size: 3rem; color: var(--c-text-muted); }
+.bis-empty-title { font-size: 1.1rem; font-weight: 600; color: var(--c-text); }
+.bis-empty-sub { color: var(--c-text-muted); max-width: 320px; }
+
+/* Hero bar */
+.bis-hero-bar {
+  display: flex; gap: .5rem; flex-wrap: wrap;
+  padding: .75rem 0 .5rem;
+}
+.bis-hero-btn {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .4rem .75rem; border-radius: 8px;
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.bis-hero-btn.active, .bis-hero-btn:hover {
+  border-color: var(--c-accent); background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+}
+.bis-hero-img { width: 32px; height: 32px; object-fit: contain; }
+.bis-hero-info { display: flex; flex-direction: column; text-align: left; }
+.bis-hero-name { font-size: .8rem; font-weight: 600; color: var(--c-text); }
+.bis-hero-lv   { font-size: .7rem; color: var(--c-text-muted); }
+
+/* Controls */
+.bis-controls {
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: .5rem 0 1rem;
+}
+.bis-goal-group { display: flex; gap: .25rem; }
+.bis-goal-btn {
+  padding: .35rem .8rem; border-radius: 6px;
+  background: var(--c-surface); border: 1px solid var(--c-border);
+  color: var(--c-text-muted); font-size: .8rem; cursor: pointer;
+  transition: all .15s;
+}
+.bis-goal-btn.active {
+  background: var(--c-accent); border-color: var(--c-accent);
+  color: #fff; font-weight: 600;
+}
+.bis-check {
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .82rem; color: var(--c-text-muted); cursor: pointer;
+}
+.bis-check input { accent-color: var(--c-accent); cursor: pointer; }
+.bis-notice { color: var(--c-text-muted); font-size: .85rem; padding: .5rem 0; }
+
+/* Slot sections */
+.bis-slots { display: flex; flex-direction: column; gap: .5rem; }
+.bis-slot {
+  border: 1px solid var(--c-border); border-radius: 10px;
+  overflow: hidden; background: var(--c-surface);
+}
+.bis-slot-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .65rem 1rem; cursor: pointer; gap: 1rem;
+  transition: background .15s;
+}
+.bis-slot-head:hover { background: color-mix(in srgb, var(--c-accent) 6%, transparent); }
+.bis-slot-left { display: flex; align-items: center; gap: .6rem; flex: 1; min-width: 0; }
+.bis-slot-left .ph { color: var(--c-text-muted); font-size: .9rem; flex-shrink: 0; }
+.bis-slot-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--c-text-muted); flex-shrink: 0; }
+.bis-slot-current { font-size: .85rem; color: var(--c-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bis-slot-empty { font-size: .82rem; color: var(--c-text-muted); font-style: italic; }
+.bis-slot-best { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.bis-best-label { font-size: .65rem; font-weight: 700; letter-spacing: .07em; color: #f0a500; text-transform: uppercase; }
+.bis-best-name { font-size: .82rem; font-weight: 600; }
+
+/* Table */
+.bis-slot-body { border-top: 1px solid var(--c-border); padding: .5rem; }
+.bis-no-items { padding: .75rem 1rem; color: var(--c-text-muted); font-size: .83rem; }
+.bis-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.bis-table th {
+  text-align: left; padding: .3rem .5rem;
+  font-size: .68rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--c-text-muted); border-bottom: 1px solid var(--c-border);
+}
+.bis-th-rank  { width: 28px; text-align: center; }
+.bis-th-lv    { width: 40px; text-align: center; }
+.bis-th-score { width: 70px; text-align: right; }
+.bis-th-delta { width: 70px; text-align: right; }
+.bis-th-badge { width: 80px; text-align: right; }
+
+.bis-row td { padding: .35rem .5rem; border-bottom: 1px solid color-mix(in srgb, var(--c-border) 40%, transparent); vertical-align: middle; }
+.bis-row:last-child td { border-bottom: none; }
+.bis-row-equipped { background: color-mix(in srgb, var(--c-accent) 8%, transparent); }
+
+.bis-td-rank  { text-align: center; color: var(--c-text-muted); font-size: .75rem; }
+.bis-td-lv    { text-align: center; color: var(--c-text-muted); }
+.bis-td-score { text-align: right; font-variant-numeric: tabular-nums; }
+.bis-td-delta { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.bis-td-badge { text-align: right; }
+
+.bis-delta-pos { color: #40c070; }
+.bis-delta-neg { color: #e05050; }
+
+.bis-td-item { display: flex; align-items: center; gap: .5rem; }
+.bis-item-icon { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.bis-item-info { display: flex; flex-direction: column; }
+.bis-item-name { font-weight: 600; line-height: 1.2; }
+.bis-item-grade { font-size: .68rem; color: var(--c-text-muted); }
+
+.bis-badge {
+  display: inline-block; padding: .15rem .4rem; border-radius: 4px;
+  font-size: .65rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.bis-badge-equipped { background: var(--c-accent); color: #fff; }
+.bis-badge-owned    { background: color-mix(in srgb, #40c070 20%, transparent); color: #40c070; border: 1px solid #40c070; }

@@ -39,6 +39,7 @@ const PAGE_HEADINGS = {
   '/scanner': { kicker: 'Visão computacional',   title: 'Scanner' },
   '/cubo':    { kicker: 'Alchemy & Synthesis',   title: 'Cubo' },
   '/perfil':  { kicker: 'Conta & builds',        title: 'Perfil' },
+  '/bis':     { kicker: 'Gear Rankings',         title: 'BIS Finder' },
 }
 
 const heading = computed(() => PAGE_HEADINGS[route.path] ?? null)

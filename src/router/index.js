@@ -12,6 +12,7 @@ const routes = [
   { path: '/cubo',      component: () => import('@/views/CubeTracker.vue'),       name: 'cubo' },
   { path: '/mecanicas', component: () => import('@/views/Mecanicas.vue'),         name: 'mecanicas' },
   { path: '/perfil',    component: () => import('@/views/Profile.vue'),           name: 'perfil' },
+  { path: '/bis',       component: () => import('@/views/BisView.vue'),           name: 'bis' },
   { path: '/share/:id', component: () => import('@/views/SharedBuild.vue'),       name: 'share' },
 ]
 

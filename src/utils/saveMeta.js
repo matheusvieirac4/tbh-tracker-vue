@@ -151,6 +151,26 @@ export function extractCubeData(player) {
   return { level: null, expPercent: null }
 }
 
+// Build equipped snapshot: { heroKey: [{idx, uid, item}] }
+// item = wiki item object or null
+export function buildEquippedSnapshot(player, wikiItems = []) {
+  const itemByUid = {}
+  ;(player.itemSaveDatas || []).forEach(i => { itemByUid[String(i.UniqueId)] = i })
+  const wikiByKey = {}
+  wikiItems.forEach(i => { wikiByKey[String(i.key)] = i })
+
+  const result = {}
+  for (const hero of (player.heroSaveDatas || [])) {
+    result[hero.heroKey] = (hero.equippedItemIds || []).map((uid, idx) => {
+      if (!uid) return { idx, uid: 0, item: null }
+      const saved = itemByUid[String(uid)]
+      const item  = saved ? (wikiByKey[String(saved.ItemKey)] || null) : null
+      return { idx, uid, item }
+    })
+  }
+  return result
+}
+
 // Build rune snapshot from player save
 export function buildRuneSnapshot(player, runeMeta = []) {
   const metaMap = Object.fromEntries(runeMeta.map(r => [r.key, r]))
