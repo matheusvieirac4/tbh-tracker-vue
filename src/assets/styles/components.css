@@ -3366,4 +3366,4 @@
 }
 .bis-price-ok      { color: var(--ready); }
 .bis-price-loading { color: var(--text-dim); }
-.bis-price-none    { color: transparent; }
+.bis-price-muted   { color: var(--text-dim); }

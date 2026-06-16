@@ -69,9 +69,7 @@
           </div>
 
           <div v-if="openSlots.has(slot.part)" class="bis-slot-body">
-            <div v-if="!slot.ranked.length" class="bis-no-items">
-              Nenhum item encontrado para este slot com os filtros atuais.
-            </div>
+            <div v-if="!slot.ranked.length" class="bis-no-items">—</div>
             <table v-else class="bis-table">
               <thead>
                 <tr>
@@ -233,17 +231,17 @@ function priceOf(item) {
   return priceCache.value[String(item.key)]
 }
 function priceState(item) {
-  if (!item.tradable) return 'bis-price-none'
+  if (!item.tradable) return 'bis-price-muted'
   const p = priceOf(item)
-  if (p === undefined) return 'bis-price-none'
+  if (p === undefined) return 'bis-price-muted'
   if (p === null) return 'bis-price-loading'
-  if (!p.brl && !p.usd) return 'bis-price-none'
+  if (!p.brl && !p.usd) return 'bis-price-muted'
   return 'bis-price-ok'
 }
 function fmtPrice(item) {
-  if (!item.tradable) return ''
+  if (!item.tradable) return '—'
   const p = priceOf(item)
-  if (p === undefined) return ''
+  if (p === undefined) return '—'
   if (p === null) return '…'
   if (p.brl) return p.brl
   if (p.usd) return p.usd
