@@ -405,7 +405,7 @@
           </button>
           <button class="build-share-choice-btn featured" @click="chooseCreateAccount">
             <div class="build-share-choice-icon"><i class="ph ph-user-plus"></i></div>
-            <div class="build-share-choice-label">Criar conta e compartilhar</div>
+            <div class="build-share-choice-label">Criar conta gratuita</div>
             <div class="build-share-choice-desc">Salve builds no seu perfil, edite depois e acompanhe suas criações.</div>
           </button>
         </div>
@@ -478,10 +478,12 @@ import {
   SV_STAT_PT_NAME, SV_STAT_SCALE, svFmtStat,
 } from '@/utils/buildStats.js'
 import BuildGuide from '@/components/BuildGuide.vue'
+import { useAuthStore } from '@/stores/auth.js'
 
 const bs     = useBuildStore()
 const route  = useRoute()
 const router = useRouter()
+const auth   = useAuthStore()
 
 // Read-only mode: URL has build params but user came via shared link
 const isSharedView = computed(() => !!(route.query.h && route.query.shared === '1'))
@@ -548,7 +550,15 @@ function goToAuth(mode) {
 }
 
 function openSaveModal() {
-  showShareChoiceModal.value = true
+  if (auth.currentUser.value) {
+    // Already logged in — go straight to save
+    saveBuildName.value = ''
+    saveError.value     = ''
+    savedShareUrl.value = ''
+    showSaveModal.value = true
+  } else {
+    showShareChoiceModal.value = true
+  }
 }
 
 function chooseAnonymous() {
