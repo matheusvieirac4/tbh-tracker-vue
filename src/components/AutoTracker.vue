@@ -22,18 +22,21 @@
       <div v-if="supportsFilePicker" class="at-connect-bar">
         <template v-if="!store.active">
           <button class="at-btn primary" @click="store.openFile()">
-            <i class="ph ph-file-search"></i> Selecionar Player.log
+            <i :class="store.fileHandle ? 'ph ph-arrow-clockwise' : 'ph ph-file-search'"></i>
+            {{ store.fileHandle ? 'Reconectar Player.log' : 'Selecionar Player.log' }}
           </button>
-          <span class="at-hint">Selecione o <code>Player.log</code> do jogo para monitoramento automático</span>
+          <span class="at-hint">
+            {{ store.statusText || 'Selecione o Player.log do jogo para monitoramento automático' }}
+          </span>
         </template>
         <template v-else>
           <span class="at-status-dot"></span>
           <span class="at-status-text">{{ store.statusText }}</span>
-          <button class="at-btn danger" @click="store.stopSession()">
-            <i class="ph ph-stop-circle"></i> Parar
-          </button>
           <button class="at-btn ghost" @click="store.clearEvents()">
             <i class="ph ph-arrow-counter-clockwise"></i> Resetar sessão
+          </button>
+          <button class="at-btn danger" @click="store.stopSession()">
+            <i class="ph ph-plugs-connected"></i> Desconectar
           </button>
         </template>
         <div v-if="store.error" class="at-error">{{ store.error }}</div>
@@ -189,9 +192,10 @@ function fmtTime(ts) {
 
 let tickInterval = null
 
-onMounted(() => {
+onMounted(async () => {
   tickInterval = setInterval(() => store.tick(), 1000)
   if (auth.currentUser) store.startListening()
+  if (supportsFilePicker.value) await store.init()
 })
 
 onUnmounted(() => {

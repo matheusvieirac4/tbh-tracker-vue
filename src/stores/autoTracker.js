@@ -5,6 +5,29 @@ import { useFirebase } from '@/composables/useFirebase.js'
 import { ref as dbRef, set, onValue, off } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
 
+// ── IndexedDB: persist log file handle across refreshes ──────────────────────
+const IDB_DB    = 'tbh-auto-tracker'
+const IDB_STORE = 'handles'
+const IDB_KEY   = 'logHandle'
+
+function idb(mode, fn) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_DB, 1)
+    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE)
+    req.onerror   = () => reject(req.error)
+    req.onsuccess = () => {
+      const tx = req.result.transaction(IDB_STORE, mode)
+      const st = tx.objectStore(IDB_STORE)
+      const r  = fn(st)
+      tx.oncomplete = () => resolve(r?.result)
+      tx.onerror    = () => reject(tx.error)
+    }
+  })
+}
+const _saveHandle  = h => idb('readwrite', s => s.put(h, IDB_KEY)).catch(() => {})
+const _getHandle   = () => idb('readonly',  s => s.get(IDB_KEY)).catch(() => null)
+const _clearHandle = () => idb('readwrite', s => s.delete(IDB_KEY)).catch(() => {})
+
 const KEY_TO_LEVEL = {
   '011': 'Lv4',  '051': 'Lv5',  '101': 'Lv7',  '151': 'Lv15',
   '201': 'Lv20', '301': 'Lv30', '401': 'Lv40', '501': 'Lv50',
@@ -92,19 +115,52 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     return new Date(lastReadAt.value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   }
 
-  // ── File connection ─────────────────────────────────────────────────────────
+  // ── File connection ──────────────────────────────────────────────────────────
+  let _initDone = false
+  async function init() {
+    if (_initDone) return
+    _initDone = true
+    try {
+      const h = await _getHandle()
+      if (!h) return
+      const perm = await h.queryPermission({ mode: 'read' })
+      if (perm === 'granted') {
+        fileHandle.value = h
+        const file = await h.getFile()
+        readOffset = file.size
+        _startPolling()
+        statusText.value = `Monitorando: ${h.name}`
+      } else {
+        fileHandle.value = h
+        statusText.value = 'Clique em Reconectar para continuar'
+      }
+    } catch {}
+  }
+
   async function openFile() {
     error.value = ''
     try {
-      const [handle] = await window.showOpenFilePicker({
-        types: [{ description: 'Log file', accept: { 'text/plain': ['.log', '.txt'] } }],
-        multiple: false,
-      })
-      fileHandle.value = handle
-      const file = await handle.getFile()
+      let h = fileHandle.value || await _getHandle()
+      if (h) {
+        const perm = await h.queryPermission({ mode: 'read' })
+        if (perm !== 'granted') {
+          const req = await h.requestPermission({ mode: 'read' })
+          if (req !== 'granted') h = null
+        }
+      }
+      if (!h) {
+        const picked = await window.showOpenFilePicker({
+          types: [{ description: 'Log file', accept: { 'text/plain': ['.log', '.txt'] } }],
+          multiple: false,
+        })
+        h = picked[0]
+      }
+      fileHandle.value = h
+      await _saveHandle(h)
+      const file = await h.getFile()
       readOffset = file.size
       _startPolling()
-      statusText.value = `Monitorando: ${handle.name}`
+      statusText.value = `Monitorando: ${h.name}`
     } catch (e) {
       if (e.name !== 'AbortError') error.value = 'Não foi possível abrir o arquivo.'
     }
@@ -162,6 +218,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     statusText.value   = ''
     lastReadAt.value   = null
     readOffset         = 0
+    _clearHandle()
   }
 
   function clearEvents() {
@@ -234,7 +291,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     sessionStart, lastReadAt, statusText, error,
     totalCinza, totalAzul, total, ratePerHour, _tick,
     sessionDuration, sessionStartFmt, lastReadFmt,
-    openFile, stopSession, clearEvents, removeCooldown, tick,
+    init, openFile, stopSession, clearEvents, removeCooldown, tick,
     startListening, stopListening,
   }
 })
