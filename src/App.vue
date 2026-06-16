@@ -22,13 +22,17 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import NavTabs   from '@/components/NavTabs.vue'
 import AppFooter from '@/components/AppFooter.vue'
+import { useLiveStore } from '@/stores/live.js'
 
 const route = useRoute()
+const live  = useLiveStore()
+
+onMounted(() => live.init())
 
 const PAGE_HEADINGS = {
   '/farm':    { kicker: 'Drop Timers',          title: 'Farm' },

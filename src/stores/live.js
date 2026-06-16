@@ -129,7 +129,10 @@ export const useLiveStore = defineStore('live', () => {
   }
 
   // ── Init ──────────────────────────────────────────────────────────────────
+  let _initDone = false
   async function init() {
+    if (_initDone) return
+    _initDone = true
     loadSession()
     if (session.value.startTs) connected.value = true
     if (!fssSupported.value) return
