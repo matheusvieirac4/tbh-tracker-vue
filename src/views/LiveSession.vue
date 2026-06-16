@@ -210,9 +210,9 @@
         <i :class="isStale ? 'ph ph-arrow-clockwise' : 'ph ph-link'"></i>
         {{ !live.connected ? 'Conectar save ao vivo' : isStale ? 'Reconectar save' : 'Conectado' }}
       </button>
-      <div class="live-status">
-        <span class="live-dot" :class="live.statusKind"></span>
-        {{ live.statusText }}
+      <div class="live-status" :class="{ 'live-status-stale': isStale }">
+        <span class="live-dot" :class="isStale ? 'wait' : live.statusKind"></span>
+        {{ isStale ? 'Atenção: conectado, mas faz um tempo desde a última atualização.' : live.statusText }}
       </div>
       <button v-if="live.connected" class="live-btn ghost" style="margin-left:auto" @click="live.disconnect()">
         <i class="ph ph-plugs-connected"></i> Desconectar

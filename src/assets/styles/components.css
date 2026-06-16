@@ -1695,6 +1695,7 @@
 .live-btn.ghost:hover { color:var(--text); border-color:var(--primary); }
 .live-btn.sm { font-size:11px; padding:6px 12px; }
 .live-btn.primary.stale { background:#c47f00; border-color:#c47f00; color:#fff; animation:stale-pulse 2s ease-in-out infinite; }
+.live-status-stale { color:#c47f00 !important; }
 @keyframes stale-pulse { 0%,100% { opacity:1 } 50% { opacity:.75 } }
 .live-status { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); }
 .live-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
