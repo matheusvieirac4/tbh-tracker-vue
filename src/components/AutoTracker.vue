@@ -42,6 +42,9 @@
         <div v-if="store.error" class="at-error">{{ store.error }}</div>
       </div>
 
+      <!-- Onde encontrar o arquivo (só no PC, quando não conectado) -->
+      <GamePathHint v-if="supportsFilePicker && !store.active" file="Player.log" />
+
       <!-- Card: PC conectado mas log não está ativo (visualizador sem fonte) -->
       <div v-if="supportsFilePicker && !store.active && !store.isViewing && !store.cooldownList.length" class="live-intro">
         <h2><i class="ph ph-robot"></i> Tracker automático via Player.log</h2>
@@ -173,6 +176,7 @@ import { useAutoTrackerStore } from '@/stores/autoTracker.js'
 import { useAuthStore }        from '@/stores/auth.js'
 import AutoTrackerCard from '@/components/AutoTrackerCard.vue'
 import AuthForm        from '@/components/AuthForm.vue'
+import GamePathHint    from '@/components/GamePathHint.vue'
 
 const store = useAutoTrackerStore()
 const auth  = useAuthStore()

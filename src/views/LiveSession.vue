@@ -345,6 +345,7 @@
             <b>1. No computador <span class="live-how-tag">onde o jogo roda</span></b>
             <span>Entre com sua conta, clique em <b>"Conectar save ao vivo"</b> e selecione o arquivo <code>SaveFile_Live.es3</code> — só na primeira vez. Depois é só <b>deixar o jogo aberto</b> e <b>esta aba do Chrome aberta</b>.</span>
             <span class="live-how-note"><i class="ph ph-browser"></i> Precisa ser <b>Chrome ou Edge no computador</b>.</span>
+            <GamePathHint file="SaveFile_Live.es3" />
           </div>
         </div>
         <div class="live-how-step">
@@ -367,7 +368,8 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useLiveStore } from '@/stores/live.js'
 import { useAuthStore } from '@/stores/auth.js'
-import AuthForm from '@/components/AuthForm.vue'
+import AuthForm     from '@/components/AuthForm.vue'
+import GamePathHint from '@/components/GamePathHint.vue'
 import { useProfileStore } from '@/stores/profile.js'
 import { profDecodeStage, PROF_CLASS_GIF, SV_GRADE_PT } from '@/utils/saveMeta.js'
 
