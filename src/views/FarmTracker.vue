@@ -1,6 +1,20 @@
 <template>
   <div>
-    <div class="app-layout">
+    <!-- Seletor de modo -->
+    <div class="tracker-mode-bar">
+      <button class="tracker-mode-btn" :class="{ active: mode === 'manual' }" @click="mode = 'manual'">
+        <i class="ph ph-hand"></i> Manual
+      </button>
+      <button class="tracker-mode-btn" :class="{ active: mode === 'auto' }" @click="mode = 'auto'">
+        <i class="ph ph-robot"></i> Automático
+        <span v-if="autoStore.active" class="tracker-mode-dot"></span>
+      </button>
+    </div>
+
+    <!-- Tracker automático -->
+    <AutoTracker v-if="mode === 'auto'" />
+
+    <div v-if="mode === 'manual'" class="app-layout">
       <!-- Coluna principal -->
       <div class="left-col">
 
@@ -75,7 +89,7 @@
 
       </div>
 
-      <!-- Sidebar: lista de boxes -->
+      <!-- Sidebar: lista de boxes (apenas manual) -->
       <div class="box-list-sidebar">
         <div class="box-list-title">Stage Boss Boxes</div>
         <div
@@ -91,8 +105,8 @@
       </div>
     </div>
 
-    <!-- Painel wiki da caixa -->
-    <BoxWikiPanel :activeBox="activeWikiBox" @close="activeWikiBox = null" />
+    <!-- Painel wiki da caixa (apenas manual) -->
+    <BoxWikiPanel v-if="mode === 'manual'" :activeBox="activeWikiBox" @close="activeWikiBox = null" />
 
     <!-- Toast -->
     <Teleport to="body">
@@ -103,12 +117,16 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useTrackersStore } from '@/stores/trackers.js'
-import TrackerCard from '@/components/TrackerCard.vue'
+import { useTrackersStore }     from '@/stores/trackers.js'
+import { useAutoTrackerStore }  from '@/stores/autoTracker.js'
+import TrackerCard  from '@/components/TrackerCard.vue'
 import BoxWikiPanel from '@/components/BoxWikiPanel.vue'
+import AutoTracker  from '@/components/AutoTracker.vue'
 import { STAGES_BY_BOX, BOX_LABELS } from '@/data/stages.js'
 
-const store = useTrackersStore()
+const store     = useTrackersStore()
+const autoStore = useAutoTrackerStore()
+const mode      = ref('manual')
 
 const selectedBox   = ref('')
 const selectedStage = ref('')
