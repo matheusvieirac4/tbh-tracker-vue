@@ -433,6 +433,7 @@ export const useLiveStore = defineStore('live', () => {
         profile: { name, meta: profile.value.meta, stats: profile.value.stats, party: profile.value.party },
         gear:    { cents: invCents.value, count: invCount.value, priced: invPriced.value },
         bag:     bag.value,
+        stash:   stash.value,
         live: {
           xpH: xpH.value, goldH: goldH.value,
           xpTs: xpTs.value, goldTs: goldTs.value,
@@ -492,7 +493,8 @@ export const useLiveStore = defineStore('live', () => {
       p.party.forEach(m => { if (m) m.skills = _fbArr(m.skills) })
       profile.value = p
     }
-    bag.value = data.bag ? (Array.isArray(data.bag) ? data.bag : Object.values(data.bag)) : []
+    bag.value   = _fbArr(data.bag)
+    stash.value = _fbArr(data.stash)
   }
 
   function _fbArr(v) {

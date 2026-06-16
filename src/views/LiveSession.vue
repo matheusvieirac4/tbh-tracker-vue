@@ -214,7 +214,7 @@
         <span class="live-dot" :class="isStale ? 'wait' : live.statusKind"></span>
         {{ isStale ? 'Atenção: conectado, mas faz um tempo desde a última atualização.' : live.statusText }}
       </div>
-      <button v-if="live.connected" class="live-btn ghost" style="margin-left:auto" @click="live.disconnect()">
+      <button v-if="live.connected" class="live-btn ghost live-btn-disconnect" @click="live.disconnect()">
         <i class="ph ph-plugs-connected"></i> Desconectar
       </button>
     </div>
