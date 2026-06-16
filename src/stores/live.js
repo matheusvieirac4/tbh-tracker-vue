@@ -428,7 +428,7 @@ export const useLiveStore = defineStore('live', () => {
     _lastPushAt = now
     try {
       const { db } = useFirebase()
-      const name = localStorage.getItem('tbh-prof-name') || 'Jogador'
+      const name = auth.currentUser?.displayName || auth.currentUser?.email?.split('@')[0] || 'Jogador'
       const payload = {
         profile: { name, meta: profile.value.meta, stats: profile.value.stats, party: profile.value.party },
         gear:    { cents: invCents.value, count: invCount.value, priced: invPriced.value },

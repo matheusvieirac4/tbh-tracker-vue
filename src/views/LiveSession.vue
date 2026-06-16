@@ -4,15 +4,12 @@
     <!-- Profile header (from save or cloud) -->
     <div v-if="live.profile" class="prof-header">
       <div class="prof-id">
-        <div class="prof-avatar"><i class="ph ph-user"></i></div>
+        <div class="prof-avatar">
+          <img v-if="avatarSrc" :src="avatarSrc" referrerpolicy="no-referrer" class="prof-avatar-img" @error="e => e.target.style.display='none'" />
+          <i v-else class="ph ph-user"></i>
+        </div>
         <div class="prof-id-text">
-          <input
-            class="prof-name"
-            :value="profName"
-            maxlength="24"
-            title="Clique para editar o nome"
-            @change="saveProfName($event.target.value)"
-          />
+          <div class="prof-name">{{ profName }}</div>
           <div class="prof-meta">{{ profMeta }}</div>
         </div>
       </div>
@@ -365,10 +362,12 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useLiveStore } from '@/stores/live.js'
 import { useAuthStore } from '@/stores/auth.js'
+import { useProfileStore } from '@/stores/profile.js'
 import { profDecodeStage, PROF_CLASS_GIF, SV_GRADE_PT } from '@/utils/saveMeta.js'
 
 const live = useLiveStore()
 const auth = useAuthStore()
+const ps   = useProfileStore()
 
 // Session timer display (ticks every second)
 const now = ref(Date.now())
@@ -377,8 +376,14 @@ let clockTimer = null
 onMounted(async () => {
   await live.init()
   clockTimer = setInterval(() => { now.value = Date.now() }, 1000)
-  // Start Firebase listener if already logged in
-  if (auth.currentUser) live.startListening()
+  if (auth.currentUser) {
+    live.startListening()
+    if (!ps.profileData) ps.loadProfile(auth.currentUser.uid)
+  }
+})
+
+watch(() => auth.currentUser, user => {
+  if (user && !ps.profileData) ps.loadProfile(user.uid)
 })
 
 onUnmounted(() => {
@@ -396,13 +401,13 @@ const sessionDurDisplay = computed(() => {
   return live.liveFmtDur(now.value - live.session.startTs)
 })
 
-const profName = computed(() => {
-  try { return localStorage.getItem('tbh-prof-name') || 'Jogador' } catch { return 'Jogador' }
-})
+const profName = computed(() =>
+  ps.profileData?.displayName || auth.currentUser?.displayName || auth.currentUser?.email?.split('@')[0] || 'Jogador'
+)
 
-function saveProfName(v) {
-  try { localStorage.setItem('tbh-prof-name', (v || '').trim()) } catch {}
-}
+const avatarSrc = computed(() =>
+  ps.profileData?.avatarUrl || auth.currentUser?.photoURL || null
+)
 
 const profMeta = computed(() => {
   const m = live.profile?.meta

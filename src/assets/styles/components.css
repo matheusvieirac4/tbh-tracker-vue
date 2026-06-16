@@ -1862,7 +1862,8 @@
 .enchant-pick-opt-val { color:var(--primary); font-family:var(--font-mono); font-size:11px; white-space:nowrap; }
 .prof-header { display:flex; align-items:center; justify-content:space-between; gap:18px; background:linear-gradient(135deg, var(--bg2), var(--bg3)); border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:18px; flex-wrap:wrap; }
 .prof-id { display:flex; align-items:center; gap:16px; }
-.prof-avatar { width:64px; height:64px; border-radius:14px; background:var(--bg3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary); flex-shrink:0; }
+.prof-avatar { width:64px; height:64px; border-radius:14px; background:var(--bg3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--primary); flex-shrink:0; overflow:hidden; }
+.prof-avatar-img { width:100%; height:100%; object-fit:cover; display:block; border-radius:14px; }
 .prof-name { background:transparent; border:none; color:var(--text); font-family:var(--font-main); font-size:28px; font-weight:800; padding:0; outline:none; width:auto; max-width:280px; border-bottom:1px dashed transparent; }
 .prof-name:hover, .prof-name:focus { border-bottom-color:var(--border); }
 .prof-meta { font-size:12px; color:var(--text-muted); margin-top:4px; }
