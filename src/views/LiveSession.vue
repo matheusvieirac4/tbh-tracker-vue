@@ -120,7 +120,18 @@
                 <div class="sv-inv-card-name" :title="item.n">{{ item.pt || item.n }}</div>
                 <span v-if="item.g" class="sv-grade-badge" :class="`sv-badge-${item.g}`">{{ SV_GRADE_PT[item.g] || item.g }}</span>
               </div>
-              <a v-if="item.tr && item.n"
+              <div v-if="item.tr" class="sv-inv-card-price-row">
+                <span v-if="live.itemPrices[String(item.k)] === undefined" class="sv-inv-card-price loading">—</span>
+                <span v-else-if="live.itemPrices[String(item.k)]" class="sv-inv-card-price">{{ live.itemPrices[String(item.k)]?.brl }}</span>
+                <span v-else class="sv-inv-card-price dim">—</span>
+                <a v-if="item.n"
+                  :href="`https://steamcommunity.com/market/listings/3678970/${encodeURIComponent(item.n)}`"
+                  target="_blank" rel="noopener" class="sv-market-btn" title="Ver no Steam Market">
+                  <svg class="sv-steam-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.186.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0zM7.54 18.21l-1.473-.61a2.507 2.507 0 001.418 1.418l.055-.808zm3.842-2.223a2.508 2.508 0 00-2.854-2.487l1.532.635a1.863 1.863 0 01-.014 3.429l-1.473.61a2.508 2.508 0 002.809-2.187zm5.817-10.49a3.016 3.016 0 00-3.013 3.016 3.016 3.016 0 003.013 3.015 3.016 3.016 0 003.016-3.015 3.017 3.017 0 00-3.016-3.016zm.001 5.545a2.532 2.532 0 01-2.531-2.529 2.532 2.532 0 012.531-2.53 2.533 2.533 0 012.532 2.53 2.532 2.532 0 01-2.532 2.529z"/></svg>
+                  Market
+                </a>
+              </div>
+              <a v-else-if="item.n"
                 :href="`https://steamcommunity.com/market/listings/3678970/${encodeURIComponent(item.n)}`"
                 target="_blank" rel="noopener" class="sv-market-btn" title="Ver no Steam Market">
                 <svg class="sv-steam-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.186.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0zM7.54 18.21l-1.473-.61a2.507 2.507 0 001.418 1.418l.055-.808zm3.842-2.223a2.508 2.508 0 00-2.854-2.487l1.532.635a1.863 1.863 0 01-.014 3.429l-1.473.61a2.508 2.508 0 002.809-2.187zm5.817-10.49a3.016 3.016 0 00-3.013 3.016 3.016 3.016 0 003.013 3.015 3.016 3.016 0 003.016-3.015 3.017 3.017 0 00-3.016-3.016zm.001 5.545a2.532 2.532 0 01-2.531-2.529 2.532 2.532 0 012.531-2.53 2.533 2.533 0 012.532 2.53 2.532 2.532 0 01-2.532 2.529z"/></svg>
@@ -270,11 +281,42 @@
             :key="item.k + item.n"
             class="live-bag-item"
             :class="`g-${item.g}`"
-            :data-tip="`${item.pt || item.n}${item.g ? ' · ' + (SV_GRADE_PT[item.g] || item.g) : ''}`"
+            @mouseenter="showItemTooltip(item, $event)"
+            @mouseleave="hideItemTooltip"
+            @touchstart.passive="showItemTooltip(item, $event)"
+            @touchend.passive="hideItemTooltip"
           >
             <img v-if="item.ic" :src="`/icons/${item.ic}`" :alt="item.n" @error="onBagImgError($event)" />
             <div v-else class="live-bag-ic"><i class="ph ph-sword"></i></div>
+            <div v-if="item.tr" class="live-bag-steam-badge">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.186.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0zM7.54 18.21l-1.473-.61a2.507 2.507 0 001.418 1.418l.055-.808zm3.842-2.223a2.508 2.508 0 00-2.854-2.487l1.532.635a1.863 1.863 0 01-.014 3.429l-1.473.61a2.508 2.508 0 002.809-2.187zm5.817-10.49a3.016 3.016 0 00-3.013 3.016 3.016 3.016 0 003.013 3.015 3.016 3.016 0 003.016-3.015 3.017 3.017 0 00-3.016-3.016zm.001 5.545a2.532 2.532 0 01-2.531-2.529 2.532 2.532 0 012.531-2.53 2.533 2.533 0 012.532 2.53 2.532 2.532 0 01-2.532 2.529z"/></svg>
+            </div>
           </div>
+
+          <!-- Item tooltip/popup -->
+          <Teleport to="body">
+            <div v-if="itemTooltip.visible" class="live-item-tooltip" :style="itemTooltip.style">
+              <div class="live-item-tt-name">{{ itemTooltip.item?.pt || itemTooltip.item?.n }}</div>
+              <div v-if="itemTooltip.item?.g" class="sv-grade-badge" :class="`sv-badge-${itemTooltip.item.g}`">{{ SV_GRADE_PT[itemTooltip.item.g] || itemTooltip.item.g }}</div>
+              <div class="live-item-tt-price">
+                <template v-if="live.itemPrices[String(itemTooltip.item?.k)] === undefined">
+                  <span class="live-item-tt-loading">calculando…</span>
+                </template>
+                <template v-else-if="live.itemPrices[String(itemTooltip.item?.k)]">
+                  <span class="live-item-tt-brl">{{ live.itemPrices[String(itemTooltip.item?.k)]?.brl }}</span>
+                </template>
+                <template v-else>
+                  <span class="live-item-tt-notrade">Não precificado</span>
+                </template>
+              </div>
+              <a v-if="itemTooltip.item?.tr && itemTooltip.item?.n"
+                :href="`https://steamcommunity.com/market/listings/3678970/${encodeURIComponent(itemTooltip.item.n)}`"
+                target="_blank" rel="noopener" class="live-item-tt-market">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.186.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.606 0 11.979 0zM7.54 18.21l-1.473-.61a2.507 2.507 0 001.418 1.418l.055-.808zm3.842-2.223a2.508 2.508 0 00-2.854-2.487l1.532.635a1.863 1.863 0 01-.014 3.429l-1.473.61a2.508 2.508 0 002.809-2.187zm5.817-10.49a3.016 3.016 0 00-3.013 3.016 3.016 3.016 0 003.013 3.015 3.016 3.016 0 003.016-3.015 3.017 3.017 0 00-3.016-3.016zm.001 5.545a2.532 2.532 0 01-2.531-2.529 2.532 2.532 0 012.531-2.53 2.533 2.533 0 012.532 2.53 2.532 2.532 0 01-2.532 2.529z"/></svg>
+                Market
+              </a>
+            </div>
+          </Teleport>
         </div>
       </div>
 
@@ -378,6 +420,29 @@ function fmtBrl(cents) {
 
 function onBagImgError(e) {
   e.target.parentElement.innerHTML = '<i class="ph ph-sword live-bag-ic"></i>'
+}
+
+// ── Item tooltip ──────────────────────────────────────────────────
+const itemTooltip = ref({ visible: false, item: null, style: {} })
+let _ttHideTimer = null
+
+function showItemTooltip(item, event) {
+  clearTimeout(_ttHideTimer)
+  const rect = event.currentTarget.getBoundingClientRect()
+  // Use fixed positioning — viewport coords, no scroll offset needed
+  let top  = rect.top - 8
+  let left = rect.right + 8
+  if (left + 220 > window.innerWidth) left = rect.left - 228
+  if (top + 120 > window.innerHeight) top = window.innerHeight - 130
+  itemTooltip.value = {
+    visible: true,
+    item,
+    style: { top: top + 'px', left: left + 'px' },
+  }
+}
+
+function hideItemTooltip() {
+  _ttHideTimer = setTimeout(() => { itemTooltip.value.visible = false }, 120)
 }
 
 async function onFileInput(e) {

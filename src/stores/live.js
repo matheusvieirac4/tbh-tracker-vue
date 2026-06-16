@@ -312,8 +312,9 @@ export const useLiveStore = defineStore('live', () => {
   }
 
   // Price cache keyed by ItemKey — same item type always has same price
-  const _priceCacheStore = {}
-  let   _priceRunning    = false
+  // itemPrices is reactive so UI can read per-item prices from the cache
+  const itemPrices = ref({})   // { [itemKey]: { brl: 'R$ 5,00', usd: '$1.00' } | null }
+  let   _priceRunning = false
 
   async function _fetchItemPrice(name, grade, icon) {
     try {
@@ -324,10 +325,13 @@ export const useLiveStore = defineStore('live', () => {
       const res  = await fetch('/api/prices?' + p)
       const data = await res.json()
       if (!data.brl && !data.usd) return null
-      // Parse "R$ 5,00" → 500 cents
-      const brl = data.brl ? Math.round(parseFloat(data.brl.replace(/[^0-9,]/g, '').replace(',', '.')) * 100) : null
-      return brl
+      return { brl: data.brl, usd: data.usd }
     } catch { return null }
+  }
+
+  function _parseCents(brl) {
+    if (!brl) return null
+    return Math.round(parseFloat(brl.replace(/[^0-9,]/g, '').replace(',', '.')) * 100)
   }
 
   async function _computeInvValue() {
@@ -348,12 +352,13 @@ export const useLiveStore = defineStore('live', () => {
       for (const item of equippedItems) {
         if (!item.tradable) continue
         const k = String(item.key)
-        if (_priceCacheStore[k] === undefined) {
-          _priceCacheStore[k] = await _fetchItemPrice(item.name, item.grade, item.icon)
+        if (itemPrices.value[k] === undefined) {
+          const price = await _fetchItemPrice(item.name, item.grade, item.icon)
+          itemPrices.value = { ...itemPrices.value, [k]: price }
           await new Promise(r => setTimeout(r, 350))
         }
-        const brl = _priceCacheStore[k]
-        if (brl != null) { gearCents.value += brl; gearPriced.value++ }
+        const cents = _parseCents(itemPrices.value[k]?.brl)
+        if (cents != null) { gearCents.value += cents; gearPriced.value++ }
       }
 
       // ── Inventory value: bag + stash ─────────────────────────────────────
@@ -365,12 +370,13 @@ export const useLiveStore = defineStore('live', () => {
       for (const item of allInvItems) {
         if (!item.tr) continue
         const k = String(item.k)
-        if (_priceCacheStore[k] === undefined) {
-          _priceCacheStore[k] = await _fetchItemPrice(item.n, item.g, item.ic)
+        if (itemPrices.value[k] === undefined) {
+          const price = await _fetchItemPrice(item.n, item.g, item.ic)
+          itemPrices.value = { ...itemPrices.value, [k]: price }
           await new Promise(r => setTimeout(r, 350))
         }
-        const brl = _priceCacheStore[k]
-        if (brl != null) { invCents.value += brl; invPriced.value++ }
+        const cents = _parseCents(itemPrices.value[k]?.brl)
+        if (cents != null) { invCents.value += cents; invPriced.value++ }
       }
     } catch (e) {
       console.warn('[live] _computeInvValue:', e)
@@ -504,7 +510,7 @@ export const useLiveStore = defineStore('live', () => {
     connected, statusKind, statusText, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
     session, history, gearCents, gearCount, gearPriced, invCents, invCount, invPriced,
-    profile, bag, stash, runes, equipped, allHeroes, cubeData, sessionDuration,
+    profile, bag, stash, runes, equipped, allHeroes, cubeData, sessionDuration, itemPrices,
     init, connect, disconnect, resetSession, loadFile,
     startListening, stopListening,
     liveFmtBig, liveFmtDur,
