@@ -125,25 +125,30 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     try {
       const file = await fileHandle.value.getFile()
       lastReadAt.value = Date.now()
-      if (file.size <= readOffset) return
-      const chunk = await file.slice(readOffset).text()
-      readOffset = file.size
 
-      let hasNew = false
-      for (const line of chunk.split('\n')) {
-        const m = BOX_PATTERN.exec(line)
-        if (!m) continue
-        const itemKey = m[1]
-        const { rarity, level, boxKey } = parseItemKey(itemKey)
-        const ts = Date.now()
-        events.value.unshift({ ts, itemKey, rarity, level })
-        cooldowns.value = {
-          ...cooldowns.value,
-          [itemKey]: { itemKey, rarity, level, boxKey, droppedAt: ts },
+      if (file.size > readOffset) {
+        const chunk = await file.slice(readOffset).text()
+        readOffset = file.size
+
+        for (const line of chunk.split('\n')) {
+          const m = BOX_PATTERN.exec(line)
+          if (!m) continue
+          const itemKey = m[1]
+          const isActBoss = itemKey.startsWith('930')
+          const { rarity, level, boxKey } = parseItemKey(itemKey)
+          const ts = Date.now()
+          events.value.unshift({ ts, itemKey, rarity, level, actBoss: isActBoss })
+          if (!isActBoss) {
+            cooldowns.value = {
+              ...cooldowns.value,
+              [itemKey]: { itemKey, rarity, level, boxKey, droppedAt: ts },
+            }
+          }
         }
-        hasNew = true
       }
-      if (hasNew) _fbPush()
+
+      // Sempre envia ao Firebase a cada ~10s para manter lastReadAt atualizado no viewer
+      _fbPush()
     } catch {
       // file locked briefly — skip tick
     }
@@ -179,7 +184,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     const auth = useAuthStore()
     if (!auth.currentUser || !active.value) return
     const now = Date.now()
-    if (now - _lastPushAt < 2000) return
+    if (now - _lastPushAt < 10000) return
     _lastPushAt = now
     try {
       const { db } = useFirebase()
