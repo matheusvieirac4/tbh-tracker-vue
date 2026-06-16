@@ -1,8 +1,5 @@
 import { initializeApp, getApps } from 'firebase/app'
-import {
-  initializeAuth, getAuth,
-  browserLocalPersistence, browserPopupRedirectResolver,
-} from 'firebase/auth'
+import { getAuth } from 'firebase/auth'
 import { getDatabase } from 'firebase/database'
 
 // On production (non-localhost), use the current host as authDomain so the
@@ -27,20 +24,9 @@ let _db   = null
 
 export function useFirebase() {
   if (!_app) {
-    const existing = getApps().find(a => a.name === '[DEFAULT]')
-    if (existing) {
-      _app  = existing
-      _auth = getAuth(_app)
-    } else {
-      _app  = initializeApp(firebaseConfig)
-      // Use localStorage (not IndexedDB) for persistence and redirect state —
-      // IndexedDB is often blocked on mobile browsers, losing the redirect result.
-      _auth = initializeAuth(_app, {
-        persistence: browserLocalPersistence,
-        popupRedirectResolver: browserPopupRedirectResolver,
-      })
-    }
-    _db = getDatabase(_app)
+    _app  = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
+    _auth = getAuth(_app)
+    _db   = getDatabase(_app)
   }
   return { app: _app, auth: _auth, db: _db }
 }

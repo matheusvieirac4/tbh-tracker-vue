@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmail, EmailAuthProvider, linkWithCredential,
   updatePassword, reauthenticateWithPopup,
   GoogleAuthProvider, signOut as fbSignOut,
+  browserLocalPersistence, setPersistence,
 } from 'firebase/auth'
 import { useFirebase } from '@/composables/useFirebase.js'
 
@@ -38,6 +39,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const { auth } = useFirebase()
       _auth = auth
+
+      // Persist session in localStorage so mobile browsers don't lose auth on redirect
+      await setPersistence(auth, browserLocalPersistence).catch(() => {})
 
       onAuthStateChanged(auth, user => {
         currentUser.value = user
