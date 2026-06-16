@@ -336,7 +336,7 @@ onMounted(async () => {
   await live.init()
   clockTimer = setInterval(() => { now.value = Date.now() }, 1000)
   // Start Firebase listener if already logged in
-  if (auth.currentUser.value) live.startListening()
+  if (auth.currentUser) live.startListening()
 })
 
 onUnmounted(() => {
@@ -344,7 +344,7 @@ onUnmounted(() => {
 })
 
 // Re-start/stop Firebase listener when auth state changes
-watch(() => auth.currentUser.value, user => {
+watch(() => auth.currentUser, user => {
   if (user) live.startListening()
   else      live.stopListening()
 })
