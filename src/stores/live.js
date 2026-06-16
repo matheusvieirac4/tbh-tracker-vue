@@ -337,6 +337,7 @@ export const useLiveStore = defineStore('live', () => {
   async function _computeInvValue() {
     if (_priceRunning) return
     _priceRunning = true
+    console.log('[live] _computeInvValue started, equipped keys:', Object.keys(equipped.value || {}))
     try {
       // ── Gear value: equipped items across party heroes ───────────────────
       const partyKeys = new Set((profile.value?.party || []).map(p => p.key))
@@ -348,8 +349,12 @@ export const useLiveStore = defineStore('live', () => {
           }
         }
       }
-      console.debug('[gear] party keys:', [...partyKeys], 'equipped with wiki entry:', equippedItems.length,
-        'slots total:', Object.values(equipped.value || {}).flat().filter(s => s.uid && s.uid !== '0').length)
+      console.log('[gear] equipped.value keys:', Object.keys(equipped.value || {}))
+      console.log('[gear] party keys:', [...partyKeys], '| wiki items found:', equippedItems.length)
+      Object.entries(equipped.value || {}).forEach(([hk, slots]) => {
+        const nonEmpty = slots.filter(s => s.uid && s.uid !== '0' && s.uid !== 0)
+        if (nonEmpty.length) console.log('[gear hero', hk, '] non-zero slots:', nonEmpty.map(s => ({ uid: s.uid, hasItem: !!s.item, name: s.item?.name })))
+      })
       gearCount.value  = equippedItems.length
       gearPriced.value = 0
       gearCents.value  = 0
@@ -362,7 +367,7 @@ export const useLiveStore = defineStore('live', () => {
         }
         const cents = _parseCents(itemPrices.value[k]?.brl)
         if (cents != null) { gearCents.value += cents; gearPriced.value++ }
-        console.debug('[gear item]', item.name, item.grade, '→', itemPrices.value[k])
+        console.log('[gear item]', item.name, item.grade, '→', itemPrices.value[k])
       }))
 
       // ── Inventory value: bag + stash ─────────────────────────────────────
