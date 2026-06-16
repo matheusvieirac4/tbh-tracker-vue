@@ -31,7 +31,9 @@ export async function decryptES3(arrayBuffer, password = ES3_DEFAULT_PASSWORD) {
 // Converts large integers (> 2^53) to strings before JSON.parse to avoid
 // float64 precision loss. TBH UniqueIds are ~6e17, above MAX_SAFE_INTEGER.
 function safeParse(jsonStr) {
-  const safe = jsonStr.replace(/:(\s*)(\d{16,})/g, ':$1"$2"')
+  // Replace large integers (≥16 digits) after : [ or , to prevent float64 precision loss.
+  // equippedItemIds is an array — elements appear after [ and , not just :
+  const safe = jsonStr.replace(/([:\[,]\s*)(\d{16,})/g, '$1"$2"')
   return JSON.parse(safe)
 }
 
