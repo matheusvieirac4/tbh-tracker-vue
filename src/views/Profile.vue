@@ -158,17 +158,43 @@
           <div style="color:var(--text-muted)">Nenhuma build compartilhada ainda.</div>
         </div>
         <div v-else class="prof-builds-grid">
-          <router-link v-for="b in ps.userBuilds" :key="b.id" :to="`/share/${b.id}`" class="prof-build-card">
-            <div class="prof-build-top">
-              <div class="prof-build-name">{{ b.name }}</div>
-              <div class="prof-build-hero">{{ b.heroName || '' }}</div>
+          <div v-for="b in ps.userBuilds" :key="b.id" class="prof-build-card">
+            <router-link :to="`/share/${b.id}`" class="prof-build-card-link">
+              <div class="prof-build-top">
+                <div class="prof-build-name">{{ b.name }}</div>
+                <div class="prof-build-hero">{{ b.heroName || '' }}</div>
+              </div>
+              <div class="prof-build-icons">
+                <img v-for="icon in (b.itemIcons || []).slice(0, 8)" :key="icon"
+                  :src="`/icons/${icon}`" class="prof-build-icon" onerror="this.style.display='none'" />
+              </div>
+              <div class="prof-build-date">{{ fmtDate(b.createdAt) }}</div>
+            </router-link>
+            <div class="prof-build-actions">
+              <router-link :to="`/build/new?load=${b.id}`" class="prof-build-action-btn" title="Editar build">
+                <i class="ph ph-pencil-simple"></i>
+              </router-link>
+              <button class="prof-build-action-btn danger" title="Excluir build" @click="confirmDelete(b)">
+                <i class="ph ph-trash"></i>
+              </button>
             </div>
-            <div class="prof-build-icons">
-              <img v-for="icon in (b.itemIcons || []).slice(0, 8)" :key="icon"
-                :src="`/icons/${icon}`" class="prof-build-icon" onerror="this.style.display='none'" />
+          </div>
+        </div>
+
+        <!-- Delete confirmation modal -->
+        <div v-if="deleteTarget" class="prof-modal-overlay" @click.self="deleteTarget = null">
+          <div class="prof-modal">
+            <div class="prof-modal-title"><i class="ph ph-warning"></i> Excluir build</div>
+            <div class="prof-modal-body">Tem certeza que deseja excluir <strong>{{ deleteTarget.name }}</strong>? Essa ação não pode ser desfeita.</div>
+            <div class="prof-modal-actions">
+              <button class="build-btn-clear" @click="deleteTarget = null">Cancelar</button>
+              <button class="prof-delete-btn" @click="doDelete" :disabled="deleteLoading">
+                <i v-if="deleteLoading" class="ph ph-circle-notch ph-spin"></i>
+                <i v-else class="ph ph-trash"></i>
+                {{ deleteLoading ? 'Excluindo...' : 'Excluir' }}
+              </button>
             </div>
-            <div class="prof-build-date">{{ fmtDate(b.createdAt) }}</div>
-          </router-link>
+          </div>
         </div>
       </div>
     </div>
@@ -261,6 +287,18 @@ async function doSaveProfile() {
 
 // ── Builds ────────────────────────────────────────────────────────────────
 const buildsLoading = ref(false)
+const deleteTarget  = ref(null)
+const deleteLoading = ref(false)
+
+function confirmDelete(build) { deleteTarget.value = build }
+
+async function doDelete() {
+  if (!deleteTarget.value) return
+  deleteLoading.value = true
+  await ps.deleteUserBuild(deleteTarget.value.id)
+  deleteTarget.value  = null
+  deleteLoading.value = false
+}
 
 function fmtDate(ts) {
   if (!ts) return ''

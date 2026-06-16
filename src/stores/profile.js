@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import {
-  ref as dbRef, get, set,
+  ref as dbRef, get, set, remove,
   query, orderByChild, equalTo,
 } from 'firebase/database'
 import { useFirebase } from '@/composables/useFirebase.js'
@@ -55,5 +55,16 @@ export const useProfileStore = defineStore('profile', () => {
     }
   }
 
-  return { profileData, userBuilds, loading, saving, loadProfile, saveProfile, loadUserBuilds }
+  async function deleteUserBuild(id) {
+    if (!id) return
+    try {
+      const { db } = useFirebase()
+      await remove(dbRef(db, `builds/${id}`))
+      userBuilds.value = userBuilds.value.filter(b => b.id !== id)
+    } catch (e) {
+      console.warn('[profile] deleteUserBuild:', e)
+    }
+  }
+
+  return { profileData, userBuilds, loading, saving, loadProfile, saveProfile, loadUserBuilds, deleteUserBuild }
 })

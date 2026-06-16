@@ -2794,8 +2794,23 @@
 .prof-section-title { font-size: 16px; font-weight: 700; }
 .prof-empty { display: flex; flex-direction: column; align-items: center; padding: 60px 0; }
 .prof-builds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.prof-build-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, transform .1s; }
+.prof-build-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .1s; }
 .prof-build-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.prof-build-card-link { padding: 16px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.prof-build-actions { display: flex; border-top: 1px solid var(--border); }
+.prof-build-action-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; background: none; border: none; color: var(--text-muted); font-size: 14px; cursor: pointer; transition: background .15s, color .15s; }
+.prof-build-action-btn:hover { background: rgba(255,255,255,.05); color: var(--text); }
+.prof-build-action-btn.danger:hover { background: rgba(224,64,64,.12); color: #e04040; }
+.prof-build-action-btn + .prof-build-action-btn { border-left: 1px solid var(--border); }
+.prof-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.prof-modal { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 400px; width: 90%; display: flex; flex-direction: column; gap: 16px; }
+.prof-modal-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.prof-modal-title .ph-warning { color: #f0a500; }
+.prof-modal-body { font-size: 14px; color: var(--text-muted); line-height: 1.5; }
+.prof-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.prof-delete-btn { display: flex; align-items: center; gap: 6px; padding: 8px 18px; background: #e04040; border: none; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s; }
+.prof-delete-btn:hover:not(:disabled) { background: #c03030; }
+.prof-delete-btn:disabled { opacity: .6; cursor: not-allowed; }
 .prof-build-name { font-size: 14px; font-weight: 700; }
 .prof-build-hero { font-size: 12px; color: var(--primary); }
 .prof-build-icons { display: flex; flex-wrap: wrap; gap: 4px; }
