@@ -338,18 +338,23 @@ export const useLiveStore = defineStore('live', () => {
     if (_priceRunning) return
     _priceRunning = true
     try {
-      // ── Gear value: equipped items across all heroes ──────────────────────
+      // ── Gear value: equipped items across party heroes ───────────────────
+      const partyKeys = new Set((profile.value?.party || []).map(p => p.key))
       const equippedItems = []
-      for (const slots of Object.values(equipped.value || {})) {
-        for (const slot of slots) {
-          if (slot.item) equippedItems.push(slot.item)
+      for (const [heroKey, slots] of Object.entries(equipped.value || {})) {
+        if (!partyKeys.size || partyKeys.has(Number(heroKey))) {
+          for (const slot of slots) {
+            if (slot.item) equippedItems.push(slot.item)
+          }
         }
       }
+      console.debug('[gear] party keys:', [...partyKeys], 'equipped with wiki entry:', equippedItems.length,
+        'slots total:', Object.values(equipped.value || {}).flat().filter(s => s.uid && s.uid !== '0').length)
       gearCount.value  = equippedItems.length
       gearPriced.value = 0
       gearCents.value  = 0
 
-      await Promise.allSettled(equippedItems.filter(i => i.tradable).map(async item => {
+      await Promise.allSettled(equippedItems.map(async item => {
         const k = String(item.key)
         if (itemPrices.value[k] === undefined) {
           const price = await _fetchItemPrice(item.name, item.grade, item.icon)
@@ -357,6 +362,7 @@ export const useLiveStore = defineStore('live', () => {
         }
         const cents = _parseCents(itemPrices.value[k]?.brl)
         if (cents != null) { gearCents.value += cents; gearPriced.value++ }
+        console.debug('[gear item]', item.name, item.grade, '→', itemPrices.value[k])
       }))
 
       // ── Inventory value: bag + stash ─────────────────────────────────────
