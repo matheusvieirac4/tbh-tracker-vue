@@ -3284,3 +3284,77 @@
 }
 .bis-badge-equipped { background: var(--primary); color: var(--primary-ink); }
 .bis-badge-owned    { border: 1px solid var(--ready); color: var(--ready); background: rgba(79,229,181,0.08); }
+
+/* ── BIS Item Tooltip ── */
+.bit-wrap {
+  position: fixed; z-index: 9999; pointer-events: none;
+  width: 260px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0,0,0,.6), 0 0 0 1px var(--border-soft);
+  font-family: var(--font-main); overflow: hidden;
+}
+.bit-head {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .6rem .75rem; background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.bit-icon {
+  width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated;
+  flex-shrink: 0; filter: drop-shadow(0 0 6px rgba(79,229,181,0.2));
+}
+.bit-head-info { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.bit-name {
+  font-size: .85rem; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bit-grade { font-size: .72rem; font-weight: 700; font-family: var(--font-mono); }
+
+.bit-section { padding: .45rem .75rem; border-bottom: 1px solid var(--border-soft); }
+.bit-section:last-child { border-bottom: none; }
+.bit-section-label {
+  font-size: .62rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: var(--ls-wide); color: var(--primary);
+  font-family: var(--font-mono); margin-bottom: .25rem;
+}
+.bit-stat-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  gap: .5rem; padding: .1rem 0;
+}
+.bit-stat-name { font-size: .78rem; color: var(--text-muted); }
+.bit-stat-val  { font-size: .78rem; font-weight: 700; color: var(--text); font-family: var(--font-mono); }
+.bit-inherent .bit-stat-name { color: var(--ready); opacity: .85; }
+.bit-inherent .bit-stat-val  { color: var(--ready); }
+
+.bit-slots { display: flex; gap: .35rem; flex-wrap: wrap; }
+.bit-slot-tag {
+  font-size: .65rem; font-weight: 700; font-family: var(--font-mono);
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); padding: .15rem .35rem;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em;
+}
+.bit-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .4rem .75rem; background: var(--bg3);
+  border-top: 1px solid var(--border);
+}
+.bit-lv   { font-size: .7rem; color: var(--text-muted); font-family: var(--font-mono); }
+.bit-gold {
+  display: flex; align-items: center; gap: .2rem;
+  font-size: .72rem; font-weight: 700; color: var(--cooldown);
+  font-family: var(--font-mono);
+}
+
+/* Market button in BIS table */
+.bis-th-mkt { width: 70px; text-align: right; padding-right: 1rem; }
+.bis-td-mkt { text-align: right; padding-right: 1rem; }
+.bis-mkt-btn {
+  display: inline-flex; align-items: center; gap: .25rem;
+  padding: .2rem .45rem; border-radius: var(--radius-xs);
+  background: rgba(79,229,181,0.06); border: 1px solid rgba(79,229,181,0.2);
+  color: var(--primary); font-size: .68rem; font-weight: 700;
+  font-family: var(--font-mono); text-decoration: none; letter-spacing: .04em;
+  transition: background .15s, border-color .15s;
+}
+.bis-mkt-btn:hover {
+  background: rgba(79,229,181,0.14); border-color: var(--primary);
+}

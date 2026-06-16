@@ -1,5 +1,5 @@
 <template>
-  <div class="bis-wrap">
+  <div class="bis-wrap" @mousemove="onMouseMove">
 
     <!-- No save loaded -->
     <div v-if="!live.connected || !live.profile" class="bis-empty">
@@ -88,6 +88,7 @@
                   <th class="bis-th-score">Score</th>
                   <th class="bis-th-delta">Δ</th>
                   <th class="bis-th-badge"></th>
+                  <th class="bis-th-mkt"></th>
                 </tr>
               </thead>
               <tbody>
@@ -96,6 +97,8 @@
                   :key="row.item.key"
                   class="bis-row"
                   :class="{ 'bis-row-equipped': row.equipped }"
+                  @mouseenter="tooltipItem = row.item"
+                  @mouseleave="tooltipItem = null"
                 >
                   <td class="bis-td-rank">{{ i + 1 }}</td>
                   <td class="bis-td-item">
@@ -116,11 +119,26 @@
                   <td class="bis-td-lv">{{ row.item.level ?? '—' }}</td>
                   <td class="bis-td-score">{{ fmtScore(row.score) }}</td>
                   <td class="bis-td-delta" :class="deltaCls(row.delta, row.equipped)">
-                    {{ row.equipped ? '0' : (row.delta > 0 ? '+' : '') + fmtScore(row.delta) }}
+                    {{ row.equipped ? '—' : (row.delta > 0 ? '+' : '') + fmtScore(row.delta) }}
                   </td>
                   <td class="bis-td-badge">
                     <span v-if="row.equipped" class="bis-badge bis-badge-equipped">Equipado</span>
                     <span v-else-if="row.owned" class="bis-badge bis-badge-owned">Possuído</span>
+                  </td>
+                  <td class="bis-td-mkt">
+                    <a
+                      v-if="row.item.tradable"
+                      :href="steamUrl(row.item)"
+                      target="_blank"
+                      class="bis-mkt-btn"
+                      title="Ver no Steam Market"
+                      @click.stop
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="13" height="13">
+                        <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/>
+                      </svg>
+                      Market
+                    </a>
                   </td>
                 </tr>
               </tbody>
@@ -129,6 +147,9 @@
         </div>
       </div>
     </template>
+
+    <!-- Item tooltip -->
+    <BisItemTooltip :item="tooltipItem" :pos="tooltipPos" />
   </div>
 </template>
 
@@ -137,6 +158,8 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useLiveStore } from '@/stores/live.js'
 import { useWikiStore } from '@/stores/wiki.js'
 import { scoreItem, SLOT_PARTS, WIKI_CLASS } from '@/utils/bisScore.js'
+import { steamMarketUrl } from '@/utils/wikiFormatters.js'
+import BisItemTooltip from '@/components/BisItemTooltip.vue'
 
 const live = useLiveStore()
 const wiki = useWikiStore()
@@ -158,15 +181,25 @@ const GRADE_PT = {
   CELESTIAL:'Celestial', DIVINE:'Divino', COSMIC:'Cósmico',
 }
 
-const heroKey    = ref(null)
-const goal       = ref('DPS')
+const heroKey     = ref(null)
+const goal        = ref('DPS')
 const levelFilter = ref(false)
 const ownedFilter = ref(false)
-const openSlots  = ref(new Set(SLOT_PARTS.map(s => s.part)))
+const openSlots   = ref(new Set(SLOT_PARTS.map(s => s.part)))
+
+// Tooltip state
+const tooltipItem = ref(null)
+const tooltipPos  = ref({ x: 0, y: 0 })
+const TOOLTIP_W   = 260
+
+function onMouseMove(e) {
+  const x = e.clientX + 16
+  const safeX = x + TOOLTIP_W > window.innerWidth ? e.clientX - TOOLTIP_W - 8 : x
+  tooltipPos.value = { x: safeX, y: e.clientY - 20 }
+}
 
 const heroes = computed(() => live.allHeroes.filter(h => h.level > 0))
 
-// Auto-select first hero
 onMounted(() => {
   if (!wiki.loaded) wiki.load()
   if (heroes.value.length && !heroKey.value) heroKey.value = heroes.value[0].key
@@ -179,7 +212,6 @@ const selectedHero = computed(() =>
   heroes.value.find(h => h.key === heroKey.value) || null
 )
 
-// All unique item keys owned (bag + stash + equipped)
 const ownedKeys = computed(() => {
   const s = new Set()
   for (const i of live.bag)   s.add(String(i.k))
@@ -203,13 +235,13 @@ const rankings = computed(() => {
   const hero = selectedHero.value
   if (!hero || !wiki.items.length) return []
 
-  const wikiCls  = WIKI_CLASS[hero.cls] || hero.cls
+  const wikiCls       = WIKI_CLASS[hero.cls] || hero.cls
   const equippedSlots = live.equipped[hero.key] || []
-  const gearItems = wiki.items.filter(i => i.itemType === 'GEAR')
+  const gearItems     = wiki.items.filter(i => i.itemType === 'GEAR')
 
   return SLOT_PARTS.map(({ idx, part, label }) => {
-    const equippedSlot = equippedSlots[idx] || {}
-    const equippedItem = equippedSlot.item || null
+    const equippedSlot  = equippedSlots[idx] || {}
+    const equippedItem  = equippedSlot.item || null
     const equippedScore = equippedItem ? scoreItem(equippedItem, goal.value) : 0
 
     let candidates = gearItems.filter(item => {
@@ -226,10 +258,10 @@ const rankings = computed(() => {
     const ranked = candidates
       .map(item => ({
         item,
-        score: scoreItem(item, goal.value),
-        owned: ownedKeys.value.has(String(item.key)),
+        score:   scoreItem(item, goal.value),
+        owned:   ownedKeys.value.has(String(item.key)),
         equipped: equippedItem?.key === item.key,
-        delta: scoreItem(item, goal.value) - equippedScore,
+        delta:   scoreItem(item, goal.value) - equippedScore,
       }))
       .filter(r => !ownedFilter.value || r.owned || r.equipped)
       .sort((a, b) => b.score - a.score)
@@ -238,6 +270,10 @@ const rankings = computed(() => {
     return { idx, part, label, equippedItem, equippedScore, ranked }
   })
 })
+
+function steamUrl(item) {
+  return steamMarketUrl(item)
+}
 
 function fmtScore(v) {
   if (v == null || !isFinite(v)) return '—'
