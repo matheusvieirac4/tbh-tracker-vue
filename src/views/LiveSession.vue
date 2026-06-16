@@ -1,6 +1,14 @@
 <template>
   <div class="tab-panel active">
 
+    <!-- Not logged in -->
+    <div v-if="!auth.isLoading && !auth.currentUser" class="prof-auth-wall">
+      <i class="ph ph-lock"></i>
+      <p>Faça login para ver a sessão ao vivo.</p>
+    </div>
+
+    <template v-else-if="auth.currentUser">
+
     <!-- Profile header (from save or cloud) -->
     <div v-if="live.profile" class="prof-header">
       <div class="prof-id">
@@ -354,6 +362,8 @@
       </div>
       <p class="live-intro-warn"><i class="ph ph-info"></i> Enquanto o PC estiver com o jogo + a aba do Chrome abertos, o celular atualiza sozinho.</p>
     </div>
+
+    </template><!-- end v-else-if auth.currentUser -->
 
   </div>
 </template>
