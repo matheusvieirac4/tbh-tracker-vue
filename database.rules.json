@@ -1,9 +1,23 @@
 {
   "rules": {
-    ".read": true,
-    ".write": true,
     "builds": {
-      ".indexOn": ["uid", "createdAt"]
+      ".read": true,
+      ".indexOn": ["uid", "createdAt"],
+      "$buildId": {
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)"
+      }
+    },
+    "profiles": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }
