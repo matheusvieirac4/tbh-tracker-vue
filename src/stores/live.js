@@ -311,80 +311,70 @@ export const useLiveStore = defineStore('live', () => {
     history.value = [{ ts, dxp, dgold }, ...history.value].slice(0, 40)
   }
 
-  // Price cache: itemKey → BRL cents (number) | null (not tradable/unavailable)
+  // Price cache keyed by ItemKey — same item type always has same price
   const _priceCacheStore = {}
-  let   _priceQueueStore  = []
-  let   _priceBusyStore   = false
+  let   _priceRunning    = false
 
-  async function _drainPriceQueue() {
-    if (_priceBusyStore || !_priceQueueStore.length) return
-    _priceBusyStore = true
-    while (_priceQueueStore.length) {
-      const { item, resolve } = _priceQueueStore.shift()
-      const k = String(item.key || item.k)
-      if (_priceCacheStore[k] !== undefined) { resolve(_priceCacheStore[k]); continue }
-      try {
-        const p = new URLSearchParams({ name: item.name || item.n, rarity: item.grade || item.g, icon: item.icon || item.ic || '', isGear: 'true' })
-        const res  = await fetch('/api/prices?' + p)
-        const data = await res.json()
-        const brl = data.brl ? parseFloat(data.brl.replace(/[^0-9,]/g, '').replace(',', '.')) * 100 : null
-        _priceCacheStore[k] = brl
-        resolve(brl)
-      } catch {
-        _priceCacheStore[k] = null
-        resolve(null)
-      }
-      await new Promise(r => setTimeout(r, 350))
-    }
-    _priceBusyStore = false
-  }
-
-  function _fetchPrice(item) {
-    const k = String(item.key || item.k)
-    if (!item.tradable && !item.tr) return Promise.resolve(null)
-    if (_priceCacheStore[k] !== undefined) return Promise.resolve(_priceCacheStore[k])
-    return new Promise(resolve => {
-      if (!_priceQueueStore.find(e => String(e.item.key || e.item.k) === k))
-        _priceQueueStore.push({ item, resolve })
-      else _priceQueueStore.push({ item: { key: k }, resolve })
-      _drainPriceQueue()
-    })
+  async function _fetchItemPrice(name, grade, icon) {
+    try {
+      const p = new URLSearchParams({ name, isGear: 'true' })
+      if (grade && grade !== 'COMMON' && grade !== 'UNKNOWN') p.set('rarity', grade)
+      if (icon) p.set('icon', icon.replace('.png', ''))
+      const res  = await fetch('/api/prices?' + p)
+      const data = await res.json()
+      if (!data.brl && !data.usd) return null
+      // Parse "R$ 5,00" → 500 cents
+      const brl = data.brl ? Math.round(parseFloat(data.brl.replace(/[^0-9,]/g, '').replace(',', '.')) * 100) : null
+      return brl
+    } catch { return null }
   }
 
   async function _computeInvValue() {
+    if (_priceRunning) return
+    _priceRunning = true
     try {
-      // ── Gear value: equipped items across all heroes ───────────────────────
+      // ── Gear value: equipped items across all heroes ──────────────────────
       const equippedItems = []
       for (const slots of Object.values(equipped.value || {})) {
         for (const slot of slots) {
           if (slot.item) equippedItems.push(slot.item)
         }
       }
-      const tradableGear = equippedItems.filter(i => i.tradable)
       gearCount.value  = equippedItems.length
       gearPriced.value = 0
       gearCents.value  = 0
 
-      const gearPrices = await Promise.all(tradableGear.map(i => _fetchPrice(i)))
-      let gTotal = 0, gPriced = 0
-      gearPrices.forEach(p => { if (p != null) { gTotal += p; gPriced++ } })
-      gearCents.value  = gTotal
-      gearPriced.value = gPriced
+      for (const item of equippedItems) {
+        if (!item.tradable) continue
+        const k = String(item.key)
+        if (_priceCacheStore[k] === undefined) {
+          _priceCacheStore[k] = await _fetchItemPrice(item.name, item.grade, item.icon)
+          await new Promise(r => setTimeout(r, 350))
+        }
+        const brl = _priceCacheStore[k]
+        if (brl != null) { gearCents.value += brl; gearPriced.value++ }
+      }
 
-      // ── Inventory value: bag + stash ────────────────────────────────────────
+      // ── Inventory value: bag + stash ─────────────────────────────────────
       const allInvItems = [...(bag.value || []), ...(stash.value || [])]
-      const tradableInv = allInvItems.filter(i => i.tr)
       invCount.value  = allInvItems.length
       invPriced.value = 0
       invCents.value  = 0
 
-      const invPrices = await Promise.all(tradableInv.map(i => _fetchPrice(i)))
-      let iTotal = 0, iPriced = 0
-      invPrices.forEach(p => { if (p != null) { iTotal += p; iPriced++ } })
-      invCents.value  = iTotal
-      invPriced.value = iPriced
+      for (const item of allInvItems) {
+        if (!item.tr) continue
+        const k = String(item.k)
+        if (_priceCacheStore[k] === undefined) {
+          _priceCacheStore[k] = await _fetchItemPrice(item.n, item.g, item.ic)
+          await new Promise(r => setTimeout(r, 350))
+        }
+        const brl = _priceCacheStore[k]
+        if (brl != null) { invCents.value += brl; invPriced.value++ }
+      }
     } catch (e) {
       console.warn('[live] _computeInvValue:', e)
+    } finally {
+      _priceRunning = false
     }
   }
 
