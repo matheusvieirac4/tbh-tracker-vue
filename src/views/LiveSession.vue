@@ -210,10 +210,6 @@
         <i class="ph ph-link"></i>
         {{ live.connected ? 'Conectado' : 'Conectar save ao vivo' }}
       </button>
-      <label class="live-btn ghost" title="Carregar um arquivo .es3 manualmente (sem tempo real)">
-        <i class="ph ph-upload-simple"></i> Enviar .es3
-        <input type="file" accept=".es3" style="display:none" @change="onFileInput" />
-      </label>
       <div class="live-status">
         <span class="live-dot" :class="live.statusKind"></span>
         {{ live.statusText }}
@@ -460,11 +456,6 @@ function hideItemTooltip() {
   _ttHideTimer = setTimeout(() => { itemTooltip.value.visible = false }, 120)
 }
 
-async function onFileInput(e) {
-  const file = e.target.files?.[0]
-  if (file) await live.loadFile(file)
-  e.target.value = ''
-}
 
 // ── Inventory modal ──────────────────────────────────────────────
 const showInvModal  = ref(false)
