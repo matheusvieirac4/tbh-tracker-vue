@@ -434,6 +434,7 @@ export const useLiveStore = defineStore('live', () => {
         gear:    { cents: invCents.value, count: invCount.value, priced: invPriced.value },
         bag:     bag.value,
         stash:   stash.value,
+        runes:   runes.value,
         live: {
           xpH: xpH.value, goldH: goldH.value,
           xpTs: xpTs.value, goldTs: goldTs.value,
@@ -495,6 +496,7 @@ export const useLiveStore = defineStore('live', () => {
     }
     bag.value   = _fbArr(data.bag)
     stash.value = _fbArr(data.stash)
+    runes.value = _fbArr(data.runes)
   }
 
   function _fbArr(v) {
