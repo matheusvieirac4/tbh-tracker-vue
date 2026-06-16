@@ -56,9 +56,10 @@ export const useLiveStore = defineStore('live', () => {
   const auth = useAuthStore()
 
   // Connection state
-  const connected   = ref(false)
-  const statusKind  = ref('off')   // 'off' | 'wait' | 'on'
-  const statusText  = ref('Desconectado')
+  const connected    = ref(false)
+  const statusKind   = ref('off')   // 'off' | 'wait' | 'on'
+  const statusText   = ref('Desconectado')
+  const lastReadAt   = ref(null)    // timestamp of last successful file read
   const fssSupported = ref(typeof window !== 'undefined' && typeof window.showOpenFilePicker === 'function')
 
   // Live metrics (persisted to localStorage)
@@ -224,6 +225,7 @@ export const useLiveStore = defineStore('live', () => {
       statusText.value = 'Permissão perdida — clique em Reconectar'
       return
     }
+    lastReadAt.value = Date.now()
     if (!file || file.lastModified === _lastMtime) return
     let player
     try {
@@ -510,7 +512,7 @@ export const useLiveStore = defineStore('live', () => {
   function getLastPlayer() { return _lastPlayer }
 
   return {
-    connected, statusKind, statusText, fssSupported, isViewing,
+    connected, statusKind, statusText, lastReadAt, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
     session, history, gearCents, gearCount, gearPriced, invCents, invCount, invPriced,
     profile, bag, stash, runes, equipped, allHeroes, cubeData, sessionDuration, itemPrices,

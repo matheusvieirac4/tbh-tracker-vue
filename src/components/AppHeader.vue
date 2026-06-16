@@ -112,6 +112,7 @@ const router = useRouter()
 
 // ── Live pill ─────────────────────────────────────────────────────────────────
 const lastChange = computed(() => {
+  if (live.lastReadAt) return new Date(live.lastReadAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   const h = live.history?.[0]
   if (!h?.ts) return null
   return new Date(h.ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
