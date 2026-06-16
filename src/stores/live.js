@@ -317,9 +317,10 @@ export const useLiveStore = defineStore('live', () => {
 
   async function _fetchItemPrice(name, grade, icon) {
     try {
-      const p = new URLSearchParams({ name, isGear: 'true' })
+      const p = new URLSearchParams({ name })
       if (grade && grade !== 'COMMON' && grade !== 'UNKNOWN') p.set('rarity', grade)
       if (icon) p.set('icon', icon.replace('.png', ''))
+      p.set('isGear', 'true')
       const res  = await fetch('/api/prices?' + p)
       const data = await res.json()
       if (!data.brl && !data.usd) return null
