@@ -28,8 +28,15 @@ export async function decryptES3(arrayBuffer, password = ES3_DEFAULT_PASSWORD) {
   catch { throw new Error('Dados desencriptados não são JSON válido.') }
 }
 
+// Converts large integers (> 2^53) to strings before JSON.parse to avoid
+// float64 precision loss. TBH UniqueIds are ~6e17, above MAX_SAFE_INTEGER.
+function safeParse(jsonStr) {
+  const safe = jsonStr.replace(/:(\s*)(\d{16,})/g, ':$1"$2"')
+  return JSON.parse(safe)
+}
+
 export function parsePlayerSave(raw) {
   const psd = raw.PlayerSaveData
   if (!psd) throw new Error('Nenhum dado de jogador encontrado no save.')
-  return typeof psd.value === 'string' ? JSON.parse(psd.value) : (psd.value ?? psd)
+  return typeof psd.value === 'string' ? safeParse(psd.value) : (psd.value ?? psd)
 }

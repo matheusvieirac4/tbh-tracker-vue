@@ -251,33 +251,30 @@
         </div>
       </div>
 
-      <!-- Stash preview (gear items from chest) -->
+      <!-- Bag (inventory icons) -->
       <div class="live-bag">
         <div class="live-kicker">
-          <i class="ph ph-vault"></i> Baús
-          <span v-if="stashGear.length" class="live-bag-count">({{ stashGear.length }} equipamentos · {{ live.stash.length }} total)</span>
+          <i class="ph ph-backpack"></i> Inventário
+          <span v-if="live.bag.length" class="live-bag-count">({{ live.bag.length }})</span>
         </div>
         <div class="live-bag-grid">
           <div v-if="!live.connected || !live.profile" class="live-bag-reconnect">
-            <span><i class="ph ph-info"></i> Conecte o save para ver os itens</span>
+            <span><i class="ph ph-info"></i> Conecte o save para ver o inventário</span>
             <button class="live-btn ghost sm" @click="live.connect()"><i class="ph ph-link"></i> Reconectar save</button>
           </div>
-          <template v-else-if="stashGear.length">
-            <div
-              v-for="item in stashGear"
-              :key="item.k + '-' + item.n"
-              class="live-bag-item"
-              :class="`g-${item.g}`"
-              :data-tip="`${item.pt || item.n}${item.g ? ' · ' + (SV_GRADE_PT[item.g] || item.g) : ''}`"
-            >
-              <img v-if="item.ic" :src="`/icons/${item.ic}`" :alt="item.n" @error="onBagImgError($event)" />
-              <div v-else class="live-bag-ic"><i class="ph ph-sword"></i></div>
-            </div>
-            <button v-if="live.stash.length > stashGear.length" class="live-bag-more" @click="openInvModal">
-              +{{ live.stash.length - stashGear.length }} mais
-            </button>
-          </template>
-          <div v-else class="live-bag-reconnect"><span>Nenhum equipamento nos baús.</span></div>
+          <div v-else-if="!live.bag.length" class="live-bag-reconnect">
+            <span><i class="ph ph-info"></i> Inventário vazio.</span>
+          </div>
+          <div
+            v-for="item in live.bag"
+            :key="item.k + item.n"
+            class="live-bag-item"
+            :class="`g-${item.g}`"
+            :data-tip="`${item.pt || item.n}${item.g ? ' · ' + (SV_GRADE_PT[item.g] || item.g) : ''}`"
+          >
+            <img v-if="item.ic" :src="`/icons/${item.ic}`" :alt="item.n" @error="onBagImgError($event)" />
+            <div v-else class="live-bag-ic"><i class="ph ph-sword"></i></div>
+          </div>
         </div>
       </div>
 
@@ -417,12 +414,6 @@ const filteredBag = computed(() => {
     list = list.filter(i => (i.pt || i.n || '').toLowerCase().includes(q))
   }
   return [...list].sort((a, b) => GRADE_ORDER.indexOf(a.g) - GRADE_ORDER.indexOf(b.g))
-})
-
-// Gear-only items from stash, sorted by grade, limited to 40 for the preview grid
-const stashGear = computed(() => {
-  const gear = (live.stash || []).filter(i => i.ic)   // items with an icon are gear
-  return [...gear].sort((a, b) => GRADE_ORDER.indexOf(a.g) - GRADE_ORDER.indexOf(b.g)).slice(0, 40)
 })
 
 const invMostValuable = computed(() => {
