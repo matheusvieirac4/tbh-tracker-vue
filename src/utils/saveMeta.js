@@ -151,6 +151,17 @@ export function extractCubeData(player) {
   return { level: null, expPercent: null }
 }
 
+// All unlocked heroes (not just party) for BIS
+export function buildAllHeroesSnapshot(player) {
+  return (player.heroSaveDatas || [])
+    .filter(h => h.IsUnLock)
+    .map(h => {
+      const meta = SV_HERO_META[h.heroKey] || { name: 'Herói ' + h.heroKey, cls: '' }
+      return { key: h.heroKey, name: meta.name, cls: meta.cls, level: h.HeroLevel || 0 }
+    })
+    .sort((a, b) => b.level - a.level)
+}
+
 // Build equipped snapshot: { heroKey: [{idx, uid, item}] }
 // item = wiki item object or null
 export function buildEquippedSnapshot(player, wikiItems = []) {

@@ -12,7 +12,7 @@
       <!-- Hero selector -->
       <div class="bis-hero-bar">
         <button
-          v-for="hero in party"
+          v-for="hero in heroes"
           :key="hero.key"
           class="bis-hero-btn"
           :class="{ active: heroKey === hero.key }"
@@ -164,21 +164,19 @@ const levelFilter = ref(false)
 const ownedFilter = ref(false)
 const openSlots  = ref(new Set(SLOT_PARTS.map(s => s.part)))
 
-const party = computed(() =>
-  (live.profile?.party || []).filter(h => h.level > 0)
-)
+const heroes = computed(() => live.allHeroes.filter(h => h.level > 0))
 
 // Auto-select first hero
 onMounted(() => {
   if (!wiki.loaded) wiki.load()
-  if (party.value.length && !heroKey.value) heroKey.value = party.value[0].key
+  if (heroes.value.length && !heroKey.value) heroKey.value = heroes.value[0].key
 })
-watch(party, (p) => {
-  if (p.length && !heroKey.value) heroKey.value = p[0].key
+watch(heroes, (h) => {
+  if (h.length && !heroKey.value) heroKey.value = h[0].key
 })
 
 const selectedHero = computed(() =>
-  party.value.find(h => h.key === heroKey.value) || null
+  heroes.value.find(h => h.key === heroKey.value) || null
 )
 
 // All unique item keys owned (bag + stash + equipped)

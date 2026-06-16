@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { decryptES3, parsePlayerSave, ES3_DEFAULT_PASSWORD } from '@/utils/es3.js'
-import { buildProfileFromPlayer, buildBagSnapshot, buildStashSnapshot, buildRuneSnapshot, buildEquippedSnapshot, extractCubeData } from '@/utils/saveMeta.js'
+import { buildProfileFromPlayer, buildBagSnapshot, buildStashSnapshot, buildRuneSnapshot, buildEquippedSnapshot, buildAllHeroesSnapshot, extractCubeData } from '@/utils/saveMeta.js'
 import { useFirebase } from '@/composables/useFirebase.js'
 import { ref as dbRef, set, onValue, off } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
@@ -86,7 +86,8 @@ export const useLiveStore = defineStore('live', () => {
   const bag       = ref([])     // [{k,g,ic,n,pt,tr}] — player inventory slots
   const stash     = ref([])     // [{k,g,ic,n,pt,tr}] — stash (baús) slots
   const runes     = ref([])     // [{k,n,ic,lv,max}]
-  const equipped  = ref({})    // { heroKey: [{idx, uid, item}] }
+  const equipped   = ref({})    // { heroKey: [{idx, uid, item}] }
+  const allHeroes  = ref([])   // [{key, name, cls, level}] — all unlocked
 
   // "viewing from cloud" (remote viewer)
   const isViewing = ref(false)
@@ -240,9 +241,10 @@ export const useLiveStore = defineStore('live', () => {
     if (!_wikiItems.length) {
       try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
     }
-    bag.value      = buildBagSnapshot(player, _wikiItems)
-    stash.value    = buildStashSnapshot(player, _wikiItems)
-    equipped.value = buildEquippedSnapshot(player, _wikiItems)
+    bag.value        = buildBagSnapshot(player, _wikiItems)
+    stash.value      = buildStashSnapshot(player, _wikiItems)
+    equipped.value   = buildEquippedSnapshot(player, _wikiItems)
+    allHeroes.value  = buildAllHeroesSnapshot(player)
     if (!_runeMeta.length) {
       try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
     }
@@ -443,7 +445,7 @@ export const useLiveStore = defineStore('live', () => {
     connected, statusKind, statusText, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
     session, history, invCents, invCount, invPriced,
-    profile, bag, stash, runes, equipped, cubeData, sessionDuration,
+    profile, bag, stash, runes, equipped, allHeroes, cubeData, sessionDuration,
     init, connect, disconnect, resetSession, loadFile,
     startListening, stopListening,
     liveFmtBig, liveFmtDur,

@@ -11,44 +11,51 @@ export const SLOT_PARTS = [
   { idx: 9, part: 'BRACER',      label: 'Bracelete' },
 ]
 
-// Flat stat → DPS weight
+// Stat names exactly as they appear in wiki_data.json
+// FLAT/ADDITIVE stats → DPS weight
 const DPS_FLAT = {
-  AttackDamage: 1.0,
-  CriticalChance: 0.3,
-  CriticalDamage: 0.2,
-  AttackSpeed: 0.05,
-  FireDamage: 0.7, ColdDamage: 0.7, LightningDamage: 0.7,
-  PoisonDamage: 0.7, PhysicalDamage: 0.7,
-  HpLeech: 0.1, MpLeech: 0.05, AddHpPerHit: 0.05,
+  AttackDamage:   1.0,
+  CriticalChance: 0.4,
+  CriticalDamage: 0.25,
+  AttackSpeed:    0.06,
+  HpLeech:        0.15,
+  AddHpPerHit:    0.05,
+  AddHpPerKill:   0.03,
+  Multistrike:    2.0,
 }
-// Multiplicative stat (value/10 = %) → DPS weight per %
+// MULTIPLICATIVE stats (value/10 = %) → DPS weight per %
 const DPS_MULT = {
-  AttackDamage: 30, AttackSpeed: 20,
-  CriticalChance: 8, CriticalDamage: 5,
-  FireDamage: 18, ColdDamage: 18, LightningDamage: 18,
-  PoisonDamage: 18, PhysicalDamage: 18,
+  AttackDamage:   30,
+  AttackSpeed:    20,
+  CriticalChance: 8,
+  CriticalDamage: 5,
 }
 
+// FLAT/ADDITIVE stats → SURVIVAL weight
 const SURV_FLAT = {
-  HpMax: 0.01, ArmorValue: 1.0, HpRegenPerSec: 2.0,
-  BlockChance: 0.5, DodgeChance: 0.5,
-  FireResistance: 0.3, ColdResistance: 0.3, LightningResistance: 0.3,
-  DamageReduction: 3.0,
+  MaxHp:                  0.012,   // 1000 HP = 12 pts
+  Armor:                  1.2,     // main defensive stat on helmets/armor
+  DamageReduction:        4.0,     // % flat reduction — very impactful
+  DamageAbsorption:       3.0,     // absorbs damage
+  BlockChance:            0.8,
+  DodgeChance:            0.8,
+  HpRegenPerSec:          3.0,
+  AllElementalResistance: 0.5,
+  CooldownReduction:      0.5,     // helps healing skills
+  SkillHealIncrease:      0.6,
 }
-const SURV_MULT = {
-  HpMax: 5, DamageReduction: 30,
-  BlockChance: 15, DodgeChance: 15, HpRegenPerSec: 5,
-  FireResistance: 3, ColdResistance: 3, LightningResistance: 3,
-}
+// No MULTIPLICATIVE survival stats in current wiki data
 
 function _scoreStats(stats, flatMap, multMap) {
   let s = 0
   for (const st of (stats || [])) {
     const key = st.stat || st.statType || ''
     const val = st.value ?? st.min ?? 0
-    if ((st.mod || st.modType || '') === 'MULTIPLICATIVE') {
-      s += (val / 10) * (multMap[key] || 0)
+    const mod = st.mod || st.modType || ''
+    if (mod === 'MULTIPLICATIVE') {
+      s += (val / 10) * ((multMap && multMap[key]) || 0)
     } else {
+      // FLAT and ADDITIVE both treated as flat contribution
       s += val * (flatMap[key] || 0)
     }
   }
@@ -58,9 +65,9 @@ function _scoreStats(stats, flatMap, multMap) {
 export function scoreItem(item, goal) {
   if (!item) return 0
   const all = [...(item.stats || []), ...(item.inherent || [])]
-  if (goal === 'DPS')      return _scoreStats(all, DPS_FLAT,  DPS_MULT)
-  if (goal === 'SURVIVAL') return _scoreStats(all, SURV_FLAT, SURV_MULT)
-  // STAT: raw sum of all flat values
+  if (goal === 'DPS')      return _scoreStats(all, DPS_FLAT, DPS_MULT)
+  if (goal === 'SURVIVAL') return _scoreStats(all, SURV_FLAT, null)
+  // STAT: raw sum of all values
   return all.reduce((s, st) => s + (st.value ?? st.min ?? 0), 0)
 }
 
