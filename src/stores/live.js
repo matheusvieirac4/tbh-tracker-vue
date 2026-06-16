@@ -220,13 +220,13 @@ export const useLiveStore = defineStore('live', () => {
       return
     }
     if (!file || file.lastModified === _lastMtime) return
-    _lastMtime = file.lastModified
     let player
     try {
       const buf = await file.arrayBuffer()
       const raw = await decryptES3(buf)
       player = parsePlayerSave(raw)
     } catch { return }   // mid-write / partial — retry next interval
+    _lastMtime = file.lastModified   // only advance after successful parse
 
     _lastPlayer = player
     const snap = _extractSnapshot(player, file.lastModified)
