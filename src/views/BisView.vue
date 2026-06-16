@@ -47,16 +47,10 @@
         </label>
       </div>
 
-      <!-- Notice if no wiki data -->
       <div v-if="!wiki.loaded" class="bis-notice">Carregando dados da wiki…</div>
 
-      <!-- Slot sections -->
       <div v-else class="bis-slots">
-        <div
-          v-for="slot in rankings"
-          :key="slot.part"
-          class="bis-slot"
-        >
+        <div v-for="slot in rankings" :key="slot.part" class="bis-slot">
           <div class="bis-slot-head" @click="toggleSlot(slot.part)">
             <div class="bis-slot-left">
               <i class="ph" :class="openSlots.has(slot.part) ? 'ph-caret-down' : 'ph-caret-right'"></i>
@@ -68,10 +62,9 @@
             </div>
             <div v-if="slot.ranked.length" class="bis-slot-best">
               <span class="bis-best-label">MELHOR</span>
-              <span
-                class="bis-best-name"
-                :style="{ color: GRADE_COLOR[slot.ranked[0].item.grade] }"
-              >{{ slot.ranked[0].item.namePtBr || slot.ranked[0].item.name }}</span>
+              <span class="bis-best-name" :style="{ color: GRADE_COLOR[slot.ranked[0].item.grade] }">
+                {{ slot.ranked[0].item.namePtBr || slot.ranked[0].item.name }}
+              </span>
             </div>
           </div>
 
@@ -88,7 +81,7 @@
                   <th class="bis-th-score">Score</th>
                   <th class="bis-th-delta">Δ</th>
                   <th class="bis-th-badge"></th>
-                  <th class="bis-th-mkt"></th>
+                  <th class="bis-th-mkt">Preço</th>
                 </tr>
               </thead>
               <tbody>
@@ -109,10 +102,9 @@
                       @error="$event.target.style.display='none'"
                     />
                     <div class="bis-item-info">
-                      <span
-                        class="bis-item-name"
-                        :style="{ color: GRADE_COLOR[row.item.grade] }"
-                      >{{ row.item.namePtBr || row.item.name }}</span>
+                      <span class="bis-item-name" :style="{ color: GRADE_COLOR[row.item.grade] }">
+                        {{ row.item.namePtBr || row.item.name }}
+                      </span>
                       <span class="bis-item-grade">{{ GRADE_PT[row.item.grade] || row.item.grade }}</span>
                     </div>
                   </td>
@@ -126,8 +118,8 @@
                     <span v-else-if="row.owned" class="bis-badge bis-badge-owned">Possuído</span>
                   </td>
                   <td class="bis-td-mkt">
-                    <span v-if="row.item.gold" class="bis-gold-val">
-                      {{ row.item.gold.toLocaleString('pt-BR') }} <i class="ph ph-coins"></i>
+                    <span class="bis-price-val" :class="priceState(row.item)">
+                      {{ fmtPrice(row.item) }}
                     </span>
                     <a
                       v-if="row.item.tradable"
@@ -137,10 +129,9 @@
                       title="Ver no Steam Market"
                       @click.stop
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="13" height="13">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
                         <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/>
                       </svg>
-                      Market
                     </a>
                   </td>
                 </tr>
@@ -151,7 +142,6 @@
       </div>
     </template>
 
-    <!-- Item tooltip -->
     <BisItemTooltip :item="tooltipItem" :pos="tooltipPos" />
   </div>
 </template>
@@ -190,40 +180,93 @@ const levelFilter = ref(false)
 const ownedFilter = ref(false)
 const openSlots   = ref(new Set(SLOT_PARTS.map(s => s.part)))
 
-// Tooltip state
+// Tooltip
 const tooltipItem = ref(null)
 const tooltipPos  = ref({ x: 0, y: 0 })
 const TOOLTIP_W   = 260
-
 function onMouseMove(e) {
   const x = e.clientX + 16
-  const safeX = x + TOOLTIP_W > window.innerWidth ? e.clientX - TOOLTIP_W - 8 : x
-  tooltipPos.value = { x: safeX, y: e.clientY - 20 }
+  tooltipPos.value = {
+    x: x + TOOLTIP_W > window.innerWidth ? e.clientX - TOOLTIP_W - 8 : x,
+    y: e.clientY - 20,
+  }
 }
 
-const heroes = computed(() => live.allHeroes.filter(h => h.level > 0))
+// Price cache: itemKey → { brl, usd } | null (null = loading) | undefined (not fetched)
+const priceCache = ref({})
+let   _priceQueue  = []
+let   _priceBusy   = false
 
+async function _drainQueue() {
+  if (_priceBusy || !_priceQueue.length) return
+  _priceBusy = true
+  while (_priceQueue.length) {
+    const item = _priceQueue.shift()
+    const k = String(item.key)
+    if (priceCache.value[k] !== undefined) continue
+    priceCache.value[k] = null   // loading sentinel
+    try {
+      const p = new URLSearchParams({ name: item.name, rarity: item.grade, icon: item.icon || '', isGear: 'true' })
+      const res = await fetch('/api/prices?' + p)
+      const data = await res.json()
+      priceCache.value = { ...priceCache.value, [k]: data }
+    } catch {
+      priceCache.value = { ...priceCache.value, [k]: { brl: null, usd: null } }
+    }
+    await new Promise(r => setTimeout(r, 350))
+  }
+  _priceBusy = false
+}
+
+function queueItems(items) {
+  for (const item of items) {
+    if (!item.tradable) continue
+    const k = String(item.key)
+    if (priceCache.value[k] !== undefined) continue
+    if (_priceQueue.find(i => String(i.key) === k)) continue
+    _priceQueue.push(item)
+  }
+  _drainQueue()
+}
+
+function priceOf(item) {
+  return priceCache.value[String(item.key)]
+}
+function priceState(item) {
+  if (!item.tradable) return 'bis-price-none'
+  const p = priceOf(item)
+  if (p === undefined) return 'bis-price-none'
+  if (p === null) return 'bis-price-loading'
+  if (!p.brl && !p.usd) return 'bis-price-none'
+  return 'bis-price-ok'
+}
+function fmtPrice(item) {
+  if (!item.tradable) return ''
+  const p = priceOf(item)
+  if (p === undefined) return ''
+  if (p === null) return '…'
+  if (p.brl) return p.brl
+  if (p.usd) return p.usd
+  return '—'
+}
+
+// Heroes
+const heroes = computed(() => live.allHeroes.filter(h => h.level > 0))
 onMounted(() => {
   if (!wiki.loaded) wiki.load()
   if (heroes.value.length && !heroKey.value) heroKey.value = heroes.value[0].key
 })
-watch(heroes, (h) => {
-  if (h.length && !heroKey.value) heroKey.value = h[0].key
-})
+watch(heroes, (h) => { if (h.length && !heroKey.value) heroKey.value = h[0].key })
 
-const selectedHero = computed(() =>
-  heroes.value.find(h => h.key === heroKey.value) || null
-)
+const selectedHero = computed(() => heroes.value.find(h => h.key === heroKey.value) || null)
 
 const ownedKeys = computed(() => {
   const s = new Set()
   for (const i of live.bag)   s.add(String(i.k))
   for (const i of live.stash) s.add(String(i.k))
-  for (const slots of Object.values(live.equipped || {})) {
-    for (const sl of slots) {
+  for (const slots of Object.values(live.equipped || {}))
+    for (const sl of slots)
       if (sl.item) s.add(String(sl.item.key))
-    }
-  }
   return s
 })
 
@@ -253,18 +296,16 @@ const rankings = computed(() => {
       if (cls.length && !cls.includes('All') && !cls.includes(wikiCls)) return false
       return true
     })
-
-    if (levelFilter.value && hero.level) {
+    if (levelFilter.value && hero.level)
       candidates = candidates.filter(item => (item.level || 0) <= hero.level)
-    }
 
     const ranked = candidates
       .map(item => ({
         item,
-        score:   scoreItem(item, goal.value),
-        owned:   ownedKeys.value.has(String(item.key)),
+        score:    scoreItem(item, goal.value),
+        owned:    ownedKeys.value.has(String(item.key)),
         equipped: equippedItem?.key === item.key,
-        delta:   scoreItem(item, goal.value) - equippedScore,
+        delta:    scoreItem(item, goal.value) - equippedScore,
       }))
       .filter(r => !ownedFilter.value || r.owned || r.equipped)
       .sort((a, b) => b.score - a.score)
@@ -274,15 +315,20 @@ const rankings = computed(() => {
   })
 })
 
-function steamUrl(item) {
-  return steamMarketUrl(item)
-}
+// Queue prices when slots open or rankings change
+watch([rankings, openSlots], () => {
+  for (const slot of rankings.value) {
+    if (!openSlots.value.has(slot.part)) continue
+    queueItems(slot.ranked.map(r => r.item))
+  }
+}, { immediate: true })
+
+function steamUrl(item) { return steamMarketUrl(item) }
 
 function fmtScore(v) {
   if (v == null || !isFinite(v)) return '—'
   return Math.round(v).toLocaleString('pt-BR')
 }
-
 function deltaCls(delta, equipped) {
   if (equipped) return ''
   return delta > 0 ? 'bis-delta-pos' : delta < 0 ? 'bis-delta-neg' : ''
