@@ -40,18 +40,23 @@ export const useAuthStore = defineStore('auth', () => {
       const { auth } = useFirebase()
       _auth = auth
 
-      // Persist session in localStorage so mobile browsers don't lose auth on redirect
-      await setPersistence(auth, browserLocalPersistence).catch(() => {})
+      // Set localStorage persistence (fire-and-forget — do NOT await, it can hang
+      // on some mobile browsers and block onAuthStateChanged from being registered).
+      setPersistence(auth, browserLocalPersistence).catch(() => {})
 
+      // onAuthStateChanged always fires at least once; it sets isLoading = false.
       onAuthStateChanged(auth, user => {
         currentUser.value = user
         isLoading.value   = false
       })
 
-      // Consume pending redirect result from mobile Google OAuth flow.
-      // getRedirectResult must be called on every page load to finalize sign-in.
+      // Safety net: if onAuthStateChanged never fires (Firebase internal error),
+      // unblock the UI after 8 seconds so the user isn't stuck on the spinner.
+      setTimeout(() => { if (isLoading.value) isLoading.value = false }, 8000)
+
+      // Consume pending redirect result (fallback flow when popup was blocked).
       const result = await getRedirectResult(auth).catch(e => {
-        console.warn('[auth] getRedirectResult:', e?.code)
+        if (e?.code !== 'auth/no-current-user') console.warn('[auth] getRedirectResult:', e?.code)
         return null
       })
       if (result?.user) currentUser.value = result.user
@@ -66,20 +71,18 @@ export const useAuthStore = defineStore('auth', () => {
   async function signInGoogle() {
     if (!_auth) return
     const provider = new GoogleAuthProvider()
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-
-    if (isMobile) {
-      await signInWithRedirect(_auth, provider).catch(() => {})
-      return
-    }
-
     try {
+      // signInWithPopup works on all modern browsers including Chrome Android.
+      // With authDomain = current host + Vercel /__/auth/* proxy, the popup and
+      // parent share the same origin, so postMessage is not blocked.
       await signInWithPopup(_auth, provider)
     } catch (e) {
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return
       if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-        await signInWithRedirect(_auth, provider).catch(() => {})
+        // Popup blocked (some iOS browsers) — fall back to redirect
+        try { await signInWithRedirect(_auth, provider) } catch {}
       } else {
+        setMsg('Erro ao entrar com Google: ' + (e.code || e.message))
         console.warn('[auth] Google login:', e)
       }
     }
