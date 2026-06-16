@@ -435,7 +435,7 @@
             <i v-else class="ph ph-share-network"></i>
             {{ shareLoading ? 'Salvando...' : 'Salvar e compartilhar' }}
           </button>
-          <a v-else :href="savedShareUrl" target="_blank" class="build-btn-share" style="width:100%;justify-content:center;text-decoration:none">
+          <a v-else :href="savedShareUrl" class="build-btn-share" style="width:100%;justify-content:center;text-decoration:none">
             <i class="ph ph-arrow-square-out"></i>
             Ver build
           </a>
