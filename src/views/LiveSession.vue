@@ -206,9 +206,9 @@
 
     <!-- Connect bar -->
     <div class="live-connect-bar">
-      <button v-if="live.fssSupported" class="live-btn primary" @click="live.connect()">
-        <i class="ph ph-link"></i>
-        {{ live.connected ? 'Conectado' : 'Conectar save ao vivo' }}
+      <button v-if="live.fssSupported" class="live-btn primary" :class="{ stale: isStale }" @click="live.connect()">
+        <i :class="isStale ? 'ph ph-arrow-clockwise' : 'ph ph-link'"></i>
+        {{ !live.connected ? 'Conectar save ao vivo' : isStale ? 'Reconectar save' : 'Conectado' }}
       </button>
       <div class="live-status">
         <span class="live-dot" :class="live.statusKind"></span>
@@ -400,6 +400,15 @@ onUnmounted(() => {
 watch(() => auth.currentUser, user => {
   if (user) live.startListening()
   else      live.stopListening()
+})
+
+// Stale if connected but last history entry is older than 15 minutes
+const STALE_MS = 15 * 60 * 1000
+const isStale = computed(() => {
+  if (!live.connected) return false
+  const lastTs = live.history[0]?.ts
+  if (!lastTs) return false
+  return (now.value - lastTs) > STALE_MS
 })
 
 const sessionDurDisplay = computed(() => {
