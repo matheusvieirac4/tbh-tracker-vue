@@ -1,9 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { useTrackersStore } from '@/stores/trackers.js'
 import { BOX_IDS } from '@/data/stages.js'
 
-// ItemKey suffix → box key (Lv55, etc.)
+// ItemKey suffix → box key
 const KEY_TO_LEVEL = {
   '011': 'Lv4',  '051': 'Lv5',  '101': 'Lv7',  '151': 'Lv15',
   '201': 'Lv20', '301': 'Lv30', '401': 'Lv40', '501': 'Lv50',
@@ -11,12 +10,11 @@ const KEY_TO_LEVEL = {
   '801': 'Lv80', '901': 'Lv90',
 }
 
-// Reverse map: numeric itemKey → boxKey ('Lv55', etc.)
-// Blue boxes: exact BOX_IDS value; Grey boxes: blue value - 10000
+// Reverse map: numeric itemKey → boxKey
 const ITEM_KEY_TO_BOX = {}
 for (const [boxKey, id] of Object.entries(BOX_IDS)) {
   ITEM_KEY_TO_BOX[id]         = boxKey  // azul
-  ITEM_KEY_TO_BOX[id - 10000] = boxKey  // cinza
+  ITEM_KEY_TO_BOX[id - 10000] = boxKey  // cinza (910XXX = 920XXX - 10000)
 }
 
 function parseItemKey(key) {
@@ -26,7 +24,7 @@ function parseItemKey(key) {
   const rarity = prefix === '920' ? 'azul' : 'cinza'
   const level  = KEY_TO_LEVEL[suffix] || `Lv${parseInt(suffix)}`
   const boxKey = ITEM_KEY_TO_BOX[parseInt(key)] || null
-  return { rarity, level, label: `${level} (${rarity})`, boxKey }
+  return { rarity, level, boxKey }
 }
 
 const BOX_PATTERN = /GetBoxCount Success Count : 1 \/\/ ItemKey : (\d+)/
@@ -34,14 +32,15 @@ const BOX_PATTERN = /GetBoxCount Success Count : 1 \/\/ ItemKey : (\d+)/
 export const useAutoTrackerStore = defineStore('autoTracker', () => {
   const fileHandle   = ref(null)
   const active       = ref(false)
-  const events       = ref([])   // { ts, itemKey, rarity, level, label, boxKey }
+  const events       = ref([])        // log raw: { ts, itemKey, rarity, level }
   const sessionStart = ref(null)
   const lastReadAt   = ref(null)
   const statusText   = ref('')
   const error        = ref('')
 
-  // IDs de trackers auto-registrados nesta sessão (para exibir na aba auto)
-  const autoTrackerIds = ref(new Set())
+  // Cooldowns ativos: keyed by itemKey string
+  // { itemKey, rarity, level, boxKey, droppedAt }
+  const cooldowns = ref({})
 
   let pollInterval = null
   let readOffset   = 0
@@ -56,7 +55,19 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     return hours < 0.01 ? 0 : Math.round(events.value.length / hours)
   })
 
-  // These are reactive via _tick forcing re-evaluation
+  // Cooldown list sorted: active cooldowns first (by remaining), then ready
+  const cooldownList = computed(() => {
+    const COOLDOWN_MS = 12 * 60 * 1000
+    const now = Date.now()
+    return Object.values(cooldowns.value).sort((a, b) => {
+      const ra = Math.max(0, COOLDOWN_MS - (now - a.droppedAt))
+      const rb = Math.max(0, COOLDOWN_MS - (now - b.droppedAt))
+      if (ra > 0 && rb === 0) return -1
+      if (ra === 0 && rb > 0) return 1
+      return ra - rb
+    })
+  })
+
   const _tick = ref(0)
   function tick() { _tick.value++ }
 
@@ -103,7 +114,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     sessionStart.value = Date.now()
     lastReadAt.value   = null
     events.value       = []
-    autoTrackerIds.value = new Set()
+    cooldowns.value    = {}
     pollInterval       = setInterval(_poll, 2000)
   }
 
@@ -116,33 +127,28 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
       const chunk = await file.slice(readOffset).text()
       readOffset = file.size
 
-      const trackersStore = useTrackersStore()
-      const lines = chunk.split('\n')
-      for (const line of lines) {
+      for (const line of chunk.split('\n')) {
         const m = BOX_PATTERN.exec(line)
         if (!m) continue
         const itemKey = m[1]
-        const parsed  = parseItemKey(itemKey)
-        const { rarity, level, label, boxKey } = parsed
+        const { rarity, level, boxKey } = parseItemKey(itemKey)
         const ts = Date.now()
-        events.value.unshift({ ts, itemKey, rarity, level, label, boxKey })
-
-        // Auto-register cooldown no tracker manual se existir
-        if (boxKey) {
-          const existing = trackersStore.trackers.filter(t => t.box === boxKey)
-          for (const t of existing) {
-            const remaining = trackersStore.getRemainingMs(t)
-            if (remaining === 0) {
-              trackersStore.registerDrop(t.id)
-              autoTrackerIds.value = new Set([...autoTrackerIds.value, t.id])
-              break
-            }
-          }
+        events.value.unshift({ ts, itemKey, rarity, level })
+        // Upsert cooldown entry (always update droppedAt on new drop)
+        cooldowns.value = {
+          ...cooldowns.value,
+          [itemKey]: { itemKey, rarity, level, boxKey, droppedAt: ts },
         }
       }
     } catch {
       // file locked briefly — skip tick
     }
+  }
+
+  function removeCooldown(itemKey) {
+    const updated = { ...cooldowns.value }
+    delete updated[itemKey]
+    cooldowns.value = updated
   }
 
   function stopSession() {
@@ -157,23 +163,16 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
 
   function clearEvents() {
     events.value       = []
-    autoTrackerIds.value = new Set()
+    cooldowns.value    = {}
     sessionStart.value = active.value ? Date.now() : null
     lastReadAt.value   = null
   }
 
-  // Boxes que apareceram nesta sessão (para filtrar cards na aba auto)
-  const sessionBoxKeys = computed(() => {
-    const keys = new Set()
-    events.value.forEach(e => { if (e.boxKey) keys.add(e.boxKey) })
-    return keys
-  })
-
   return {
-    fileHandle, active, events, sessionStart, lastReadAt, statusText, error,
-    autoTrackerIds, sessionBoxKeys,
+    fileHandle, active, events, cooldowns, cooldownList,
+    sessionStart, lastReadAt, statusText, error,
     totalCinza, totalAzul, total, ratePerHour, _tick,
     sessionDuration, sessionStartFmt, lastReadFmt,
-    openFile, stopSession, clearEvents, tick,
+    openFile, stopSession, clearEvents, removeCooldown, tick,
   }
 })

@@ -28,7 +28,7 @@
       Seu navegador não suporta a File System Access API. Use o Chrome ou Edge para o tracker automático.
     </div>
 
-    <!-- Stats info row -->
+    <!-- Info row: sessão iniciada / duração / última leitura -->
     <div v-if="store.active || store.events.length" class="at-info-row">
       <div class="at-info-item">
         <span class="at-info-label"><i class="ph ph-clock"></i> Sessão iniciada</span>
@@ -64,29 +64,32 @@
       </div>
     </div>
 
-    <!-- Tracker cards dos boxes detectados -->
-    <template v-if="sessionTrackers.length">
-      <div class="at-section-title">Cooldowns ativos</div>
+    <!-- Cooldowns ativos -->
+    <template v-if="store.cooldownList.length">
+      <div class="at-section-title">
+        Cooldowns ativos ({{ activeCooldownCount }})
+        <span class="at-section-sub">Apenas baús com cooldown de farm. Baús sem drop registrado não entram na contagem.</span>
+      </div>
       <div class="trackers-list">
-        <TrackerCard
-          v-for="tracker in sessionTrackers"
-          :key="tracker.id"
-          :tracker="tracker"
-          @registerDrop="trackersStore.registerDrop"
-          @reset="trackersStore.resetCooldown"
-          @remove="trackersStore.remove"
+        <AutoTrackerCard
+          v-for="entry in store.cooldownList"
+          :key="entry.itemKey"
+          :entry="entry"
+          @remove="store.removeCooldown"
         />
       </div>
     </template>
-    <div v-else-if="store.active" class="at-empty-cards">
-      <i class="ph ph-stack"></i>
-      <p>Nenhum tracker configurado para os boxes detectados</p>
-      <span>Adicione stages na aba <strong>Manual</strong> para que os cooldowns sejam registrados automaticamente</span>
+
+    <!-- Vazio com sessão ativa -->
+    <div v-else-if="store.active" class="at-empty">
+      <i class="ph ph-magnifying-glass"></i>
+      <p>Monitorando o arquivo...</p>
+      <span>Drops de baú aparecerão automaticamente quando detectados no log</span>
     </div>
 
     <!-- Tabela de eventos -->
     <template v-if="store.events.length">
-      <div class="at-section-title">Eventos detectados</div>
+      <div class="at-section-title">Histórico de eventos ({{ store.events.length }})</div>
       <div class="at-events">
         <div class="at-events-table-wrap">
           <table class="at-events-table">
@@ -111,32 +114,23 @@
       </div>
     </template>
 
-    <!-- Estado vazio enquanto ativo mas sem eventos -->
-    <div v-else-if="store.active" class="at-empty">
-      <i class="ph ph-magnifying-glass"></i>
-      <p>Monitorando o arquivo...</p>
-      <span>Drops de baú aparecerão aqui automaticamente</span>
-    </div>
-
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, onUnmounted } from 'vue'
 import { useAutoTrackerStore } from '@/stores/autoTracker.js'
-import { useTrackersStore }    from '@/stores/trackers.js'
-import TrackerCard from '@/components/TrackerCard.vue'
+import AutoTrackerCard from '@/components/AutoTrackerCard.vue'
 
-const store         = useAutoTrackerStore()
-const trackersStore = useTrackersStore()
+const store = useAutoTrackerStore()
 
 const supportsFilePicker = computed(() => typeof window.showOpenFilePicker === 'function')
 
-// Trackers manuais cujos boxes foram detectados nesta sessão
-const sessionTrackers = computed(() => {
+const activeCooldownCount = computed(() => {
   void store._tick
-  if (!store.sessionBoxKeys.size) return []
-  return trackersStore.trackers.filter(t => store.sessionBoxKeys.has(t.box))
+  const COOLDOWN_MS = 12 * 60 * 1000
+  const now = Date.now()
+  return store.cooldownList.filter(e => COOLDOWN_MS - (now - e.droppedAt) > 0).length
 })
 
 function fmtTime(ts) {
