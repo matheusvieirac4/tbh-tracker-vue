@@ -2,12 +2,12 @@
   <div>
     <!-- Seletor de modo -->
     <div class="tracker-mode-bar">
-      <button class="tracker-mode-btn" :class="{ active: mode === 'manual' }" @click="mode = 'manual'">
-        <i class="ph ph-hand"></i> Manual
-      </button>
       <button class="tracker-mode-btn" :class="{ active: mode === 'auto' }" @click="mode = 'auto'">
         <i class="ph ph-robot"></i> Automático
         <span v-if="autoStore.active" class="tracker-mode-dot"></span>
+      </button>
+      <button class="tracker-mode-btn" :class="{ active: mode === 'manual' }" @click="mode = 'manual'">
+        <i class="ph ph-hand"></i> Manual
       </button>
     </div>
 
@@ -126,7 +126,7 @@ import { STAGES_BY_BOX, BOX_LABELS } from '@/data/stages.js'
 
 const store     = useTrackersStore()
 const autoStore = useAutoTrackerStore()
-const mode      = ref('manual')
+const mode      = ref('auto')
 
 const selectedBox   = ref('')
 const selectedStage = ref('')
