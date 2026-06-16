@@ -430,11 +430,15 @@
         />
         <div v-if="saveError" class="build-save-error">{{ saveError }}</div>
         <div class="build-create-actions" style="margin-top:16px">
-          <button class="build-btn-share" style="width:100%;justify-content:center" :disabled="shareLoading" @click="doSaveAndShare">
+          <button v-if="!savedShareUrl" class="build-btn-share" style="width:100%;justify-content:center" :disabled="shareLoading" @click="doSaveAndShare">
             <i v-if="shareLoading" class="ph ph-circle-notch ph-spin"></i>
             <i v-else class="ph ph-share-network"></i>
-            {{ shareLoading ? 'Salvando...' : 'Gerar link' }}
+            {{ shareLoading ? 'Salvando...' : 'Salvar e compartilhar' }}
           </button>
+          <a v-else :href="savedShareUrl" target="_blank" class="build-btn-share" style="width:100%;justify-content:center;text-decoration:none">
+            <i class="ph ph-arrow-square-out"></i>
+            Ver build
+          </a>
         </div>
         <!-- Result: show copied link -->
         <div v-if="savedShareUrl" class="build-save-result">
