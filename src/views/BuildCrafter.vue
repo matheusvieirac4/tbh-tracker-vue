@@ -554,7 +554,7 @@ function goToAuth(mode) {
 function openSaveModal() {
   if (auth.currentUser) {
     // Already logged in — go straight to save
-    saveBuildName.value = ''
+    if (!editingBuildId.value) saveBuildName.value = ''
     saveError.value     = ''
     savedShareUrl.value = ''
     showSaveModal.value = true
@@ -583,7 +583,12 @@ async function doSaveAndShare() {
   savedShareUrl.value = ''
   shareLoading.value  = true
   try {
-    const id  = await bs.saveSharedBuild(saveBuildName.value.trim(), guideContent.value, guideYoutubeUrl.value, auth.currentUser)
+    let id
+    if (editingBuildId.value) {
+      id = await bs.updateSharedBuild(editingBuildId.value, saveBuildName.value.trim(), guideContent.value, guideYoutubeUrl.value, auth.currentUser)
+    } else {
+      id = await bs.saveSharedBuild(saveBuildName.value.trim(), guideContent.value, guideYoutubeUrl.value, auth.currentUser)
+    }
     const url = `${window.location.origin}/share/${id}`
     savedShareUrl.value = url
     try { await navigator.clipboard.writeText(url) } catch {}
@@ -911,9 +916,20 @@ const dps = computed(() => {
 function fmtDmg(v) { return Math.round(v).toLocaleString('pt-BR') }
 
 // ── Mount ──────────────────────────────────────────────────────────────────
+const editingBuildId = ref(null)
+
 onMounted(async () => {
   await bs.loadData()
-  if (route.query.h) {
+  if (route.query.load) {
+    // Edit existing build from profile
+    editingBuildId.value = route.query.load
+    const data = await bs.loadSharedBuild(route.query.load)
+    if (data) {
+      guideContent.value    = data.guide        || ''
+      guideYoutubeUrl.value = data.youtubeUrl   || ''
+      saveBuildName.value   = data.name         || ''
+    }
+  } else if (route.query.h) {
     bs.loadFromURL(window.location.search)
   } else {
     bs.loadFromLS()

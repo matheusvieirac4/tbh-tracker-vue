@@ -365,6 +365,47 @@ export const useBuildStore = defineStore('build', () => {
     return newRef.key
   }
 
+  async function updateSharedBuild(id, name, guide = '', youtubeUrl = '', currentUser = null) {
+    const { db, app } = useFirebase()
+    const user = currentUser || getAuth(app).currentUser
+    const uid        = user?.uid || null
+    const authorName = user?.displayName || user?.email?.split('@')[0] || null
+
+    const collectIcons = (memberSlots) =>
+      BUILD_SLOTS.map(([s]) => wikiByKey.value[memberSlots[s]]?.icon || null).filter(Boolean).slice(0, 10)
+
+    let patch
+    if (buildMode.value === 'solo') {
+      patch = {
+        name, mode: 'solo',
+        heroKey:   heroKey.value,
+        heroName:  BUILD_CLASS[heroKey.value] || '',
+        itemIcons: collectIcons(slots.value),
+        slots:     slots.value,
+        enchants:  enchants.value,
+        skills:    skills.value,
+        guide:      guide || '',
+        youtubeUrl: youtubeUrl || '',
+        uid, authorName,
+        updatedAt: Date.now(),
+      }
+    } else {
+      const heroName = BUILD_CLASS[party.value[0]?.heroKey] || ''
+      patch = {
+        name, mode: 'party',
+        heroName,
+        itemIcons: collectIcons(party.value[0]?.slots || {}),
+        party:     party.value,
+        guide:      guide || '',
+        youtubeUrl: youtubeUrl || '',
+        uid, authorName,
+        updatedAt: Date.now(),
+      }
+    }
+    await set(dbRef(db, `builds/${id}`), patch)
+    return id
+  }
+
   async function listBuilds() {
     const { db } = useFirebase()
     const snap = await get(dbRef(db, 'builds'))
@@ -464,7 +505,7 @@ export const useBuildStore = defineStore('build', () => {
     skillData, skillLevels,
     loadData, loadFromLS, loadFromURL, loadSharedBuild, listBuilds,
     setSlot, setEnchant, setPartyHeroKey, setSkillLevel, toggleSkill, clearBuild, clearAllBuilds, startNewBuild,
-    buildShareURL, saveSharedBuild, saveToLS,
+    buildShareURL, saveSharedBuild, updateSharedBuild, saveToLS,
     itemsForSlot, enchantsForSlot,
   }
 })
