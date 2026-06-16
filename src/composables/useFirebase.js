@@ -18,13 +18,7 @@ let _db   = null
 
 export function useFirebase() {
   if (!_app) {
-    // Remap authDomain para o host atual (evita problemas de cross-site no iOS/WebKit)
-    const cfg = { ...firebaseConfig }
-    const host = location.hostname
-    if (host && host !== 'localhost' && host !== '127.0.0.1') {
-      cfg.authDomain = host
-    }
-    _app  = getApps().length ? getApps()[0] : initializeApp(cfg)
+    _app  = getApps().length ? getApps()[0] : initializeApp(firebaseConfig)
     _auth = getAuth(_app)
     _db   = getDatabase(_app)
   }
