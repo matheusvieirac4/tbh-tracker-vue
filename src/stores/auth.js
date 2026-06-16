@@ -66,14 +66,17 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function signInGoogle() {
     if (!_auth) return
-    const provider  = new GoogleAuthProvider()
-    const isMobile  = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-    if (isMobile) { try { await signInWithRedirect(_auth, provider) } catch {} ; return }
-    try { await signInWithPopup(_auth, provider) }
-    catch (e) {
-      const popup = ['auth/popup-blocked', 'auth/cancelled-popup-request', 'auth/operation-not-supported-in-this-environment']
-      if (popup.includes(e.code)) { try { await signInWithRedirect(_auth, provider) } catch {} }
-      else console.warn('[auth] Google login:', e)
+    const provider = new GoogleAuthProvider()
+    try {
+      await signInWithPopup(_auth, provider)
+    } catch (e) {
+      if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return
+      if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+        // Popup blocked — fall back to redirect as last resort
+        try { await signInWithRedirect(_auth, provider) } catch {}
+      } else {
+        console.warn('[auth] Google login:', e)
+      }
     }
   }
 
