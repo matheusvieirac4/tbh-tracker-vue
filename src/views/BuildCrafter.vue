@@ -550,7 +550,7 @@ function goToAuth(mode) {
 }
 
 function openSaveModal() {
-  if (auth.currentUser.value) {
+  if (auth.currentUser) {
     // Already logged in — go straight to save
     saveBuildName.value = ''
     saveError.value     = ''
