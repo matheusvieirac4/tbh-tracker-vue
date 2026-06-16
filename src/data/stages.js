@@ -1,4 +1,4 @@
-export const COOLDOWN_MS = 12 * 60 * 1000
+export const COOLDOWN_MS = 5 * 60 * 1000
 
 export const STAGES_BY_BOX = {
   Lv4:  ['Normal 1-1','Normal 1-2','Normal 1-3'],
