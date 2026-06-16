@@ -424,7 +424,7 @@ export const useLiveStore = defineStore('live', () => {
   let _lastPushAt = 0
 
   function _fbPush() {
-    const user = auth.currentUser.value
+    const user = auth.currentUser
     if (!user || !profile.value) return
     const now = Date.now()
     if (now - _lastPushAt < 3000) return
@@ -450,7 +450,7 @@ export const useLiveStore = defineStore('live', () => {
   }
 
   function startListening() {
-    const user = auth.currentUser.value
+    const user = auth.currentUser
     if (!user) return
     stopListening()
     try {
