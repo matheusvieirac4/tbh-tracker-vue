@@ -126,6 +126,9 @@
                     <span v-else-if="row.owned" class="bis-badge bis-badge-owned">Possuído</span>
                   </td>
                   <td class="bis-td-mkt">
+                    <span v-if="row.item.gold" class="bis-gold-val">
+                      {{ row.item.gold.toLocaleString('pt-BR') }} <i class="ph ph-coins"></i>
+                    </span>
                     <a
                       v-if="row.item.tradable"
                       :href="steamUrl(row.item)"

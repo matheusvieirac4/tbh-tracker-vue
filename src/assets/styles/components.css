@@ -3345,8 +3345,8 @@
 }
 
 /* Market button in BIS table */
-.bis-th-mkt { width: 70px; text-align: right; padding-right: 1rem; }
-.bis-td-mkt { text-align: right; padding-right: 1rem; }
+.bis-th-mkt { width: 120px; text-align: right; padding-right: 1rem; }
+.bis-td-mkt { text-align: right; padding-right: 1rem; display: flex !important; align-items: center; justify-content: flex-end; gap: .5rem; }
 .bis-mkt-btn {
   display: inline-flex; align-items: center; gap: .25rem;
   padding: .2rem .45rem; border-radius: var(--radius-xs);
@@ -3357,4 +3357,9 @@
 }
 .bis-mkt-btn:hover {
   background: rgba(79,229,181,0.14); border-color: var(--primary);
+}
+
+.bis-gold-val {
+  font-size: .72rem; font-weight: 700; color: var(--cooldown);
+  font-family: var(--font-mono); white-space: nowrap;
 }
