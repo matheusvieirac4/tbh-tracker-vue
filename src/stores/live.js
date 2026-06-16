@@ -349,17 +349,15 @@ export const useLiveStore = defineStore('live', () => {
       gearPriced.value = 0
       gearCents.value  = 0
 
-      for (const item of equippedItems) {
-        if (!item.tradable) continue
+      await Promise.allSettled(equippedItems.filter(i => i.tradable).map(async item => {
         const k = String(item.key)
         if (itemPrices.value[k] === undefined) {
           const price = await _fetchItemPrice(item.name, item.grade, item.icon)
           itemPrices.value = { ...itemPrices.value, [k]: price }
-          await new Promise(r => setTimeout(r, 350))
         }
         const cents = _parseCents(itemPrices.value[k]?.brl)
         if (cents != null) { gearCents.value += cents; gearPriced.value++ }
-      }
+      }))
 
       // ── Inventory value: bag + stash ─────────────────────────────────────
       const allInvItems = [...(bag.value || []), ...(stash.value || [])]
@@ -367,17 +365,15 @@ export const useLiveStore = defineStore('live', () => {
       invPriced.value = 0
       invCents.value  = 0
 
-      for (const item of allInvItems) {
-        if (!item.tr) continue
+      await Promise.allSettled(allInvItems.filter(i => i.tr).map(async item => {
         const k = String(item.k)
         if (itemPrices.value[k] === undefined) {
           const price = await _fetchItemPrice(item.n, item.g, item.ic)
           itemPrices.value = { ...itemPrices.value, [k]: price }
-          await new Promise(r => setTimeout(r, 350))
         }
         const cents = _parseCents(itemPrices.value[k]?.brl)
         if (cents != null) { invCents.value += cents; invPriced.value++ }
-      }
+      }))
     } catch (e) {
       console.warn('[live] _computeInvValue:', e)
     } finally {
