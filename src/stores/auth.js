@@ -7,7 +7,6 @@ import {
   sendPasswordResetEmail, EmailAuthProvider, linkWithCredential,
   updatePassword, reauthenticateWithPopup,
   GoogleAuthProvider, signOut as fbSignOut,
-  browserLocalPersistence, setPersistence,
 } from 'firebase/auth'
 import { useFirebase } from '@/composables/useFirebase.js'
 
@@ -40,19 +39,15 @@ export const useAuthStore = defineStore('auth', () => {
       const { auth } = useFirebase()
       _auth = auth
 
-      // Persist session in localStorage so mobile browsers don't lose auth on redirect
-      await setPersistence(auth, browserLocalPersistence).catch(() => {})
-
-      // Register state listener first so redirect result triggers it correctly
       onAuthStateChanged(auth, user => {
         currentUser.value = user
         isLoading.value   = false
       })
 
-      // Process pending redirect result (mobile Google OAuth flow)
-      // Must be awaited — Firebase fires onAuthStateChanged when this resolves
+      // Consume pending redirect result from mobile Google OAuth flow.
+      // getRedirectResult must be called on every page load to finalize sign-in.
       const result = await getRedirectResult(auth).catch(e => {
-        if (e?.code !== 'auth/no-current-user') console.warn('[auth] getRedirectResult:', e?.code)
+        console.warn('[auth] getRedirectResult:', e?.code)
         return null
       })
       if (result?.user) currentUser.value = result.user
@@ -67,13 +62,19 @@ export const useAuthStore = defineStore('auth', () => {
   async function signInGoogle() {
     if (!_auth) return
     const provider = new GoogleAuthProvider()
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
+    if (isMobile) {
+      await signInWithRedirect(_auth, provider).catch(() => {})
+      return
+    }
+
     try {
       await signInWithPopup(_auth, provider)
     } catch (e) {
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return
       if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-        // Popup blocked — fall back to redirect as last resort
-        try { await signInWithRedirect(_auth, provider) } catch {}
+        await signInWithRedirect(_auth, provider).catch(() => {})
       } else {
         console.warn('[auth] Google login:', e)
       }
