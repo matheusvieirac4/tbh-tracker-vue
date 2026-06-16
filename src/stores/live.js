@@ -239,11 +239,6 @@ export const useLiveStore = defineStore('live', () => {
 
     stage.value = _stageLabel(player)
 
-    if (Date.now() - _invAt > 30000) {
-      _invAt = Date.now()
-      _computeInvValue()
-    }
-
     profile.value  = buildProfileFromPlayer(player)
     cubeData.value = extractCubeData(player)
     if (!_wikiItems.length) {
@@ -257,6 +252,11 @@ export const useLiveStore = defineStore('live', () => {
       try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
     }
     runes.value = buildRuneSnapshot(player, _runeMeta)
+
+    if (Date.now() - _invAt > 30000) {
+      _invAt = Date.now()
+      _computeInvValue()
+    }
     _fbPush()
   }
 
