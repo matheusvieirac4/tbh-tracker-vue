@@ -2,9 +2,8 @@
   <div class="tab-panel active">
 
     <!-- Not logged in -->
-    <div v-if="!auth.isLoading && !auth.currentUser" class="prof-auth-wall">
-      <i class="ph ph-lock"></i>
-      <p>Faça login para ver a sessão ao vivo.</p>
+    <div v-if="!auth.isLoading && !auth.currentUser">
+      <AuthForm />
     </div>
 
     <template v-else-if="auth.currentUser">
@@ -372,6 +371,7 @@
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useLiveStore } from '@/stores/live.js'
 import { useAuthStore } from '@/stores/auth.js'
+import AuthForm from '@/components/AuthForm.vue'
 import { useProfileStore } from '@/stores/profile.js'
 import { profDecodeStage, PROF_CLASS_GIF, SV_GRADE_PT } from '@/utils/saveMeta.js'
 
