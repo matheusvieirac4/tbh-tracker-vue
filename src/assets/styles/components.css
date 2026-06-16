@@ -3609,3 +3609,25 @@
 }
 .atc-progress-fill.azul  { background: #5ab4ff; }
 .atc-progress-fill.cinza { background: #a0a0a0; }
+
+/* === AUTO TRACKER CARD extras (herda .tracker-card do manual) === */
+.atc-rarity-badge {
+  font-size: .65rem; font-weight: 700; font-family: var(--font-mono);
+  padding: 2px 8px; border-radius: 4px; letter-spacing: .04em;
+}
+.atc-rarity-badge.azul  { background: rgba(90,180,255,.15); color: #5ab4ff; border: 1px solid rgba(90,180,255,.25); }
+.atc-rarity-badge.cinza { background: rgba(192,192,192,.12); color: #c0c0c0; border: 1px solid rgba(192,192,192,.2); }
+
+.atc-meta-row {
+  display: flex; align-items: center; gap: 6px; margin: 4px 0 2px;
+  font-size: .78rem; flex-wrap: wrap;
+}
+.atc-meta-sep { color: var(--text-dim); }
+.atc-meta-item { display: flex; align-items: center; gap: 4px; }
+.atc-meta-label { color: var(--text-dim); font-size: .72rem; }
+.atc-meta-val   { color: var(--text); font-family: var(--font-mono); font-size: .78rem; }
+.atc-meta-val.muted { color: var(--text-muted); font-family: inherit; }
+
+.atc-sources-row {
+  display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; font-size: .78rem;
+}

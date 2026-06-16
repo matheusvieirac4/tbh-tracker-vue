@@ -1,69 +1,64 @@
 <template>
-  <div class="atc-card" :class="state">
+  <div class="tracker-card" :class="`state-${state}`">
 
-    <div class="atc-top">
-      <!-- Ícone do baú -->
-      <div class="atc-icon-wrap" :class="entry.rarity">
-        <img :src="`/icons/Item_${entry.itemKey}.png`" class="atc-icon"
-          @error="e => e.target.style.display='none'" />
-        <i v-if="iconFailed" class="ph ph-package atc-icon-fallback"></i>
-      </div>
-
-      <!-- Info principal -->
-      <div class="atc-info">
-        <div class="atc-name-row">
-          <span class="atc-name">Stage Boss Box {{ entry.level }}</span>
-          <span class="atc-badge" :class="state">{{ stateBadge }}</span>
+    <!-- Left block -->
+    <div class="tracker-left">
+      <div class="tracker-header-row">
+        <div class="tracker-title-group">
+          <span class="tracker-name">Stage Boss Box {{ entry.level }}</span>
+          <span class="atc-rarity-badge" :class="entry.rarity">
+            {{ entry.rarity === 'azul' ? 'Azul' : 'Cinza' }}
+          </span>
         </div>
-        <div class="atc-itemkey">#{{ entry.itemKey }}</div>
-
-        <div class="atc-details-grid">
-          <div class="atc-detail">
-            <span class="atc-detail-label">Tipo</span>
-            <span class="atc-detail-val" :class="entry.rarity">{{ entry.rarity === 'azul' ? 'Baú azul' : 'Baú cinza' }}</span>
-          </div>
-          <div class="atc-detail">
-            <span class="atc-detail-label">Raridade</span>
-            <span class="atc-detail-val" :class="entry.rarity">{{ entry.rarity === 'azul' ? 'Raro' : 'Comum' }}</span>
-          </div>
-          <div class="atc-detail">
-            <span class="atc-detail-label">Detectado</span>
-            <span class="atc-detail-val">{{ fmtTime(entry.droppedAt) }}</span>
-          </div>
-          <div class="atc-detail">
-            <span class="atc-detail-label">Libera</span>
-            <span class="atc-detail-val">{{ fmtTime(entry.droppedAt + COOLDOWN_MS) }}</span>
-          </div>
-          <div class="atc-detail">
-            <span class="atc-detail-label">Cooldown</span>
-            <span class="atc-detail-val">{{ cooldownMinutes }} min</span>
-          </div>
-          <div class="atc-detail">
-            <span class="atc-detail-label">Restante</span>
-            <span class="atc-detail-val bold" :class="{ dim: state === 'ready' }">{{ timeDisplay }}</span>
-          </div>
-        </div>
-
-        <!-- Fontes -->
-        <div v-if="stages.length" class="atc-sources">
-          <span class="atc-sources-label">FONTES</span>
-          <span class="atc-sources-val">{{ sourcesText }}</span>
+        <div class="tracker-actions">
+          <button class="btn-icon-tracker btn-remove-sm" @click="$emit('remove', entry.itemKey)" title="Remover">
+            <i class="ph ph-x"></i>
+          </button>
         </div>
       </div>
 
-      <!-- Ação direita -->
-      <div class="atc-actions">
-        <button class="atc-remove-btn" @click="$emit('remove', entry.itemKey)" title="Remover">
-          <i class="ph ph-x"></i>
-        </button>
+      <div class="tracker-stage">
+        <i class="ph ph-hash" style="opacity:0.6;margin-right:4px;"></i>{{ entry.itemKey }}
+      </div>
+
+      <!-- Detalhes: detectado / libera / fontes -->
+      <div class="atc-meta-row">
+        <span class="atc-meta-item">
+          <span class="atc-meta-label">Detectado</span>
+          <span class="atc-meta-val">{{ fmtTime(entry.droppedAt) }}</span>
+        </span>
+        <span class="atc-meta-sep">·</span>
+        <span class="atc-meta-item">
+          <span class="atc-meta-label">Libera</span>
+          <span class="atc-meta-val">{{ fmtTime(entry.droppedAt + COOLDOWN_MS) }}</span>
+        </span>
+      </div>
+
+      <div v-if="stages.length" class="atc-sources-row">
+        <span class="atc-meta-label">Fontes</span>
+        <span class="atc-meta-val muted">{{ sourcesText }}</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" :style="{ width: progress + '%', background: progressColor }"></div>
       </div>
     </div>
 
-    <!-- Barra de progresso -->
-    <div class="atc-progress-track">
-      <div class="atc-progress-fill" :class="entry.rarity"
-        :style="{ width: progress + '%' }"></div>
+    <!-- Right panel -->
+    <div class="tracker-right">
+      <template v-if="state === 'cooldown'">
+        <i class="ph ph-hourglass-medium tracker-right-icon"></i>
+        <div class="tracker-timer-big">{{ timeDisplay }}</div>
+        <div class="tracker-right-label">COOLDOWN</div>
+      </template>
+      <template v-else>
+        <div class="tracker-ready-row">
+          <i class="ph ph-check-circle"></i>
+          <span>DISPONÍVEL</span>
+        </div>
+      </template>
     </div>
+
   </div>
 </template>
 
@@ -72,7 +67,7 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { COOLDOWN_MS, STAGES_BY_BOX } from '@/data/stages.js'
 
 const props = defineProps({
-  entry: { type: Object, required: true }, // { itemKey, rarity, level, boxKey, droppedAt }
+  entry: { type: Object, required: true },
 })
 defineEmits(['remove'])
 
@@ -88,12 +83,8 @@ const remainingMs = computed(() => {
 
 const state = computed(() => remainingMs.value > 0 ? 'cooldown' : 'ready')
 
-const stateBadge = computed(() => state.value === 'cooldown' ? 'EM COOLDOWN' : 'DISPONÍVEL')
-
-const cooldownMinutes = computed(() => Math.round(COOLDOWN_MS / 60_000))
-
 const timeDisplay = computed(() => {
-  if (state.value === 'ready') return '00:00'
+  if (!remainingMs.value) return '--:--'
   const total = Math.ceil(remainingMs.value / 1000)
   const m = Math.floor(total / 60).toString().padStart(2, '0')
   const s = (total % 60).toString().padStart(2, '0')
@@ -101,22 +92,21 @@ const timeDisplay = computed(() => {
 })
 
 const progress = computed(() =>
-  state.value === 'ready' ? 100 : ((COOLDOWN_MS - remainingMs.value) / COOLDOWN_MS * 100)
+  state.value === 'ready' ? 100 : (COOLDOWN_MS - remainingMs.value) / COOLDOWN_MS * 100
 )
 
-const stages = computed(() => {
-  if (!props.entry.boxKey) return []
-  return STAGES_BY_BOX[props.entry.boxKey] || []
-})
+const progressColor = computed(() =>
+  state.value === 'ready' ? 'rgba(79,229,181,0.7)' : 'rgba(240,165,0,0.7)'
+)
+
+const stages = computed(() => props.entry.boxKey ? (STAGES_BY_BOX[props.entry.boxKey] || []) : [])
 
 const sourcesText = computed(() => {
   const s = stages.value
   if (!s.length) return '—'
-  if (s.length <= 3) return s.join(', ')
+  if (s.length <= 2) return s.join(', ')
   return `${s[0]}, ${s[1]}, +${s.length - 2} fases`
 })
-
-const iconFailed = ref(false)
 
 function fmtTime(ts) {
   return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
