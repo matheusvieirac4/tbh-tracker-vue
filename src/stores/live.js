@@ -73,7 +73,12 @@ export const useLiveStore = defineStore('live', () => {
   const session = ref({ xp: 0, gold: 0, startTs: 0, ticks: 0 })
   const history = ref([])
 
-  // Inventory value
+  // Gear value (equipped items)
+  const gearCents  = ref(null)   // total in BRL cents
+  const gearCount  = ref(null)   // total equipped slots with items
+  const gearPriced = ref(null)   // how many were priced
+
+  // Inventory value (bag + stash)
   const invCents  = ref(null)
   const invCount  = ref(null)
   const invPriced = ref(null)
@@ -236,7 +241,7 @@ export const useLiveStore = defineStore('live', () => {
 
     if (Date.now() - _invAt > 30000) {
       _invAt = Date.now()
-      _computeInvValue(player)
+      _computeInvValue()
     }
 
     profile.value  = buildProfileFromPlayer(player)
@@ -306,22 +311,81 @@ export const useLiveStore = defineStore('live', () => {
     history.value = [{ ts, dxp, dgold }, ...history.value].slice(0, 40)
   }
 
-  async function _computeInvValue(player) {
-    try {
-      if (!_wikiItems.length) {
-        const r = await fetch('/wiki_data.json')
-        _wikiItems = await r.json()
-      }
-      const itemByUid = {}
-      ;(player.itemSaveDatas || []).forEach(i => { itemByUid[String(i.UniqueId)] = i })
-      const wikiByKey = {}
-      _wikiItems.forEach(i => { wikiByKey[i.key] = i })
+  // Price cache: itemKey → BRL cents (number) | null (not tradable/unavailable)
+  const _priceCacheStore = {}
+  let   _priceQueueStore  = []
+  let   _priceBusyStore   = false
 
-      // Try to get prices from /api/prices (bulk mode returns empty, so we skip valuation for now)
-      invCount.value = (player.inventorySaveDatas || []).length
+  async function _drainPriceQueue() {
+    if (_priceBusyStore || !_priceQueueStore.length) return
+    _priceBusyStore = true
+    while (_priceQueueStore.length) {
+      const { item, resolve } = _priceQueueStore.shift()
+      const k = String(item.key || item.k)
+      if (_priceCacheStore[k] !== undefined) { resolve(_priceCacheStore[k]); continue }
+      try {
+        const p = new URLSearchParams({ name: item.name || item.n, rarity: item.grade || item.g, icon: item.icon || item.ic || '', isGear: 'true' })
+        const res  = await fetch('/api/prices?' + p)
+        const data = await res.json()
+        const brl = data.brl ? parseFloat(data.brl.replace(/[^0-9,]/g, '').replace(',', '.')) * 100 : null
+        _priceCacheStore[k] = brl
+        resolve(brl)
+      } catch {
+        _priceCacheStore[k] = null
+        resolve(null)
+      }
+      await new Promise(r => setTimeout(r, 350))
+    }
+    _priceBusyStore = false
+  }
+
+  function _fetchPrice(item) {
+    const k = String(item.key || item.k)
+    if (!item.tradable && !item.tr) return Promise.resolve(null)
+    if (_priceCacheStore[k] !== undefined) return Promise.resolve(_priceCacheStore[k])
+    return new Promise(resolve => {
+      if (!_priceQueueStore.find(e => String(e.item.key || e.item.k) === k))
+        _priceQueueStore.push({ item, resolve })
+      else _priceQueueStore.push({ item: { key: k }, resolve })
+      _drainPriceQueue()
+    })
+  }
+
+  async function _computeInvValue() {
+    try {
+      // ── Gear value: equipped items across all heroes ───────────────────────
+      const equippedItems = []
+      for (const slots of Object.values(equipped.value || {})) {
+        for (const slot of slots) {
+          if (slot.item) equippedItems.push(slot.item)
+        }
+      }
+      const tradableGear = equippedItems.filter(i => i.tradable)
+      gearCount.value  = equippedItems.length
+      gearPriced.value = 0
+      gearCents.value  = 0
+
+      const gearPrices = await Promise.all(tradableGear.map(i => _fetchPrice(i)))
+      let gTotal = 0, gPriced = 0
+      gearPrices.forEach(p => { if (p != null) { gTotal += p; gPriced++ } })
+      gearCents.value  = gTotal
+      gearPriced.value = gPriced
+
+      // ── Inventory value: bag + stash ────────────────────────────────────────
+      const allInvItems = [...(bag.value || []), ...(stash.value || [])]
+      const tradableInv = allInvItems.filter(i => i.tr)
+      invCount.value  = allInvItems.length
       invPriced.value = 0
-      invCents.value = null   // full pricing will be Phase 6 (Scanner integration)
-    } catch {}
+      invCents.value  = 0
+
+      const invPrices = await Promise.all(tradableInv.map(i => _fetchPrice(i)))
+      let iTotal = 0, iPriced = 0
+      invPrices.forEach(p => { if (p != null) { iTotal += p; iPriced++ } })
+      invCents.value  = iTotal
+      invPriced.value = iPriced
+    } catch (e) {
+      console.warn('[live] _computeInvValue:', e)
+    }
   }
 
   // ── Manual .es3 upload ────────────────────────────────────────────────────
@@ -349,6 +413,7 @@ export const useLiveStore = defineStore('live', () => {
       statusKind.value  = 'wait'
       statusText.value  = 'Save carregado (modo arquivo — sem tempo real)'
       if (!session.value.startTs) session.value = { ...session.value, startTs: Date.now() }
+      _computeInvValue()
       _fbPush()
     } catch (e) {
       statusKind.value = 'wait'
@@ -447,7 +512,7 @@ export const useLiveStore = defineStore('live', () => {
   return {
     connected, statusKind, statusText, fssSupported, isViewing,
     xpH, goldH, xpTs, goldTs, goldNow, stage,
-    session, history, invCents, invCount, invPriced,
+    session, history, gearCents, gearCount, gearPriced, invCents, invCount, invPriced,
     profile, bag, stash, runes, equipped, allHeroes, cubeData, sessionDuration,
     init, connect, disconnect, resetSession, loadFile,
     startListening, stopListening,

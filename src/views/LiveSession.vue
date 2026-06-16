@@ -19,12 +19,12 @@
       <div class="prof-gear">
         <div class="prof-gear-label">Valor do gear</div>
         <div class="prof-gear-val">
-          {{ live.invCents != null
-            ? (live.invCents > 0 ? 'R$ ' + fmtBrl(live.invCents) : '—')
+          {{ live.gearCents != null
+            ? (live.gearCents > 0 ? 'R$ ' + fmtBrl(live.gearCents) : '—')
             : 'calculando…' }}
         </div>
         <div class="prof-gear-sub">
-          {{ live.invCount != null ? `${live.invPriced}/${live.invCount} precificados` : '' }}
+          {{ live.gearCount != null ? `${live.gearPriced}/${live.gearCount} precificados` : '' }}
         </div>
       </div>
     </div>
@@ -240,7 +240,7 @@
         <div class="live-inv">
           <div class="live-kicker"><i class="ph ph-steam-logo"></i> Valor do inventário</div>
           <div class="live-inv-val">
-            {{ live.invCents != null ? (live.invCents > 0 ? 'R$ ' + fmtBrl(live.invCents) : '—') : '—' }}
+            {{ live.invCents != null ? (live.invCents > 0 ? 'R$ ' + fmtBrl(live.invCents) : '—') : 'calculando…' }}
           </div>
           <div class="live-inv-sub">{{ live.invCount != null ? `${live.invPriced}/${live.invCount} itens precificados` : '' }}</div>
         </div>
