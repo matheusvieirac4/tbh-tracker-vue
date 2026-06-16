@@ -10,7 +10,7 @@ const LIVE_SESSION_LS = 'tbh-live-session'
 const LIVE_DB    = 'tbh-live'
 const LIVE_STORE = 'handles'
 const LIVE_KEY   = 'saveHandle'
-const POLL_MS    = 30000
+const POLL_MS    = 10000
 
 // ── IndexedDB helpers for persisting file handle ─────────────────────────────
 function idb(mode, fn) {
