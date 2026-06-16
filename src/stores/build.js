@@ -322,10 +322,9 @@ export const useBuildStore = defineStore('build', () => {
   }
 
   // ── Firebase save/load ────────────────────────────────────────────────────
-  async function saveSharedBuild(name, guide = '', youtubeUrl = '') {
+  async function saveSharedBuild(name, guide = '', youtubeUrl = '', currentUser = null) {
     const { db, app } = useFirebase()
-    const auth = getAuth(app)
-    const user = auth.currentUser
+    const user = currentUser || getAuth(app).currentUser
     const uid        = user?.uid || null
     const authorName = user?.displayName || user?.email?.split('@')[0] || null
 

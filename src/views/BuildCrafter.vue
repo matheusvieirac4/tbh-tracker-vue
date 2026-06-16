@@ -478,12 +478,14 @@ import {
   SV_STAT_PT_NAME, SV_STAT_SCALE, svFmtStat,
 } from '@/utils/buildStats.js'
 import BuildGuide from '@/components/BuildGuide.vue'
-import { useAuthStore } from '@/stores/auth.js'
+import { useAuthStore }    from '@/stores/auth.js'
+import { useProfileStore } from '@/stores/profile.js'
 
 const bs     = useBuildStore()
 const route  = useRoute()
 const router = useRouter()
-const auth   = useAuthStore()
+const auth    = useAuthStore()
+const ps      = useProfileStore()
 
 // Read-only mode: URL has build params but user came via shared link
 const isSharedView = computed(() => !!(route.query.h && route.query.shared === '1'))
@@ -581,10 +583,11 @@ async function doSaveAndShare() {
   savedShareUrl.value = ''
   shareLoading.value  = true
   try {
-    const id  = await bs.saveSharedBuild(saveBuildName.value.trim(), guideContent.value, guideYoutubeUrl.value)
+    const id  = await bs.saveSharedBuild(saveBuildName.value.trim(), guideContent.value, guideYoutubeUrl.value, auth.currentUser)
     const url = `${window.location.origin}/share/${id}`
     savedShareUrl.value = url
     try { await navigator.clipboard.writeText(url) } catch {}
+    if (auth.currentUser?.uid) ps.loadUserBuilds(auth.currentUser.uid)
   } catch (e) {
     saveError.value = 'Erro ao salvar. Tente novamente.'
   }
