@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { BOX_IDS } from '@/data/stages.js'
+import { useFirebase } from '@/composables/useFirebase.js'
+import { ref as dbRef, set, onValue, off } from 'firebase/database'
+import { useAuthStore } from '@/stores/auth.js'
 
-// ItemKey suffix → box key
 const KEY_TO_LEVEL = {
   '011': 'Lv4',  '051': 'Lv5',  '101': 'Lv7',  '151': 'Lv15',
   '201': 'Lv20', '301': 'Lv30', '401': 'Lv40', '501': 'Lv50',
@@ -10,11 +12,10 @@ const KEY_TO_LEVEL = {
   '801': 'Lv80', '901': 'Lv90',
 }
 
-// Reverse map: numeric itemKey → boxKey
 const ITEM_KEY_TO_BOX = {}
 for (const [boxKey, id] of Object.entries(BOX_IDS)) {
-  ITEM_KEY_TO_BOX[id]         = boxKey  // azul
-  ITEM_KEY_TO_BOX[id - 10000] = boxKey  // cinza (910XXX = 920XXX - 10000)
+  ITEM_KEY_TO_BOX[id]         = boxKey
+  ITEM_KEY_TO_BOX[id - 10000] = boxKey
 }
 
 function parseItemKey(key) {
@@ -32,18 +33,18 @@ const BOX_PATTERN = /GetBoxCount Success Count : 1 \/\/ ItemKey : (\d+)/
 export const useAutoTrackerStore = defineStore('autoTracker', () => {
   const fileHandle   = ref(null)
   const active       = ref(false)
-  const events       = ref([])        // log raw: { ts, itemKey, rarity, level }
+  const isViewing    = ref(false)   // true on mobile/cloud viewer
+  const events       = ref([])
+  const cooldowns    = ref({})
   const sessionStart = ref(null)
   const lastReadAt   = ref(null)
   const statusText   = ref('')
   const error        = ref('')
 
-  // Cooldowns ativos: keyed by itemKey string
-  // { itemKey, rarity, level, boxKey, droppedAt }
-  const cooldowns = ref({})
-
   let pollInterval = null
   let readOffset   = 0
+  let _fbRef       = null
+  let _lastPushAt  = 0
 
   const totalCinza = computed(() => events.value.filter(e => e.rarity === 'cinza').length)
   const totalAzul  = computed(() => events.value.filter(e => e.rarity === 'azul').length)
@@ -55,9 +56,8 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     return hours < 0.01 ? 0 : Math.round(events.value.length / hours)
   })
 
-  // Cooldown list sorted: active cooldowns first (by remaining), then ready
   const cooldownList = computed(() => {
-    const COOLDOWN_MS = 12 * 60 * 1000
+    const COOLDOWN_MS = 5 * 60 * 1000
     const now = Date.now()
     return Object.values(cooldowns.value).sort((a, b) => {
       const ra = Math.max(0, COOLDOWN_MS - (now - a.droppedAt))
@@ -92,6 +92,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     return new Date(lastReadAt.value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   }
 
+  // ── File connection ─────────────────────────────────────────────────────────
   async function openFile() {
     error.value = ''
     try {
@@ -111,6 +112,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
 
   function _startPolling() {
     active.value       = true
+    isViewing.value    = false
     sessionStart.value = Date.now()
     lastReadAt.value   = null
     events.value       = []
@@ -127,6 +129,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
       const chunk = await file.slice(readOffset).text()
       readOffset = file.size
 
+      let hasNew = false
       for (const line of chunk.split('\n')) {
         const m = BOX_PATTERN.exec(line)
         if (!m) continue
@@ -134,21 +137,16 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
         const { rarity, level, boxKey } = parseItemKey(itemKey)
         const ts = Date.now()
         events.value.unshift({ ts, itemKey, rarity, level })
-        // Upsert cooldown entry (always update droppedAt on new drop)
         cooldowns.value = {
           ...cooldowns.value,
           [itemKey]: { itemKey, rarity, level, boxKey, droppedAt: ts },
         }
+        hasNew = true
       }
+      if (hasNew) _fbPush()
     } catch {
       // file locked briefly — skip tick
     }
-  }
-
-  function removeCooldown(itemKey) {
-    const updated = { ...cooldowns.value }
-    delete updated[itemKey]
-    cooldowns.value = updated
   }
 
   function stopSession() {
@@ -166,13 +164,72 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     cooldowns.value    = {}
     sessionStart.value = active.value ? Date.now() : null
     lastReadAt.value   = null
+    _fbPush()
+  }
+
+  function removeCooldown(itemKey) {
+    const updated = { ...cooldowns.value }
+    delete updated[itemKey]
+    cooldowns.value = updated
+    _fbPush()
+  }
+
+  // ── Firebase push (host only) ────────────────────────────────────────────────
+  function _fbPush() {
+    const auth = useAuthStore()
+    if (!auth.currentUser || !active.value) return
+    const now = Date.now()
+    if (now - _lastPushAt < 2000) return
+    _lastPushAt = now
+    try {
+      const { db } = useFirebase()
+      const payload = {
+        cooldowns:    cooldowns.value,
+        events:       events.value.slice(0, 100),
+        sessionStart: sessionStart.value,
+        lastReadAt:   lastReadAt.value,
+        updatedAt:    now,
+      }
+      set(dbRef(db, `users/${auth.currentUser.uid}/autoTracker`), payload)
+        .catch(e => console.warn('[autoTracker] push failed:', e?.code || e?.message))
+    } catch {}
+  }
+
+  // ── Firebase listener (viewer) ───────────────────────────────────────────────
+  function startListening() {
+    const auth = useAuthStore()
+    if (!auth.currentUser) return
+    stopListening()
+    try {
+      const { db } = useFirebase()
+      _fbRef = dbRef(db, `users/${auth.currentUser.uid}/autoTracker`)
+      onValue(_fbRef, snap => {
+        const data = snap.val()
+        // Host ignores its own pushes
+        if (active.value) return
+        if (!data) return
+        isViewing.value    = true
+        cooldowns.value    = data.cooldowns   || {}
+        events.value       = Array.isArray(data.events) ? data.events : Object.values(data.events || {})
+        sessionStart.value = data.sessionStart || null
+        lastReadAt.value   = data.lastReadAt   || null
+        const upd = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('pt-BR') : ''
+        statusText.value   = upd ? `Ao vivo da nuvem · ${upd}` : 'Vendo da nuvem'
+      }, err => console.warn('[autoTracker] listen error:', err?.code))
+    } catch {}
+  }
+
+  function stopListening() {
+    if (_fbRef) { try { off(_fbRef) } catch {} _fbRef = null }
+    isViewing.value = false
   }
 
   return {
-    fileHandle, active, events, cooldowns, cooldownList,
+    fileHandle, active, isViewing, events, cooldowns, cooldownList,
     sessionStart, lastReadAt, statusText, error,
     totalCinza, totalAzul, total, ratePerHour, _tick,
     sessionDuration, sessionStartFmt, lastReadFmt,
     openFile, stopSession, clearEvents, removeCooldown, tick,
+    startListening, stopListening,
   }
 })

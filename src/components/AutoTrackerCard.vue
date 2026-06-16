@@ -10,7 +10,7 @@
             {{ entry.rarity === 'azul' ? 'Azul' : 'Cinza' }}
           </span>
         </div>
-        <div class="tracker-actions">
+        <div v-if="!readonly" class="tracker-actions">
           <button class="btn-icon-tracker btn-remove-sm" @click="$emit('remove', entry.itemKey)" title="Remover">
             <i class="ph ph-x"></i>
           </button>
@@ -67,7 +67,8 @@ import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { COOLDOWN_MS, STAGES_BY_BOX } from '@/data/stages.js'
 
 const props = defineProps({
-  entry: { type: Object, required: true },
+  entry:    { type: Object,  required: true },
+  readonly: { type: Boolean, default: false },
 })
 defineEmits(['remove'])
 
