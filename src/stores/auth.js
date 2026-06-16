@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmail, EmailAuthProvider, linkWithCredential,
   updatePassword, reauthenticateWithPopup,
   GoogleAuthProvider, signOut as fbSignOut,
+  browserLocalPersistence, setPersistence,
 } from 'firebase/auth'
 import { useFirebase } from '@/composables/useFirebase.js'
 
@@ -34,18 +35,27 @@ export const useAuthStore = defineStore('auth', () => {
 
   let _auth = null
 
-  function init() {
+  async function init() {
     try {
       const { auth } = useFirebase()
       _auth = auth
 
-      // Handle redirect result (mobile OAuth flow)
-      getRedirectResult(auth).catch(e => console.warn('[auth] getRedirectResult:', e?.code))
+      // Persist session in localStorage so mobile browsers don't lose auth on redirect
+      await setPersistence(auth, browserLocalPersistence).catch(() => {})
 
+      // Register state listener first so redirect result triggers it correctly
       onAuthStateChanged(auth, user => {
         currentUser.value = user
         isLoading.value   = false
       })
+
+      // Process pending redirect result (mobile Google OAuth flow)
+      // Must be awaited — Firebase fires onAuthStateChanged when this resolves
+      const result = await getRedirectResult(auth).catch(e => {
+        if (e?.code !== 'auth/no-current-user') console.warn('[auth] getRedirectResult:', e?.code)
+        return null
+      })
+      if (result?.user) currentUser.value = result.user
     } catch (e) {
       console.warn('[auth] Firebase init falhou:', e)
       isLoading.value = false
