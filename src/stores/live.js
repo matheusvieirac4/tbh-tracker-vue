@@ -187,14 +187,16 @@ export const useLiveStore = defineStore('live', () => {
   }
 
   function _start() {
-    connected.value   = true
-    statusKind.value  = 'on'
-    statusText.value  = 'Conectado · aguardando gravação do jogo…'
-    if (!session.value.startTs) session.value = { ...session.value, startTs: Date.now() }
+    connected.value  = true
+    statusKind.value = 'on'
+    statusText.value = 'Conectado · aguardando gravação do jogo…'
+    session.value    = { xp: 0, gold: 0, startTs: Date.now(), ticks: 0 }
+    history.value    = []
     _lastMtime = 0
     _tick()
     clearInterval(_timer)
     _timer = setInterval(_tick, POLL_MS)
+    saveSession()
   }
 
   async function disconnect() {

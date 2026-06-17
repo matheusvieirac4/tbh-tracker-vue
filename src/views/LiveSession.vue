@@ -237,6 +237,7 @@
       <div class="live-session">
         <div class="live-kicker">Sessão atual</div>
         <div class="live-session-grid">
+          <div><span>Sessão iniciada</span><b>{{ sessionStartDisplay }}</b></div>
           <div><span>Tempo</span><b>{{ sessionDurDisplay }}</b></div>
           <div><span>XP ganho</span><b>{{ live.liveFmtBig(live.session.xp) }}</b></div>
           <div><span>Ouro ganho</span><b>{{ live.liveFmtBig(live.session.gold) }}</b></div>
@@ -416,6 +417,11 @@ const isStale = computed(() => {
 const sessionDurDisplay = computed(() => {
   if (!live.session.startTs) return '0s'
   return live.liveFmtDur(now.value - live.session.startTs)
+})
+
+const sessionStartDisplay = computed(() => {
+  if (!live.session.startTs) return '—'
+  return new Date(live.session.startTs).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 })
 
 const profName = computed(() =>
