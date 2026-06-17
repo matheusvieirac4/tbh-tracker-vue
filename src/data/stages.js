@@ -22,7 +22,7 @@ export const BOX_LABELS = {
   Lv30: 'Stage Boss Box Lv30',
   Lv40: 'Stage Boss Box Lv40',
   Lv50: 'Stage Boss Box Lv50',
-  Lv55: 'Stage Boss Box Lv55',
+  Lv55: 'Stage Boss Box Lv65',
   Lv80: 'Stage Boss Box Lv80',
 }
 

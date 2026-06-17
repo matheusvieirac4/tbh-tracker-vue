@@ -323,7 +323,7 @@
 
       <!-- Change history -->
       <div class="live-history">
-        <div class="live-kicker">Mudanças recentes</div>
+        <div class="live-kicker">Mudanças recentes no SaveFile_Live.es3</div>
         <div class="live-history-list">
           <div v-if="!live.history.length" class="live-hist-empty">Sem mudanças ainda. Deixe o jogo rodando…</div>
           <div v-for="h in live.history" :key="h.ts" class="live-hist-row">

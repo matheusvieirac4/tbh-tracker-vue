@@ -27,7 +27,7 @@
 
 <script setup>
 const mainTabs = [
-  { route: '/farm',    label: 'Farm',    icon: 'ph ph-cube' },
+  { route: '/farm',    label: 'Tracker', icon: 'ph ph-cube' },
   { route: '/session', label: 'Sessão',  icon: 'ph ph-chart-line' },
   { route: '/build',   label: 'Builds',  icon: 'ph ph-shield-checkered' },
   { route: '/wiki',    label: 'Wiki',    icon: 'ph ph-book-open' },

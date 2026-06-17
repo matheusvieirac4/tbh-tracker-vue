@@ -35,7 +35,7 @@ const live  = useLiveStore()
 onMounted(() => live.init())
 
 const PAGE_HEADINGS = {
-  '/farm':    { kicker: 'Drop Timers',          title: 'Farm' },
+  '/farm':    { kicker: 'Drop Timers',          title: 'Tracker de Drop' },
   '/session': { kicker: 'Sessão ao vivo',       title: 'Sessão' },
   '/build':   { kicker: 'Builds da comunidade', title: 'Builds' },
   '/wiki':    { kicker: 'Itens & gear',          title: 'Wiki' },
