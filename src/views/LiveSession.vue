@@ -206,15 +206,15 @@
 
     <!-- Connect bar -->
     <div class="live-connect-bar">
-      <button v-if="live.fssSupported" class="live-btn primary" :class="{ stale: isStale }" @click="live.connect()">
+      <button v-if="live.fssSupported && (!live.connected || isStale)" class="live-btn primary" :class="{ stale: isStale }" @click="live.connect()">
         <i :class="isStale ? 'ph ph-arrow-clockwise' : 'ph ph-link'"></i>
-        {{ !live.connected ? 'Conectar save ao vivo' : isStale ? 'Reconectar save' : 'Conectado' }}
+        {{ !live.connected ? 'Conectar save ao vivo' : 'Reconectar save' }}
       </button>
       <div class="live-status" :class="{ 'live-status-stale': isStale }">
         <span class="live-dot" :class="isStale ? 'wait' : live.statusKind"></span>
         {{ isStale ? 'Atenção: conectado, mas faz um tempo desde a última atualização.' : live.statusText }}
       </div>
-      <button v-if="live.connected" class="live-btn ghost live-btn-disconnect" @click="live.disconnect()">
+      <button v-if="live.fssSupported && live.connected" class="live-btn ghost live-btn-disconnect" @click="live.disconnect()">
         <i class="ph ph-plugs-connected"></i> Desconectar
       </button>
     </div>
