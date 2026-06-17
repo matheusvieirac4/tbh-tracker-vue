@@ -86,10 +86,10 @@
   .hdr-logo-text { display: flex; flex-direction: column; }
 
   .hdr-logo-name {
-    font-family: var(--font-main);
-    font-size: 19px;
+    font-family: 'Unbounded', var(--font-main);
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: var(--ls-cta);
+    letter-spacing: 0;
     text-transform: uppercase;
     color: var(--text);
     white-space: nowrap;

@@ -6,7 +6,7 @@
         <img src="/favicon.png" alt="TBH TRCK" />
       </div>
       <div class="hdr-logo-text">
-        <span class="hdr-logo-name">TBH Farm Tracker</span>
+        <span class="hdr-logo-name">TBH TRACKER</span>
         <span class="hdr-logo-sub">TaskBar Hero · Drop Manager</span>
       </div>
     </RouterLink>
