@@ -79,7 +79,7 @@
       <template v-if="store.active || store.isViewing || store.events.length">
 
         <!-- Status da nuvem (viewer) -->
-        <div v-if="store.isViewing && !store.active" class="at-cloud-status">
+        <div v-if="store.isViewing && !store.active" class="at-cloud-status" :class="{ stale: store.isStale }">
           <span class="at-status-dot"></span>
           <span class="at-status-text">{{ store.statusText }}</span>
         </div>

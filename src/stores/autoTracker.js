@@ -57,6 +57,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
   const fileHandle   = ref(null)
   const active       = ref(false)
   const isViewing    = ref(false)   // true on mobile/cloud viewer
+  const isStale      = ref(false)   // true when cloud data is older than 10 min
   const events       = ref([])
   const cooldowns    = ref({})
   const sessionStart = ref(null)
@@ -276,7 +277,14 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
         sessionStart.value = data.sessionStart || null
         lastReadAt.value   = data.lastReadAt   || null
         const upd = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('pt-BR') : ''
-        statusText.value   = upd ? `Ao vivo da nuvem · ${upd}` : 'Vendo da nuvem'
+        const STALE_MS = 10 * 60 * 1000
+        if (!data.updatedAt || (Date.now() - data.updatedAt) > STALE_MS) {
+          isStale.value    = true
+          statusText.value = 'Dado desatualizado · Reconecte o Player.log para continuar'
+        } else {
+          isStale.value    = false
+          statusText.value = upd ? `Ao vivo da nuvem · ${upd}` : 'Vendo da nuvem'
+        }
       }, err => console.warn('[autoTracker] listen error:', err?.code))
     } catch {}
   }
@@ -287,7 +295,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
   }
 
   return {
-    fileHandle, active, isViewing, events, cooldowns, cooldownList,
+    fileHandle, active, isViewing, isStale, events, cooldowns, cooldownList,
     sessionStart, lastReadAt, statusText, error,
     totalCinza, totalAzul, total, ratePerHour, _tick,
     sessionDuration, sessionStartFmt, lastReadFmt,

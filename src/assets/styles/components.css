@@ -3646,6 +3646,17 @@
   padding: 10px 14px; background: var(--bg2); border: 1px solid var(--border);
   border-radius: 8px; font-size: .85rem;
 }
+.at-cloud-status.stale {
+  border-color: var(--warning, #f0a500);
+  background: color-mix(in srgb, var(--warning, #f0a500) 8%, var(--bg2));
+}
+.at-cloud-status.stale .at-status-dot {
+  background: var(--warning, #f0a500);
+  animation: none;
+}
+.at-cloud-status.stale .at-status-text {
+  color: var(--warning, #f0a500);
+}
 
 /* === GAME PATH HINT === */
 .game-path-hint {
