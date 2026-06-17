@@ -235,7 +235,11 @@ export const useLiveStore = defineStore('live', () => {
         const buf = await file.arrayBuffer()
         const raw = await decryptES3(buf)
         player = parsePlayerSave(raw)
-      } catch { return }   // mid-write / partial — retry next interval
+      } catch {
+        // mid-write / partial — ainda envia ao Firebase para manter mobile vivo
+        _fbPush()
+        return
+      }
       _lastMtime = file.lastModified   // only advance after successful parse
 
       _lastPlayer = player
@@ -430,7 +434,7 @@ export const useLiveStore = defineStore('live', () => {
 
   function _fbPush() {
     const user = auth.currentUser
-    if (!user || !profile.value) return
+    if (!user) return
     const now = Date.now()
     if (now - _lastPushAt < 3000) return
     _lastPushAt = now
