@@ -6,10 +6,11 @@ import { useFirebase } from '@/composables/useFirebase.js'
 import { ref as dbRef, set, onValue, off, get } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
 
-const LIVE_DB    = 'tbh-live'
-const LIVE_STORE = 'handles'
-const LIVE_KEY   = 'saveHandle'
-const POLL_MS    = 10000
+const LIVE_DB         = 'tbh-live'
+const LIVE_STORE      = 'handles'
+const LIVE_KEY        = 'saveHandle'
+const POLL_MS         = 10000
+const DISCONNECTED_LS = 'tbh-live-disconnected'
 
 const APP_STORAGE_VERSION     = '2'
 const APP_STORAGE_VERSION_KEY = 'tbh-storage-version'
@@ -170,6 +171,7 @@ export const useLiveStore = defineStore('live', () => {
   }
 
   function _start() {
+    try { localStorage.removeItem(DISCONNECTED_LS) } catch {}
     connected.value  = true
     statusKind.value = 'on'
     statusText.value = 'Conectado · aguardando gravação do jogo…'
@@ -192,6 +194,7 @@ export const useLiveStore = defineStore('live', () => {
     connected.value  = false
     statusKind.value = 'off'
     statusText.value = 'Desconectado · Conectar para escolher um save'
+    try { localStorage.setItem(DISCONNECTED_LS, '1') } catch {}
   }
 
   function resetSession() {
@@ -472,6 +475,10 @@ export const useLiveStore = defineStore('live', () => {
   }
 
   function _applyCloud(data) {
+    // PC que desconectou intencionalmente não deve mostrar dados da nuvem
+    if (fssSupported.value) {
+      try { if (localStorage.getItem(DISCONNECTED_LS)) return } catch {}
+    }
     const L = data.live || {}
     xpH.value    = L.xpH   ?? null; goldH.value  = L.goldH  ?? null
     xpTs.value   = L.xpTs  || 0;    goldTs.value  = L.goldTs || 0
