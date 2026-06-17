@@ -69,16 +69,18 @@
   .hdr-logo-mark {
     width: 46px;
     height: 46px;
-    background: linear-gradient(135deg, var(--bg3), var(--bg2));
-    border: 1px solid var(--primary);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--primary);
-    font-size: 22px;
-    box-shadow: 0 0 16px rgba(79,229,181,.18);
+    overflow: hidden;
     flex-shrink: 0;
+  }
+  .hdr-logo-mark img, .footer-mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .hdr-logo-text { display: flex; flex-direction: column; }
@@ -526,14 +528,11 @@
   .footer-mark {
     width: 30px;
     height: 30px;
-    background: var(--tint-primary);
-    border: 1px solid rgba(79,229,181,.3);
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--primary);
-    font-size: 14px;
+    overflow: hidden;
     flex-shrink: 0;
   }
 

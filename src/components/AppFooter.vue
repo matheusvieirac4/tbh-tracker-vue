@@ -2,7 +2,7 @@
   <footer class="app-footer">
     <div class="footer-disclaimer">
       <div class="footer-mark">
-        <i class="ph ph-sword"></i>
+        <img src="/favicon.png" alt="TBH TRCK" />
       </div>
       <p class="footer-text">
         <strong>Projeto fan-made.</strong> Não afiliado nem endossado pela TBH / TaskBar Hero.<br>

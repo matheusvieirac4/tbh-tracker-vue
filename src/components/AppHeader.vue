@@ -3,7 +3,7 @@
     <!-- Logo -->
     <RouterLink to="/farm" class="hdr-logo">
       <div class="hdr-logo-mark">
-        <i class="ph ph-sword"></i>
+        <img src="/favicon.png" alt="TBH TRCK" />
       </div>
       <div class="hdr-logo-text">
         <span class="hdr-logo-name">TBH Farm Tracker</span>
