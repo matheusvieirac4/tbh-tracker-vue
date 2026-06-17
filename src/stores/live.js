@@ -228,39 +228,43 @@ export const useLiveStore = defineStore('live', () => {
       return
     }
     lastReadAt.value = Date.now()
-    if (!file || file.lastModified === _lastMtime) return
-    let player
-    try {
-      const buf = await file.arrayBuffer()
-      const raw = await decryptES3(buf)
-      player = parsePlayerSave(raw)
-    } catch { return }   // mid-write / partial — retry next interval
-    _lastMtime = file.lastModified   // only advance after successful parse
 
-    _lastPlayer = player
-    const snap = _extractSnapshot(player, file.lastModified)
-    _update(snap)
+    if (file && file.lastModified !== _lastMtime) {
+      let player
+      try {
+        const buf = await file.arrayBuffer()
+        const raw = await decryptES3(buf)
+        player = parsePlayerSave(raw)
+      } catch { return }   // mid-write / partial — retry next interval
+      _lastMtime = file.lastModified   // only advance after successful parse
 
-    stage.value = _stageLabel(player)
+      _lastPlayer = player
+      const snap = _extractSnapshot(player, file.lastModified)
+      _update(snap)
 
-    profile.value  = buildProfileFromPlayer(player)
-    cubeData.value = extractCubeData(player)
-    if (!_wikiItems.length) {
-      try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
+      stage.value = _stageLabel(player)
+
+      profile.value  = buildProfileFromPlayer(player)
+      cubeData.value = extractCubeData(player)
+      if (!_wikiItems.length) {
+        try { const r = await fetch('/wiki_data.json'); _wikiItems = await r.json() } catch {}
+      }
+      bag.value        = buildBagSnapshot(player, _wikiItems)
+      stash.value      = buildStashSnapshot(player, _wikiItems)
+      equipped.value   = buildEquippedSnapshot(player, _wikiItems)
+      allHeroes.value  = buildAllHeroesSnapshot(player)
+      if (!_runeMeta.length) {
+        try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
+      }
+      runes.value = buildRuneSnapshot(player, _runeMeta)
+
+      if (Date.now() - _invAt > 30000) {
+        _invAt = Date.now()
+        _computeInvValue()
+      }
     }
-    bag.value        = buildBagSnapshot(player, _wikiItems)
-    stash.value      = buildStashSnapshot(player, _wikiItems)
-    equipped.value   = buildEquippedSnapshot(player, _wikiItems)
-    allHeroes.value  = buildAllHeroesSnapshot(player)
-    if (!_runeMeta.length) {
-      try { const r = await fetch('/runes.json'); _runeMeta = await r.json() } catch {}
-    }
-    runes.value = buildRuneSnapshot(player, _runeMeta)
 
-    if (Date.now() - _invAt > 30000) {
-      _invAt = Date.now()
-      _computeInvValue()
-    }
+    // Sempre envia ao Firebase a cada tick para manter o mobile atualizado
     _fbPush()
   }
 
