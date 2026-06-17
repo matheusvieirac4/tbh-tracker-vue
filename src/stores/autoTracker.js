@@ -10,6 +10,9 @@ const IDB_DB    = 'tbh-auto-tracker'
 const IDB_STORE = 'handles'
 const IDB_KEY   = 'logHandle'
 
+const HISTORY_LS  = 'tbh-auto-tracker-history'
+const HISTORY_MAX = 1000
+
 function idb(mode, fn) {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(IDB_DB, 1)
@@ -116,11 +119,24 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     return new Date(lastReadAt.value).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   }
 
+  // ── History persistence ───────────────────────────────────────────────────────
+  function saveHistory() {
+    try { localStorage.setItem(HISTORY_LS, JSON.stringify(events.value)) } catch {}
+  }
+
+  function loadHistory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(HISTORY_LS) || 'null')
+      if (Array.isArray(saved)) events.value = saved
+    } catch {}
+  }
+
   // ── File connection ──────────────────────────────────────────────────────────
   let _initDone = false
   async function init() {
     if (_initDone) return
     _initDone = true
+    loadHistory()
     try {
       const h = await _getHandle()
       if (!h) return
@@ -172,7 +188,6 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     isViewing.value    = false
     sessionStart.value = Date.now()
     lastReadAt.value   = null
-    events.value       = []
     cooldowns.value    = {}
     pollInterval       = setInterval(_poll, 2000)
   }
@@ -194,7 +209,8 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
           const isActBoss = itemKey.startsWith('930')
           const { rarity, level, boxKey } = parseItemKey(itemKey)
           const ts = Date.now()
-          events.value.unshift({ ts, itemKey, rarity, level, actBoss: isActBoss })
+          events.value = [{ ts, itemKey, rarity, level, actBoss: isActBoss }, ...events.value].slice(0, HISTORY_MAX)
+          saveHistory()
           if (!isActBoss) {
             cooldowns.value = {
               ...cooldowns.value,
@@ -227,6 +243,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     cooldowns.value    = {}
     sessionStart.value = active.value ? Date.now() : null
     lastReadAt.value   = null
+    saveHistory()
     _fbPush()
   }
 
