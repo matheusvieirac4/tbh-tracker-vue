@@ -32,24 +32,7 @@ import { useLiveStore } from '@/stores/live.js'
 const route = useRoute()
 const live  = useLiveStore()
 
-const APP_STORAGE_VERSION = '2'
-const APP_STORAGE_VERSION_KEY = 'tbh-storage-version'
-const STORAGE_KEYS_TO_CLEAR = [
-  'tbh-live-session',
-  'tbh-auto-tracker-history',
-]
-
-function migrateStorage() {
-  const stored = localStorage.getItem(APP_STORAGE_VERSION_KEY)
-  if (stored === APP_STORAGE_VERSION) return
-  STORAGE_KEYS_TO_CLEAR.forEach(k => localStorage.removeItem(k))
-  localStorage.setItem(APP_STORAGE_VERSION_KEY, APP_STORAGE_VERSION)
-}
-
-onMounted(() => {
-  migrateStorage()
-  live.init()
-})
+onMounted(() => live.init())
 
 const PAGE_HEADINGS = {
   '/farm':    { kicker: 'Drop Timers',          title: 'Tracker de Drop' },

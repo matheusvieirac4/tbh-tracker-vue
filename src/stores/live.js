@@ -3,7 +3,7 @@ import { ref, computed } from 'vue'
 import { decryptES3, parsePlayerSave, ES3_DEFAULT_PASSWORD } from '@/utils/es3.js'
 import { buildProfileFromPlayer, buildBagSnapshot, buildStashSnapshot, buildRuneSnapshot, buildEquippedSnapshot, buildAllHeroesSnapshot, extractCubeData } from '@/utils/saveMeta.js'
 import { useFirebase } from '@/composables/useFirebase.js'
-import { ref as dbRef, set, onValue, off } from 'firebase/database'
+import { ref as dbRef, set, onValue, off, get } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
 
 const LIVE_SESSION_LS = 'tbh-live-session'
@@ -11,6 +11,17 @@ const LIVE_DB    = 'tbh-live'
 const LIVE_STORE = 'handles'
 const LIVE_KEY   = 'saveHandle'
 const POLL_MS    = 10000
+
+const APP_STORAGE_VERSION     = '2'
+const APP_STORAGE_VERSION_KEY = 'tbh-storage-version'
+
+// Roda imediatamente ao carregar o módulo — antes de qualquer init() ou loadSession()
+if (typeof localStorage !== 'undefined') {
+  if (localStorage.getItem(APP_STORAGE_VERSION_KEY) !== APP_STORAGE_VERSION) {
+    ;['tbh-live-session', 'tbh-auto-tracker-history'].forEach(k => localStorage.removeItem(k))
+    localStorage.setItem(APP_STORAGE_VERSION_KEY, APP_STORAGE_VERSION)
+  }
+}
 
 // ── IndexedDB helpers for persisting file handle ─────────────────────────────
 function idb(mode, fn) {
@@ -467,10 +478,17 @@ export const useLiveStore = defineStore('live', () => {
     try {
       const { db } = useFirebase()
       _fbRef = dbRef(db, `users/${user.uid}/live`)
+
+      // Leitura imediata do servidor para garantir dado fresco ao abrir no mobile
+      get(_fbRef).then(snap => {
+        const data = snap.val()
+        if (data && !_lastPlayer) { isViewing.value = true; _applyCloud(data) }
+      }).catch(() => {})
+
+      // Listener em tempo real para atualizações subsequentes
       onValue(_fbRef, snap => {
         const data = snap.val()
         if (!data) return
-        // Host ignores its own push
         if (_lastPlayer) return
         isViewing.value = true
         _applyCloud(data)
