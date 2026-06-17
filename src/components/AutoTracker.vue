@@ -198,7 +198,6 @@ let tickInterval = null
 
 onMounted(async () => {
   tickInterval = setInterval(() => store.tick(), 1000)
-  if (auth.currentUser) store.startListening()
   if (supportsFilePicker.value) await store.init()
 })
 
@@ -209,5 +208,5 @@ onUnmounted(() => {
 watch(() => auth.currentUser, user => {
   if (user) store.startListening()
   else      store.stopListening()
-})
+}, { immediate: true })
 </script>

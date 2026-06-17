@@ -385,25 +385,22 @@ let clockTimer = null
 onMounted(async () => {
   await live.init()
   clockTimer = setInterval(() => { now.value = Date.now() }, 1000)
-  if (auth.currentUser) {
-    live.startListening()
-    if (!ps.profileData) ps.loadProfile(auth.currentUser.uid)
-  }
-})
-
-watch(() => auth.currentUser, user => {
-  if (user && !ps.profileData) ps.loadProfile(user.uid)
 })
 
 onUnmounted(() => {
   clearInterval(clockTimer)
 })
 
-// Re-start/stop Firebase listener when auth state changes
+// Inicia/para listener Firebase assim que auth resolver — immediate garante
+// que dispara mesmo se currentUser já estava definido antes do watch ser registrado
 watch(() => auth.currentUser, user => {
-  if (user) live.startListening()
-  else      live.stopListening()
-})
+  if (user) {
+    live.startListening()
+    if (!ps.profileData) ps.loadProfile(user.uid)
+  } else {
+    live.stopListening()
+  }
+}, { immediate: true })
 
 // Stale if connected but last history entry is older than 15 minutes
 const STALE_MS = 15 * 60 * 1000
