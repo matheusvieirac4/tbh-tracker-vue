@@ -10,8 +10,9 @@ const IDB_DB    = 'tbh-auto-tracker'
 const IDB_STORE = 'handles'
 const IDB_KEY   = 'logHandle'
 
-const HISTORY_LS  = 'tbh-auto-tracker-history'
-const HISTORY_MAX = 1000
+const HISTORY_LS       = 'tbh-auto-tracker-history'
+const HISTORY_MAX      = 1000
+const DISCONNECTED_LS  = 'tbh-at-disconnected'
 
 function idb(mode, fn) {
   return new Promise((resolve, reject) => {
@@ -184,6 +185,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
   }
 
   function _startPolling() {
+    try { localStorage.removeItem(DISCONNECTED_LS) } catch {}
     active.value       = true
     isViewing.value    = false
     sessionStart.value = Date.now()
@@ -236,6 +238,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
     lastReadAt.value   = null
     readOffset         = 0
     _clearHandle()
+    try { localStorage.setItem(DISCONNECTED_LS, '1') } catch {}
   }
 
   function clearEvents() {
@@ -288,6 +291,10 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
         // Host ignores its own pushes
         if (active.value) return
         if (!data) return
+        // PC que desconectou intencionalmente não deve mostrar dados da nuvem
+        if (typeof window.showOpenFilePicker === 'function') {
+          try { if (localStorage.getItem(DISCONNECTED_LS)) return } catch {}
+        }
         isViewing.value    = true
         cooldowns.value    = data.cooldowns   || {}
         events.value       = Array.isArray(data.events) ? data.events : Object.values(data.events || {})
