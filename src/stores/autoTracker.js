@@ -265,7 +265,7 @@ export const useAutoTrackerStore = defineStore('autoTracker', () => {
       const { db } = useFirebase()
       const payload = {
         cooldowns:    cooldowns.value,
-        events:       events.value.slice(0, 100),
+        events:       events.value.slice(0, HISTORY_MAX),
         sessionStart: sessionStart.value,
         lastReadAt:   lastReadAt.value,
         updatedAt:    now,
