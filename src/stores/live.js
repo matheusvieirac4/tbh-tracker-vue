@@ -413,7 +413,7 @@ export const useLiveStore = defineStore('live', () => {
   // ── Firebase sync ─────────────────────────────────────────────────────────
   function _fbPush() {
     const user = auth.currentUser
-    if (!user) { console.log('[sync] _fbPush: sem usuário, abortando'); return }
+    if (!user) return
     const now = Date.now()
     if (now - _lastPushAt < 3000) return
     _lastPushAt = now
@@ -434,12 +434,10 @@ export const useLiveStore = defineStore('live', () => {
         },
         updatedAt: now,
       }
-      console.log('[sync] _fbPush: enviando ao Firebase, profile=', !!profile.value, 'uid=', user.uid)
       set(dbRef(db, `users/${user.uid}/live`), payload)
-        .then(() => console.log('[sync] _fbPush: sucesso'))
         .catch(e => console.warn('[sync] push failed:', e?.code || e?.message))
     } catch (e) {
-      console.warn('[sync] _fbPush erro síncrono:', e)
+      console.warn('[sync] _fbPush erro:', e)
     }
   }
 
