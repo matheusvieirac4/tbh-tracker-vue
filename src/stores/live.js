@@ -6,7 +6,6 @@ import { useFirebase } from '@/composables/useFirebase.js'
 import { ref as dbRef, set, onValue, off, get } from 'firebase/database'
 import { useAuthStore } from '@/stores/auth.js'
 
-const LIVE_SESSION_LS = 'tbh-live-session'
 const LIVE_DB    = 'tbh-live'
 const LIVE_STORE = 'handles'
 const LIVE_KEY   = 'saveHandle'
@@ -15,7 +14,7 @@ const POLL_MS    = 10000
 const APP_STORAGE_VERSION     = '2'
 const APP_STORAGE_VERSION_KEY = 'tbh-storage-version'
 
-// Roda imediatamente ao carregar o módulo — antes de qualquer init() ou loadSession()
+// Roda imediatamente ao carregar o módulo
 if (typeof localStorage !== 'undefined') {
   if (localStorage.getItem(APP_STORAGE_VERSION_KEY) !== APP_STORAGE_VERSION) {
     ;['tbh-live-session', 'tbh-auto-tracker-history'].forEach(k => localStorage.removeItem(k))
@@ -116,42 +115,15 @@ export const useLiveStore = defineStore('live', () => {
   let _invAt      = 0
   let _timer      = null
   let _fbRef      = null
+  let _lastPushAt = 0
   let _wikiItems  = []    // lazy loaded
   let _runeMeta   = []    // lazy loaded
-
-  // ── Persistence ───────────────────────────────────────────────────────────
-  function saveSession() {
-    try {
-      localStorage.setItem(LIVE_SESSION_LS, JSON.stringify({
-        xp: xp.value, gold: gold.value, xpTs: xpTs.value, goldTs: goldTs.value,
-        xpH: xpH.value, goldH: goldH.value,
-        session: session.value, history: history.value,
-      }))
-    } catch {}
-  }
-
-  function loadSession() {
-    try {
-      const s = JSON.parse(localStorage.getItem(LIVE_SESSION_LS) || 'null')
-      if (!s) return
-      xp.value     = s.xp     ?? null
-      gold.value   = s.gold   ?? null
-      xpTs.value   = s.xpTs   || 0
-      goldTs.value = s.goldTs || 0
-      xpH.value    = s.xpH   ?? null
-      goldH.value  = s.goldH ?? null
-      if (s.session) session.value = s.session
-      if (Array.isArray(s.history)) history.value = s.history
-    } catch {}
-  }
 
   // ── Init ──────────────────────────────────────────────────────────────────
   let _initDone = false
   async function init() {
     if (_initDone) return
     _initDone = true
-    loadSession()
-    if (session.value.startTs) connected.value = true
     if (!fssSupported.value) return
     // Try to silently resume a previously-granted handle
     try {
@@ -203,11 +175,11 @@ export const useLiveStore = defineStore('live', () => {
     statusText.value = 'Conectado · aguardando gravação do jogo…'
     session.value    = { xp: 0, gold: 0, startTs: Date.now(), ticks: 0 }
     history.value    = []
-    _lastMtime = 0
+    _lastMtime  = 0
+    _lastPushAt = 0
     _tick()
     clearInterval(_timer)
     _timer = setInterval(_tick, POLL_MS)
-    saveSession()
   }
 
   async function disconnect() {
@@ -219,14 +191,13 @@ export const useLiveStore = defineStore('live', () => {
     xpTs.value = 0; goldTs.value = 0
     connected.value  = false
     statusKind.value = 'off'
-    statusText.value = 'Desconectado · sessão preservada · Conectar para escolher um save'
-    saveSession()
+    statusText.value = 'Desconectado · Conectar para escolher um save'
   }
 
   function resetSession() {
     session.value = { xp: 0, gold: 0, startTs: Date.now(), ticks: 0 }
     history.value = []
-    saveSession()
+    _fbPush()
   }
 
   // ── Tick (poll) ───────────────────────────────────────────────────────────
@@ -321,7 +292,6 @@ export const useLiveStore = defineStore('live', () => {
     if (changed) {
       session.value = { ...session.value, ticks: session.value.ticks + 1 }
       statusKind.value = 'on'; statusText.value = 'Ao vivo · recebendo dados'
-      saveSession()
     }
   }
 
@@ -441,8 +411,6 @@ export const useLiveStore = defineStore('live', () => {
   }
 
   // ── Firebase sync ─────────────────────────────────────────────────────────
-  let _lastPushAt = 0
-
   function _fbPush() {
     const user = auth.currentUser
     if (!user) return
