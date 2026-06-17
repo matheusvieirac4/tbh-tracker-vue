@@ -128,7 +128,7 @@ const livePillClass = computed(() => ({
 
 const liveLabel = computed(() => {
   if (live.statusKind === 'on')   return 'Save ao vivo'
-  if (live.statusKind === 'wait') return 'Aguardando…'
+  if (live.statusKind === 'wait') return live.statusText || 'Aguardando…'
   return 'Offline'
 })
 

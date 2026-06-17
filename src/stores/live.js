@@ -485,10 +485,16 @@ export const useLiveStore = defineStore('live', () => {
       invCount.value  = data.gear.count  ?? null
       invPriced.value = data.gear.priced ?? null
     }
-    connected.value   = true
-    statusKind.value  = 'on'
+    connected.value = true
     const upd = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('pt-BR') : ''
-    statusText.value  = 'Vendo da nuvem · atualizado ' + upd
+    const STALE_MS = 10 * 60 * 1000
+    if (!data.updatedAt || (Date.now() - data.updatedAt) > STALE_MS) {
+      statusKind.value = 'wait'
+      statusText.value = 'Dado desatualizado · Reconecte o save para continuar'
+    } else {
+      statusKind.value = 'on'
+      statusText.value = 'Vendo da nuvem · atualizado ' + upd
+    }
 
     if (data.profile) {
       const p = data.profile
